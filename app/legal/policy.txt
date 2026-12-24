@@ -1,0 +1,37 @@
+TERMS OF USE AND PRIVACY POLICY
+Version 1, December 2026
+
+Owner of the Software: Nodefinity Developers
+Contact: gakinyajohn5@gmail.com, 0759 325 993
+
+By installing or using this software (the "Software") you accept these terms on behalf of yourself and your church. If you do not accept them, do not install or use it.
+
+1. LICENCE
+The owner gives your church permission to use the Software. The Software is licensed, not sold. A full licence covers one computer and does not expire. A trial ends on the date stated when it is given.
+
+2. NO SHARING OR RESALE
+Without the owner's written permission you must not copy, share, lend, rent, sell or publish the Software, its installer or any activation key; use one key on more than one computer; remove the owner's notices; or modify, reverse engineer or bypass any protection, except where the law allows it.
+
+3. ACTIVATION
+If the Software asks for an activation key, keep the key private. A replacement computer needs a new activation from the owner.
+
+4. WHERE YOUR DATA IS STORED
+Settings, songs, scenes and notes are stored on this computer, in the application data folder of the Windows user. Recordings and media are stored in that user's Videos folder. Removing the Software may leave these files on the computer. You are responsible for backing them up.
+
+5. PRIVACY
+Some features use the internet, including live streaming, online videos, lyrics websites and online AI services. When you use them, the information needed for the feature (such as your video, sound, search words or text) is sent to that provider under its own terms. Your church decides what to record, stream or send. Tell people when they are being recorded or streamed, get consent where it is required (especially for children), and follow the Data Protection Act, 2019 of Kenya.
+
+6. CONTENT AND THIRD-PARTY SOFTWARE
+Your church is responsible for having the right to show, record and stream songs, Bible translations, pictures and videos. Third-party parts of the Software remain under their own licences.
+
+7. UPDATES AND SUPPORT
+The owner may provide new versions. Updates and support are not promised unless agreed in writing.
+
+8. NO WARRANTY AND LIMIT OF LIABILITY
+The Software is provided "as is". Test it before every service and keep a backup plan. AI and voice suggestions can be wrong: check them before showing them. As far as the law allows, the owner is not liable for lost data, lost recordings, interrupted services or other indirect loss.
+
+9. ENDING THE LICENCE
+The licence ends if you seriously break these terms. You must then stop using the Software.
+
+10. LAW
+These terms are governed by the laws of Kenya.

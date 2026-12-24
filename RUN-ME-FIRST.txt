@@ -1,0 +1,23 @@
+HOW TO TEST THIS VERSION (Windows, PowerShell, one command per line)
+
+1. Unzip into a SHORT folder with no spaces, for example C:\dev\fgck
+2. Install Node 22 LTS if you can (Node 26 works but is untested).
+3. In PowerShell:
+     cd C:\dev\fgck
+     npm install
+     dir node_modules\electron\dist\electron.exe
+   If electron.exe is missing: download electron-v33.4.11-win32-x64.zip from the Electron GitHub releases, then
+     Expand-Archive -Path "$HOME\Downloads\electron-v33.4.11-win32-x64.zip" -DestinationPath node_modules\electron\dist
+     Set-Content -NoNewline -Path node_modules\electron\path.txt -Value "electron.exe"
+4. npm start
+5. The red "gyp ERR" text during install is only the optional NDI part. Ignore it.
+
+SPEECH: put whisper-server.exe and a model (for example ggml-base-q5_1.bin) in app\resources\speech
+(see README.txt there). Until then the app says "not installed". That is normal.
+
+WHAT TO CHECK:
+ - Splash screen, then the operator window opens.
+ - Scenes and Sources docks, Add Source, camera button, Backgrounds tabs.
+ - Voice dock: Listen / Stop, "Test this computer". Suggestions appear in the Detections panel only.
+ - NDI button in Sources (may say not available).
+Send me any red text from the PowerShell window and a note of what looked wrong.

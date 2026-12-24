@@ -1,0 +1,14 @@
+import { open } from './cdp.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const op = await open('operator/index.html');
+const ev = (event) => op.eval(`window.studioApi.send({type:'studio:dispatch',event:${JSON.stringify(event)}})`);
+await ev({ type: 'APP_ADD_SLIDES', title: 't', slides: [{ id: 'a', kind: 'lyric', section: 'Verse 1', lines: ['Amazing grace how sweet the sound'] }] });
+await ev({ type: 'TAKE_LIVE', index: 0 });
+await ev({ type: 'SET_CHANNEL_BG', target: 'both', bgId: 'motion:calvaryThreeCrosses' });
+await sleep(3000);
+await op.shot('/tmp/bg-operator.png');
+const st = await open('channel=stream');
+await st.shot('/tmp/bg-stream.png');
+console.log('bgId in operator select:', await op.eval(`[...document.querySelectorAll('select')].map(s=>s.value).join(' | ')`));
+console.log('operator preview has canvas:', await op.eval(`document.querySelectorAll('canvas').length`), '| stream canvas:', await st.eval(`document.querySelectorAll('canvas').length`));
+op.close(); st.close();

@@ -1,0 +1,6 @@
+{
+  "files": {
+    "whisper-server.exe": { "sha256": "64 hex characters of the exe you bundle" },
+    "ggml-base-q5_1.bin": { "sha256": "64 hex characters of the model you bundle" }
+  }
+}

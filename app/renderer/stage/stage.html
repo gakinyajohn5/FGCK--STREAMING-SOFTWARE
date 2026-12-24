@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Stage</title>
+<link rel="stylesheet" href="/stage.css">
+</head>
+<body>
+<div id="gate" hidden>
+  <h1 id="gateTitle">Stage</h1>
+  <p>Enter the 4-digit PIN shown on the studio computer (Settings &gt; Stream).</p>
+  <input id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN">
+  <button id="pinGo" type="button">Connect</button>
+  <p id="gateMsg" role="status"></p>
+</div>
+
+<div id="stage" hidden>
+  <div class="bar">
+    <div id="clock" class="clock">--:--</div>
+    <div id="flags" class="flags"></div>
+    <div id="countdown" class="countdown" hidden></div>
+  </div>
+  <div class="main">
+    <div id="curTag" class="tag"></div>
+    <div id="current" class="words"></div>
+  </div>
+  <div class="upnext">
+    <div id="nextTag" class="tag">NEXT</div>
+    <div id="next" class="words small"></div>
+  </div>
+  <div id="conn" class="conn" hidden></div>
+</div>
+<script src="/stage.js"></script>
+</body>
+</html>

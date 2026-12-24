@@ -1,0 +1,28 @@
+FGCK KISERIAN STUDIO: WHAT IS NEW (press "Extras", top right; pick a tab)
+
+TV GRAPHICS
+- Quick lower thirds: type name and role, "Add person", then click the name to show, click again to hide.
+- "Next" goes down your list. Optional auto-hide, and a Ctrl + Alt + letter shortcut.
+  The shortcut works once the TV graphics panel has been opened since starting the app.
+- Switches for Lower third, LIVE badge, Social and QR code. "Open designer" for colours and logo.
+
+SOUND (in the Audio mixer panel, bottom of the screen; scroll, or drag that row taller)
+- Going out: Master volume, pan and Low / Middle / High for the stream and recording.
+- Headphones: plug them in, choose the device, press "Listen". These change only what you hear.
+- Listen is a copy of the microphone, not the stream itself. It has no video sound.
+- Listen switches off if a sound device is plugged in or removed, and is off when the app starts.
+
+RULES
+- New actions: show a Bible verse, next verse, hide the words. They go live at once, even in Studio Mode.
+
+STREAM HEALTH
+- Bitrate, dropped frames and speed appear while streaming.
+
+STILL TRUE
+- Saved layouts go live at once. Do not show the name banner and TV lower third together.
+
+MIDWEEK PRACTICE
+1. Double-click BUILD-WINDOWS.bat. If it fails, send the last lines.
+2. Choose your microphone in Settings > Audio.
+3. Record one minute while moving Pan (Audio mixer), then play it back.
+4. Stream privately and watch Stream health.

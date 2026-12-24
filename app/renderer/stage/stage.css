@@ -1,0 +1,25 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; cursor: none; }
+[hidden] { display: none !important; }
+#gate { max-width: 420px; margin: 14vh auto 0; text-align: center; padding: 0 20px; cursor: auto; }
+#gate input { width: 100%; font-size: 44px; letter-spacing: .4em; text-align: center; padding: 10px 0 10px .4em; background: #111; color: #fff; border: 2px solid #345; border-radius: 12px; margin: 12px 0; }
+#gate button { font: inherit; width: 100%; padding: 16px; background: #2b6fd6; color: #fff; border: 0; border-radius: 12px; font-weight: 700; }
+#gateMsg { color: #ffb4ab; min-height: 1.4em; }
+#stage { display: flex; flex-direction: column; height: 100%; padding: 1.2vh 2.4vw; gap: 1vh; }
+.bar { display: flex; align-items: center; gap: 2vw; flex: 0 0 auto; }
+.clock { font-size: 5.5vh; font-weight: 700; font-variant-numeric: tabular-nums; color: #cfe0ef; }
+.flags { flex: 1; display: flex; gap: 1vw; }
+.flag { font-size: 2.6vh; font-weight: 800; padding: .3vh 1.2vw; border-radius: 1vh; background: #b3261e; }
+.flag.amber { background: #c78a00; color: #111; }
+.countdown { font-size: 7vh; font-weight: 800; font-variant-numeric: tabular-nums; color: #ffd24d; }
+.countdown.low { color: #ff6b5e; }
+.main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.tag { font-size: 2.4vh; letter-spacing: .14em; color: #7f98ad; }
+.words { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .6vh; font-weight: 800; line-height: 1.12; overflow: hidden; overflow-wrap: anywhere; }
+.main .words { flex: 1 1 auto; font-size: var(--cur, 9vh); }
+.words div { max-width: 100%; }
+.upnext { flex: 0 0 auto; border-top: .4vh solid #24394b; padding-top: 1vh; text-align: center; color: #9ec3e6; max-height: 28vh; overflow: hidden; }
+.words.small { font-size: var(--nxt, 4.2vh); font-weight: 700; color: #9ec3e6; }
+.dim .main .words { opacity: .45; }
+.conn { position: fixed; right: 1.5vw; bottom: 1vh; font-size: 2.4vh; color: #ffb4ab; background: #200; padding: .4vh 1vw; border-radius: 1vh; }

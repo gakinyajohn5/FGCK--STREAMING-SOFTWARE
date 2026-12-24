@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: file:; media-src 'self' blob: file:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src http: https: file:">
+<title>Output</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  html.mode-green, html.mode-green body { background: #00b140; }
+  html.mode-transparent, html.mode-transparent body { background: transparent; }
+  /* The stage. Its layers (background, words, sources, overlays) are created and styled by StageComposer. */
+  #root { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; overflow: hidden; }
+</style>
+<link rel="stylesheet" href="stage.css">
+</head>
+<body>
+<div id="root"></div>
+<script src="output.js"></script>
+</body>
+</html>

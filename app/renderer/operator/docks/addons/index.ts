@@ -1,0 +1,27 @@
+import { ctx, on } from '../../core/ctx';
+import { liveSceneId } from '../scenes';
+import { bannerDock } from './banner';
+import { emitDockEvent, makeWatcher } from './events';
+import { healthDock } from './health';
+import { layoutsDock } from './layouts';
+import { markersDock } from './markers';
+import { initClara } from './clara';
+import { rulesDock } from './rules';
+import { initAddonShell } from './shell';
+import { tvGraphicsDock } from './tvGraphics';
+
+export function initAddonDocks(): void {
+  const watch = makeWatcher();
+  const check = () => watch(liveSceneId(), ctx.studio.overlays.countdownEndMs, Date.now());
+  on('tick', check);
+  let last = 0; // the projector and stream windows both report the same video
+  window.dockApi?.onVideoEnded(() => {
+    if (Date.now() - last > 1500) emitDockEvent({ type: 'videoFinished' });
+    last = Date.now();
+  });
+  const host = document.querySelector<HTMLElement>('.menubar-row');
+  if (host) {
+    initAddonShell([tvGraphicsDock, bannerDock, layoutsDock, markersDock, rulesDock, healthDock], host);
+    initClara(host);
+  }
+}

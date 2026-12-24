@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1a22">
+<title>Remote</title>
+<link rel="stylesheet" href="/remote.css">
+</head>
+<body>
+<main id="app">
+  <section id="gate" hidden>
+    <h1 id="gateTitle">Remote</h1>
+    <p>Enter the 4-digit PIN shown on the studio computer (Settings &gt; Stream).</p>
+    <input id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN">
+    <button id="pinGo" class="go" type="button">Connect</button>
+    <p id="gateMsg" class="msg" role="status"></p>
+  </section>
+
+  <section id="deck" hidden>
+    <header>
+      <div id="church" class="church"></div>
+      <div id="status" class="status" role="status">Connecting...</div>
+    </header>
+
+    <div class="now">
+      <div class="label">LIVE <span id="liveNo"></span> <span id="liveSection" class="section"></span></div>
+      <div id="current" class="words"></div>
+      <div class="label next-label">NEXT <span id="nextNo"></span> <span id="nextSection" class="section"></span></div>
+      <div id="next" class="words small"></div>
+    </div>
+
+    <div class="pad">
+      <button id="bPrev" type="button" data-cmd="prev" class="big">&#9664; Prev</button>
+      <button id="bNext" type="button" data-cmd="next" class="big primary">Next &#9654;</button>
+      <button id="bTake" type="button" data-cmd="take" class="take">Take preview</button>
+      <button id="bBlank" type="button" data-cmd="blankWords" class="amber wide">Blank words</button>
+      <button id="bBlackScreen" type="button" data-cmd="blackScreen" class="red">Black screen</button>
+      <button id="bBlackStream" type="button" data-cmd="blackStream" class="red">Black stream</button>
+      <button id="bClear" type="button" data-cmd="clearAll" class="warn wide">Clear all</button>
+    </div>
+
+    <div class="listhead">Slides <span class="hint">tap a slide to put it live</span></div>
+    <ol id="list" class="list"></ol>
+  </section>
+</main>
+<script src="/remote.js"></script>
+</body>
+</html>

@@ -1,0 +1,398 @@
+[
+  {
+    "id": "GEN",
+    "en": "Genesis",
+    "sw": "Mwanzo",
+    "testament": "OT"
+  },
+  {
+    "id": "EXO",
+    "en": "Exodus",
+    "sw": "Kutoka",
+    "testament": "OT"
+  },
+  {
+    "id": "LEV",
+    "en": "Leviticus",
+    "sw": "Mambo ya Walawi",
+    "testament": "OT"
+  },
+  {
+    "id": "NUM",
+    "en": "Numbers",
+    "sw": "Hesabu",
+    "testament": "OT"
+  },
+  {
+    "id": "DEU",
+    "en": "Deuteronomy",
+    "sw": "Kumbukumbu la Torati",
+    "testament": "OT"
+  },
+  {
+    "id": "JOS",
+    "en": "Joshua",
+    "sw": "Yoshua",
+    "testament": "OT"
+  },
+  {
+    "id": "JDG",
+    "en": "Judges",
+    "sw": "Waamuzi",
+    "testament": "OT"
+  },
+  {
+    "id": "RUT",
+    "en": "Ruth",
+    "sw": "Ruthu",
+    "testament": "OT"
+  },
+  {
+    "id": "1SA",
+    "en": "1 Samuel",
+    "sw": "1 Samweli",
+    "testament": "OT"
+  },
+  {
+    "id": "2SA",
+    "en": "2 Samuel",
+    "sw": "2 Samweli",
+    "testament": "OT"
+  },
+  {
+    "id": "1KI",
+    "en": "1 Kings",
+    "sw": "1 Wafalme",
+    "testament": "OT"
+  },
+  {
+    "id": "2KI",
+    "en": "2 Kings",
+    "sw": "2 Wafalme",
+    "testament": "OT"
+  },
+  {
+    "id": "1CH",
+    "en": "1 Chronicles",
+    "sw": "1 Mambo ya Nyakati",
+    "testament": "OT"
+  },
+  {
+    "id": "2CH",
+    "en": "2 Chronicles",
+    "sw": "2 Mambo ya Nyakati",
+    "testament": "OT"
+  },
+  {
+    "id": "EZR",
+    "en": "Ezra",
+    "sw": "Ezra",
+    "testament": "OT"
+  },
+  {
+    "id": "NEH",
+    "en": "Nehemiah",
+    "sw": "Nehemia",
+    "testament": "OT"
+  },
+  {
+    "id": "EST",
+    "en": "Esther",
+    "sw": "Esta",
+    "testament": "OT"
+  },
+  {
+    "id": "JOB",
+    "en": "Job",
+    "sw": "Ayubu",
+    "testament": "OT"
+  },
+  {
+    "id": "PSA",
+    "en": "Psalms",
+    "sw": "Zaburi",
+    "testament": "OT"
+  },
+  {
+    "id": "PRO",
+    "en": "Proverbs",
+    "sw": "Mithali",
+    "testament": "OT"
+  },
+  {
+    "id": "ECC",
+    "en": "Ecclesiastes",
+    "sw": "Mhubiri",
+    "testament": "OT"
+  },
+  {
+    "id": "SNG",
+    "en": "Song of Solomon",
+    "sw": "Wimbo Ulio Bora",
+    "testament": "OT"
+  },
+  {
+    "id": "ISA",
+    "en": "Isaiah",
+    "sw": "Isaya",
+    "testament": "OT"
+  },
+  {
+    "id": "JER",
+    "en": "Jeremiah",
+    "sw": "Yeremia",
+    "testament": "OT"
+  },
+  {
+    "id": "LAM",
+    "en": "Lamentations",
+    "sw": "Maombolezo",
+    "testament": "OT"
+  },
+  {
+    "id": "EZK",
+    "en": "Ezekiel",
+    "sw": "Ezekieli",
+    "testament": "OT"
+  },
+  {
+    "id": "DAN",
+    "en": "Daniel",
+    "sw": "Danieli",
+    "testament": "OT"
+  },
+  {
+    "id": "HOS",
+    "en": "Hosea",
+    "sw": "Hosea",
+    "testament": "OT"
+  },
+  {
+    "id": "JOL",
+    "en": "Joel",
+    "sw": "Yoeli",
+    "testament": "OT"
+  },
+  {
+    "id": "AMO",
+    "en": "Amos",
+    "sw": "Amosi",
+    "testament": "OT"
+  },
+  {
+    "id": "OBA",
+    "en": "Obadiah",
+    "sw": "Obadia",
+    "testament": "OT"
+  },
+  {
+    "id": "JON",
+    "en": "Jonah",
+    "sw": "Yona",
+    "testament": "OT"
+  },
+  {
+    "id": "MIC",
+    "en": "Micah",
+    "sw": "Mika",
+    "testament": "OT"
+  },
+  {
+    "id": "NAM",
+    "en": "Nahum",
+    "sw": "Nahumu",
+    "testament": "OT"
+  },
+  {
+    "id": "HAB",
+    "en": "Habakkuk",
+    "sw": "Habakuki",
+    "testament": "OT"
+  },
+  {
+    "id": "ZEP",
+    "en": "Zephaniah",
+    "sw": "Sefania",
+    "testament": "OT"
+  },
+  {
+    "id": "HAG",
+    "en": "Haggai",
+    "sw": "Hagai",
+    "testament": "OT"
+  },
+  {
+    "id": "ZEC",
+    "en": "Zechariah",
+    "sw": "Zekaria",
+    "testament": "OT"
+  },
+  {
+    "id": "MAL",
+    "en": "Malachi",
+    "sw": "Malaki",
+    "testament": "OT"
+  },
+  {
+    "id": "MAT",
+    "en": "Matthew",
+    "sw": "Mathayo",
+    "testament": "NT"
+  },
+  {
+    "id": "MRK",
+    "en": "Mark",
+    "sw": "Marko",
+    "testament": "NT"
+  },
+  {
+    "id": "LUK",
+    "en": "Luke",
+    "sw": "Luka",
+    "testament": "NT"
+  },
+  {
+    "id": "JHN",
+    "en": "John",
+    "sw": "Yohana",
+    "testament": "NT"
+  },
+  {
+    "id": "ACT",
+    "en": "Acts",
+    "sw": "Matendo ya Mitume",
+    "testament": "NT"
+  },
+  {
+    "id": "ROM",
+    "en": "Romans",
+    "sw": "Warumi",
+    "testament": "NT"
+  },
+  {
+    "id": "1CO",
+    "en": "1 Corinthians",
+    "sw": "1 Wakorintho",
+    "testament": "NT"
+  },
+  {
+    "id": "2CO",
+    "en": "2 Corinthians",
+    "sw": "2 Wakorintho",
+    "testament": "NT"
+  },
+  {
+    "id": "GAL",
+    "en": "Galatians",
+    "sw": "Wagalatia",
+    "testament": "NT"
+  },
+  {
+    "id": "EPH",
+    "en": "Ephesians",
+    "sw": "Waefeso",
+    "testament": "NT"
+  },
+  {
+    "id": "PHP",
+    "en": "Philippians",
+    "sw": "Wafilipi",
+    "testament": "NT"
+  },
+  {
+    "id": "COL",
+    "en": "Colossians",
+    "sw": "Wakolosai",
+    "testament": "NT"
+  },
+  {
+    "id": "1TH",
+    "en": "1 Thessalonians",
+    "sw": "1 Wathesalonike",
+    "testament": "NT"
+  },
+  {
+    "id": "2TH",
+    "en": "2 Thessalonians",
+    "sw": "2 Wathesalonike",
+    "testament": "NT"
+  },
+  {
+    "id": "1TI",
+    "en": "1 Timothy",
+    "sw": "1 Timotheo",
+    "testament": "NT"
+  },
+  {
+    "id": "2TI",
+    "en": "2 Timothy",
+    "sw": "2 Timotheo",
+    "testament": "NT"
+  },
+  {
+    "id": "TIT",
+    "en": "Titus",
+    "sw": "Tito",
+    "testament": "NT"
+  },
+  {
+    "id": "PHM",
+    "en": "Philemon",
+    "sw": "Filemoni",
+    "testament": "NT"
+  },
+  {
+    "id": "HEB",
+    "en": "Hebrews",
+    "sw": "Waebrania",
+    "testament": "NT"
+  },
+  {
+    "id": "JAS",
+    "en": "James",
+    "sw": "Yakobo",
+    "testament": "NT"
+  },
+  {
+    "id": "1PE",
+    "en": "1 Peter",
+    "sw": "1 Petro",
+    "testament": "NT"
+  },
+  {
+    "id": "2PE",
+    "en": "2 Peter",
+    "sw": "2 Petro",
+    "testament": "NT"
+  },
+  {
+    "id": "1JN",
+    "en": "1 John",
+    "sw": "1 Yohana",
+    "testament": "NT"
+  },
+  {
+    "id": "2JN",
+    "en": "2 John",
+    "sw": "2 Yohana",
+    "testament": "NT"
+  },
+  {
+    "id": "3JN",
+    "en": "3 John",
+    "sw": "3 Yohana",
+    "testament": "NT"
+  },
+  {
+    "id": "JUD",
+    "en": "Jude",
+    "sw": "Yuda",
+    "testament": "NT"
+  },
+  {
+    "id": "REV",
+    "en": "Revelation",
+    "sw": "Ufunuo",
+    "testament": "NT"
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "name": "fgck-kiserian-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FGCK Kiserian worship, presentation and streaming system",
+  "author": "FGCK Kiserian",
+  "main": "build/main/index.js",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node app/scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "test:stream": "node app/scripts/runFakeStreamTest.mjs",
+    "test:services": "node app/test/runServicesTest.mjs",
+    "test:remote": "node app/scripts/runRemoteTest.mjs",
+    "dist": "npm run typecheck && npm run build && electron-builder --config app/scripts/builder.config.cjs --win nsis",
+    "test:main": "node tools/uitest/run-main-test.mjs",
+    "test:speech": "node tools/uitest/run-speech-test.mjs",
+    "test:shared": "node app/renderer/shared/runLayoutUnit.mjs && node app/renderer/shared/runPhase2Unit.mjs",
+    "test:voice": "node app/voice/runVoiceTest.mjs",
+    "test:detect": "node app/detect/run-tests.mjs",
+    "test:ai": "node app/ai/run-tests.mjs",
+    "test:audio": "node tools/docktest/audio.mjs",
+    "test:docks": "node tools/docktest/run.mjs && node tools/docktest/claude3.mjs && node tools/docktest/claude4.mjs && node tools/docktest/ai4.mjs && node tools/docktest/ai5.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.24.0",
+    "ffmpeg-static": "^5.2.0",
+    "typescript": "^5.6.0",
+    "jsdom": "^25.0.0"
+  },
+  "optionalDependencies": {
+    "@stagetimerio/grandiose": "0.2.1"
+  }
+}

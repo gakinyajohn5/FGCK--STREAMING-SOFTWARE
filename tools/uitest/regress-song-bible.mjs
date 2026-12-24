@@ -1,0 +1,22 @@
+import { open } from './cdp.mjs';
+const op = await open('operator/index.html');
+console.log('title', await op.eval('document.title'));
+console.log('errors?', await op.eval('document.getElementById("churchName").textContent'));
+// song via the real UI path: open dialog, fill, submit
+await op.eval(`document.querySelector('[data-act="song-new"]').click()`);
+await op.eval(`document.getElementById('songTitle').value='Amazing Grace';
+document.getElementById('songText').value='Verse 1\\nAmazing grace how sweet the sound // Neema ya ajabu jinsi tamu\\nThat saved a wretch like me // Iliyoniokoa mimi\\n\\nChorus\\nMy chains are gone, I\\'ve been set free\\nMy God, my Savior has ransomed me';
+document.getElementById('songForm').requestSubmit();`);
+await new Promise((r) => setTimeout(r, 800));
+console.log('songs', await op.eval(`document.getElementById('songResults').innerText`));
+await op.eval(`document.querySelector('[data-act="song-add"]').click()`);
+await new Promise((r) => setTimeout(r, 500));
+await op.eval(`document.querySelector('[data-act="take"]').click()`);
+await op.eval(`document.getElementById('tabBible').click(); document.getElementById('bibleSearch').value='John 3:16'; document.querySelector('[data-act="bible-go"]').click()`);
+await new Promise((r) => setTimeout(r, 600));
+console.log('bible', await op.eval(`document.getElementById('bibleResults').innerText`));
+await op.eval(`document.querySelector('[data-act="verse-ref"]').click()`);
+await new Promise((r) => setTimeout(r, 500));
+console.log('slides', await op.eval(`document.getElementById('slides').innerText.slice(0,300)`));
+await op.shot('/tmp/operator-regress.png');
+op.close();

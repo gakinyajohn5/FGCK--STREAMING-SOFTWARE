@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Broadcast Studio Ultimate — 100% Offline</title>
+  <style>
+    /* ================= GLOBAL STUDIO RESET & DESIGN TOKENS ================= */
+    :root {
+      --bg-app: #070b14;
+      --bg-panel: #0f172a;
+      --bg-card: #131c31;
+      --bg-input: #080d1a;
+      --border: #1e293b;
+      --border-light: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a855f7;
+
+      /* Dynamic Broadcast Overlay Tokens */
+      --lt-p: #059669;
+      --lt-s: #022c22;
+      --lt-t: #ffffff;
+      --lt-scale: 1;
+      --lt-bottom: 64px;
+      --lt-left: 64px;
+      --bug-scale: 1;
+      --soc-scale: 1;
+      --soc-bottom-stack: 64px;
+      --qr-scale: 1;
+      --cap-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* ================= STUDIO SHELL ================= */
+    .app-shell {
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #111827 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .pulse-dot-mini {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: pulseGlow 1.3s infinite ease-in-out;
+    }
+
+    .app-header h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .app-header p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (min-width: 1140px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1fr) 440px;
+      }
+    }
+
+    /* ================= BUTTONS & FORM CONTROLS ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      background: #1e293b;
+      color: #f1f5f9;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #334155; }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 5px 9px; font-size: 10.5px; border-radius: 7px; }
+    .btn-emerald { background: #10b981; border-color: #10b981; color: #022c22; }
+    .btn-emerald:hover { background: #34d399; }
+    .btn-sky { background: #38bdf8; border-color: #38bdf8; color: #082f49; }
+    .btn-sky:hover { background: #7dd3fc; }
+    .btn-amber { background: #f59e0b; border-color: #f59e0b; color: #0f172a; }
+    .btn-amber:hover { background: #fbbf24; }
+    .btn-violet { background: #a855f7; border-color: #a855f7; color: #ffffff; }
+    .btn-violet:hover { background: #c084fc; }
+    .btn-rose { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+    .btn-rose:hover { background: rgba(244, 63, 94, 0.28); }
+    .btn.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+      color: #34d399;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 10.5px; font-weight: 700; color: var(--text-muted); }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 12px;
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--sky); }
+    .textarea { resize: vertical; min-height: 54px; font-family: inherit; }
+    input[type="color"] {
+      width: 100%;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-input);
+      padding: 2px;
+      cursor: pointer;
+    }
+    input[type="range"] { width: 100%; accent-color: #10b981; cursor: pointer; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .hidden { display: none !important; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .toggle-row input { width: 15px; height: 15px; accent-color: #10b981; cursor: pointer; }
+
+    /* ================= 16:9 LIVE PREVIEW STAGE ================= */
+    .stage-col { display: flex; flex-direction: column; gap: 10px; }
+
+    .preview-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6);
+      background-size: cover;
+      background-position: center;
+    }
+    .stage-dark {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(16, 185, 129, 0.12), transparent 50%),
+        linear-gradient(135deg, #090e1a 0%, #111827 52%, #030712 100%);
+    }
+    .stage-checker {
+      background-color: #1e293b;
+      background-image:
+        linear-gradient(45deg, #334155 25%, transparent 25%),
+        linear-gradient(-45deg, #334155 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #334155 75%),
+        linear-gradient(-45deg, transparent 75%, #334155 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+    }
+    .stage-gradient {
+      background:
+        radial-gradient(ellipse at 50% 15%, rgba(245, 158, 11, 0.25), transparent 55%),
+        radial-gradient(circle at 18% 65%, rgba(59, 130, 246, 0.24), transparent 45%),
+        radial-gradient(circle at 82% 60%, rgba(168, 85, 247, 0.26), transparent 45%),
+        linear-gradient(180deg, #0f172a 0%, #1e1b4b 60%, #090d16 100%);
+    }
+
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(2, 6, 23, 0.78);
+      
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .hotkey-hud-toast {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 45;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+    .hotkey-hud-toast.show { opacity: 1; transform: translateY(0); }
+
+    .obs-scaler {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: top left;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .safe-guide {
+      position: absolute;
+      inset: 5%;
+      border: 2px dashed rgba(255, 255, 255, 0.2);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .trigger-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .trigger-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .clock-pill-ui {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #34d399;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    /* ================= SIDEBAR TABS ================= */
+    .sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #080d1a;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 9px 4px;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .tab-btn:nth-child(4n) { border-right: none; }
+    .tab-btn:hover { color: #e2e8f0; background: rgba(255,255,255,0.03); }
+    .tab-btn.active {
+      color: #34d399;
+      background: var(--bg-panel);
+      border-bottom-color: #10b981;
+    }
+
+    .tab-body {
+      padding: 13px;
+      max-height: 700px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tab-panel { display: flex; flex-direction: column; gap: 10px; }
+
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-title:first-child { border-top: none; padding-top: 0; }
+
+    .pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pick-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 8px;
+      text-align: left;
+      color: #e2e8f0;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .pick-card:hover { border-color: var(--border-light); }
+    .pick-card.active { background: rgba(16, 185, 129, 0.14); border-color: #10b981; color: #fff; }
+    .pick-strip { height: 5px; border-radius: 999px; margin-bottom: 4px; }
+
+    .plat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .plat-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: #cbd5e1;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .plat-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.14); color: #fff; }
+    .plat-btn svg { width: 17px; height: 17px; }
+
+    .logo-box-ui {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+    }
+    .logo-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .logo-thumb img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* Multi-select social list */
+    .list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11px;
+    }
+    .list-item.active-cue { border-color: #10b981; background: rgba(16, 185, 129, 0.12); }
+
+    /* Hotkey table rows */
+    .hk-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+    }
+    .hk-key {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-bottom-width: 2px;
+      color: #fde68a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      min-width: 58px;
+      text-align: center;
+    }
+    .hk-key.listening {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #fff;
+      animation: pulseGlow 1s infinite ease-in-out;
+    }
+
+    /* Drop zone for JSON import */
+    .drop-zone {
+      border: 2px dashed var(--border-light);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .drop-zone.dragover { border-color: #38bdf8; background: rgba(56, 189, 248, 0.1); color: #e0f2fe; }
+
+    /* Lyrics cue deck */
+    .cue-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+    }
+    .cue-card.current {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .cue-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .cue-card.current .cue-label { color: #34d399; }
+
+    /* Global Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 9999;
+      background: #0f172a;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* =========================================================================
+       1920x1080 BROADCAST OVERLAY STYLES & ANIMATIONS
+       ========================================================================= */
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8); }
+      50% { transform: scale(1.16); opacity: 0.88; box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+    }
+    @keyframes tickerScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.4) translateY(55px); }
+      58% { opacity: 1; transform: scale(1.06) translateY(-8px); }
+      80% { transform: scale(0.97) translateY(3px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes elasticPop {
+      0% { opacity: 0; transform: scale(0.2, 0.5); }
+      48% { opacity: 1; transform: scale(1.1, 0.92); }
+      72% { transform: scale(0.94, 1.05); }
+      100% { opacity: 1; transform: scale(1, 1); }
+    }
+    @keyframes slideIn {
+      0% { opacity: 0; transform: translateX(-110%); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes flipIn {
+      0% { opacity: 0; transform: perspective(900px) rotateX(-80deg); }
+      65% { opacity: 1; transform: perspective(900px) rotateX(10deg); }
+      100% { opacity: 1; transform: perspective(900px) rotateX(0deg); }
+    }
+    @keyframes iconBounce {
+      0%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+      60% { transform: translateY(-2px); }
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #ef4444;
+      animation: pulseGlow 1.3s infinite ease-in-out;
+      flex-shrink: 0;
+    }
+    .ticker-viewport { overflow: hidden; white-space: nowrap; flex: 1; display: flex; align-items: center; }
+    .ticker-track { display: inline-block; padding-left: 24px; animation: tickerScroll 19s linear infinite; }
+    .lt-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    /* LOWER THIRD WRAPPER */
+    .lt-root {
+      position: absolute;
+      left: var(--lt-left);
+      bottom: var(--lt-bottom);
+      transform-origin: left bottom;
+      transform: translateX(-130%) scale(var(--lt-scale));
+      opacity: 0;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      z-index: 15;
+    }
+    .lt-root.show { transform: translateX(0) scale(var(--lt-scale)); opacity: 1; }
+    /* Full and half screen: the bar stretches, whatever its size setting */
+    .lt-root[data-width="full"] { left: 0; width: calc(1920px / var(--lt-scale)); }
+    .lt-root[data-width="half"] { left: 0; width: calc(960px / var(--lt-scale)); }
+    .lt-root[data-width="full"] > *, .lt-root[data-width="half"] > * { flex: 1; width: 100%; max-width: none; min-width: 0; }
+    .lt-root:not([data-width="auto"]) :is(.silver-blk, .body, .card, .right, .col, .mid > div:last-child) { flex: 1; min-width: 0; max-width: none; }
+
+    /* 8 LOWER THIRD TEMPLATES */
+    /* LT 1: Metallic Emerald/Silver Slanted Bar */
+    .lt-1 { display: flex; flex-direction: column; filter: drop-shadow(0 20px 34px rgba(0,0,0,0.58)); min-width: 980px; max-width: 1460px; }
+    .lt-1 .top-edge { display: flex; margin-left: 110px; margin-bottom: -3px; z-index: 4; }
+    .lt-1 .cat-tab { background: linear-gradient(180deg, #10b981, var(--lt-p), var(--lt-s)); color: #fff; font-size: 21px; font-weight: 900; letter-spacing: 1.8px; text-transform: uppercase; padding: 7px 36px 7px 26px; clip-path: polygon(14px 0, calc(100% - 18px) 0, 100% 100%, 0 100%); display: flex; align-items: center; gap: 10px; }
+    .lt-1 .clk-tab { background: #0f172a; color: #fde68a; font-size: 20px; font-weight: 800; padding: 7px 30px; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 100%, 14px 100%); margin-left: -12px; font-variant-numeric: tabular-nums; }
+    .lt-1 .main-row { display: flex; align-items: stretch; }
+    .lt-1 .logo-blk { width: 142px; background: linear-gradient(180deg, #0f172a, #475569 45%, #090e1a 55%, #1e293b); clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%); display: flex; align-items: center; justify-content: center; padding: 12px 30px 12px 18px; border-left: 8px solid #10b981; }
+    .lt-1 .silver-blk { flex: 1; margin-left: -24px; background: linear-gradient(180deg, #f8fafc, #cbd5e1 55%, #94a3b8); clip-path: polygon(26px 0, 100% 0, calc(100% - 36px) 100%, 0 100%); padding: 13px 64px 13px 48px; }
+    .lt-1 .title { font-size: 44px; font-weight: 900; color: #020617; text-transform: uppercase; line-height: 1.08; }
+    .lt-1 .sub { font-size: 23px; font-weight: 700; color: var(--lt-p); margin-top: 2px; }
+    .lt-1 .ticker-bar { margin-left: 108px; background: linear-gradient(90deg, var(--lt-s), var(--lt-p)); color: #fff; height: 36px; display: flex; align-items: center; font-size: 19px; font-weight: 700; padding-right: 48px; clip-path: polygon(16px 0, 96% 0, 94% 100%, 0 100%); }
+
+    /* LT 2: Royal Blue/Purple Orb Bar */
+    .lt-2 { display: flex; align-items: center; filter: drop-shadow(0 20px 36px rgba(0,0,0,0.6)); }
+    .lt-2 .orb { width: 138px; height: 138px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #4f46e5, #a855f7); padding: 6px; z-index: 5; flex-shrink: 0; }
+    .lt-2 .orb-in { width: 100%; height: 100%; border-radius: 50%; background: #0f172a; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .lt-2 .col { margin-left: -30px; min-width: 920px; max-width: 1420px; }
+    .lt-2 .top { background: linear-gradient(90deg, #4f46e5, #9333ea, #db2777); color: #fff; padding: 6px 46px 6px 48px; font-size: 20px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; clip-path: polygon(0 0, 96% 0, 100% 100%, 0 100%); display: flex; justify-content: space-between; }
+    .lt-2 .mid { background: linear-gradient(90deg, #f8fafc, #e2e8f0); color: #0f172a; padding: 13px 58px 11px 48px; font-size: 44px; font-weight: 900; line-height: 1.08; clip-path: polygon(0 0, 100% 0, 96.5% 100%, 0 100%); }
+    .lt-2 .sub { background: linear-gradient(90deg, #0f172a, #1e3a8a); color: #e0f2fe; padding: 7px 50px 7px 48px; font-size: 22px; font-weight: 700; clip-path: polygon(0 0, 96.5% 0, 94.5% 100%, 0 100%); }
+    .lt-2 .ticker-bar { background: linear-gradient(90deg, #db2777, #4f46e5); color: #fff; height: 34px; display: flex; align-items: center; padding: 0 46px; font-size: 19px; font-weight: 700; clip-path: polygon(0 0, 94.5% 0, 92.5% 100%, 0 100%); }
+
+    /* LT 3: Crimson News Bar */
+    .lt-3 { display: flex; flex-direction: column; min-width: 960px; max-width: 1460px; filter: drop-shadow(0 20px 36px rgba(0,0,0,0.62)); }
+    .lt-3 .top { display: flex; }
+    .lt-3 .cat { background: #dc2626; color: #fff; font-size: 22px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; padding: 8px 28px; display: flex; align-items: center; gap: 10px; }
+    .lt-3 .clk { background: #18181b; color: #fef08a; font-size: 20px; font-weight: 800; padding: 8px 34px 8px 22px; clip-path: polygon(0 0, 88% 0, 100% 100%, 0 100%); font-variant-numeric: tabular-nums; }
+    .lt-3 .mid { background: #0f172a; border-left: 12px solid #dc2626; border-top: 3px solid #dc2626; padding: 14px 44px 12px 28px; display: flex; align-items: center; gap: 20px; }
+    .lt-3 .title { font-size: 46px; font-weight: 900; color: #fff; text-transform: uppercase; line-height: 1.08; }
+    .lt-3 .sub { font-size: 23px; font-weight: 600; color: #cbd5e1; margin-top: 2px; }
+    .lt-3 .ticker-bar { background: #b91c1c; color: #fff; height: 36px; display: flex; align-items: center; font-size: 19px; font-weight: 800; padding-right: 32px; }
+
+    /* LT 4: Gold Executive Bar */
+    .lt-4 { display: flex; align-items: stretch; filter: drop-shadow(0 22px 38px rgba(0,0,0,0.6)); min-width: 920px; max-width: 1440px; }
+    .lt-4 .accent { width: 12px; background: linear-gradient(180deg, #fde047, #f59e0b, #b45309); border-radius: 8px 0 0 8px; }
+    .lt-4 .logo-blk { width: 118px; background: #0f172a; border-right: 1px solid rgba(251,191,36,0.3); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .lt-4 .body { flex: 1; background: linear-gradient(135deg, #0f172a, #1e293b); border: 1px solid rgba(251,191,36,0.4); border-left: none; border-radius: 0 12px 12px 0; padding: 14px 36px 12px 28px; }
+    .lt-4 .top { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; letter-spacing: 2px; color: #fbbf24; text-transform: uppercase; }
+    .lt-4 .title { font-size: 44px; font-weight: 900; color: #fff; line-height: 1.1; margin-top: 2px; }
+    .lt-4 .sub { font-size: 22px; font-weight: 600; color: #fde68a; margin-top: 2px; }
+    .lt-4 .ticker-bar { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(251,191,36,0.25); height: 30px; display: flex; align-items: center; font-size: 18px; color: #cbd5e1; }
+
+    /* LT 5: Glass Morphic Bar */
+    .lt-5 { display: flex; flex-direction: column; gap: 6px; min-width: 880px; max-width: 1440px; }
+    .lt-5 .card { display: flex; align-items: center; gap: 20px; background: rgba(15,23,42,0.78);  border: 1px solid rgba(255,255,255,0.22); border-radius: 18px; padding: 14px 30px 14px 18px; box-shadow: 0 20px 42px rgba(0,0,0,0.48); }
+    .lt-5 .logo-blk { width: 78px; height: 78px; border-radius: 14px; background: rgba(255,255,255,0.1); padding: 8px; flex-shrink: 0; }
+    .lt-5 .cat { font-size: 17px; font-weight: 800; letter-spacing: 1.8px; color: #38bdf8; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+    .lt-5 .title { font-size: 42px; font-weight: 900; color: #fff; line-height: 1.12; }
+    .lt-5 .sub { font-size: 22px; font-weight: 500; color: #cbd5e1; }
+    .lt-5 .clk { margin-left: auto; background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.45); color: #e0f2fe; font-size: 20px; font-weight: 800; padding: 10px 18px; border-radius: 12px; font-variant-numeric: tabular-nums; }
+    .lt-5 .ticker-bar { background: rgba(15,23,42,0.72); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; height: 34px; display: flex; align-items: center; padding: 0 18px; font-size: 18px; color: #e2e8f0; }
+
+    /* LT 6: Minimalist Accent Bar */
+    .lt-6 { display: flex; align-items: center; gap: 22px; background: rgba(2,6,23,0.92); border-left: 10px solid var(--lt-p); padding: 14px 40px 14px 26px; min-width: 820px; max-width: 1420px; box-shadow: 0 16px 36px rgba(0,0,0,0.52); }
+    .lt-6 .title { font-size: 46px; font-weight: 900; color: #fff; line-height: 1.08; }
+    .lt-6 .sub { font-size: 22px; font-weight: 600; color: #94a3b8; margin-top: 2px; }
+    .lt-6 .cat { font-size: 16px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--lt-p); }
+
+    /* LT 7: Split Dual-Tone Bar */
+    .lt-7 { display: flex; align-items: stretch; filter: drop-shadow(0 20px 34px rgba(0,0,0,0.56)); min-width: 920px; max-width: 1440px; border-radius: 12px; overflow: hidden; }
+    .lt-7 .left { background: var(--lt-p); color: #fff; padding: 16px 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 160px; }
+    .lt-7 .right { flex: 1; background: #ffffff; color: #0f172a; padding: 14px 36px 14px 28px; display: flex; flex-direction: column; justify-content: center; }
+    .lt-7 .title { font-size: 44px; font-weight: 900; color: #0f172a; line-height: 1.1; }
+    .lt-7 .sub { font-size: 22px; font-weight: 700; color: #475569; margin-top: 2px; }
+    .lt-7 .ticker-bar { margin-top: 6px; background: #0f172a; color: #fff; height: 32px; display: flex; align-items: center; border-radius: 6px; padding: 0 14px; font-size: 18px; }
+
+    /* LT 8: Diagonal Ribbon Bar */
+    .lt-8 { display: flex; flex-direction: column; filter: drop-shadow(0 20px 36px rgba(0,0,0,0.6)); min-width: 960px; max-width: 1460px; }
+    .lt-8 .top { background: linear-gradient(90deg, var(--lt-p), #0ea5e9); color: #fff; font-size: 20px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; padding: 6px 38px 6px 26px; width: fit-content; clip-path: polygon(0 0, 92% 0, 100% 100%, 0 100%); display: flex; align-items: center; gap: 10px; }
+    .lt-8 .mid { background: linear-gradient(90deg, #0f172a, #1e293b); border-left: 8px solid var(--lt-p); padding: 14px 56px 14px 28px; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; gap: 20px; }
+    .lt-8 .title { font-size: 44px; font-weight: 900; color: #fff; font-style: italic; line-height: 1.08; }
+    .lt-8 .sub { font-size: 22px; font-weight: 600; color: #7dd3fc; }
+    .lt-8 .ticker-bar { background: #1e293b; color: #f8fafc; height: 34px; display: flex; align-items: center; padding: 0 46px 0 28px; font-size: 18px; clip-path: polygon(0 0, 96% 0, 94% 100%, 0 100%); }
+
+    /* INLINE QR DOCKED BESIDE LOWER THIRD */
+    .lt-qr-inline {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 10px;
+      border: 4px solid var(--lt-p);
+      box-shadow: 0 18px 36px rgba(0,0,0,0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .lt-qr-inline svg { width: 122px; height: 122px; display: block; }
+    .lt-qr-inline .qr-lbl { font-size: 13px; font-weight: 900; color: #0f172a; letter-spacing: 0.5px; text-transform: uppercase; }
+
+    /* CORNER LIVE BUGS (6 STYLES) */
+    .bug-root {
+      position: absolute;
+      z-index: 25;
+      transform: scale(var(--bug-scale));
+      opacity: 0;
+      transition: transform 0.45s ease, opacity 0.35s ease;
+    }
+    .bug-root.pos-tl { top: 42px; left: 54px; transform-origin: top left; }
+    .bug-root.pos-tr { top: 42px; right: 54px; transform-origin: top right; }
+    .bug-root.pos-bl { bottom: 42px; left: 54px; transform-origin: bottom left; }
+    .bug-root.pos-br { bottom: 42px; right: 54px; transform-origin: bottom right; }
+    .bug-root.show { opacity: 1; }
+
+    .bug-1 { display: flex; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.55)); }
+    .bug-1 .l { background: linear-gradient(180deg, #10b981, #059669 55%, #022c22); color: #fff; font-size: 26px; font-weight: 900; padding: 9px 28px 9px 24px; clip-path: polygon(14px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); display: flex; align-items: center; gap: 10px; }
+    .bug-1 .r { margin-left: -14px; background: linear-gradient(180deg, #f8fafc, #cbd5e1); color: #0f172a; font-size: 25px; font-weight: 900; padding: 9px 26px 9px 28px; clip-path: polygon(16px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); display: flex; align-items: center; }
+
+    .bug-2 { display: flex; flex-direction: column; align-items: flex-start; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.55)); }
+    .bug-2 .top { font-size: 28px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 9px; margin-left: 8px; text-shadow: 0 3px 10px rgba(0,0,0,0.6); }
+    .bug-2 .pill { display: flex; border-radius: 999px; overflow: hidden; border: 2px solid rgba(255,255,255,0.22); }
+    .bug-2 .c { background: #0f172a; color: #fff; font-size: 22px; font-weight: 800; padding: 6px 18px; font-variant-numeric: tabular-nums; }
+    .bug-2 .t { background: #059669; color: #fff; font-size: 22px; font-weight: 800; padding: 6px 18px; }
+
+    .bug-3 { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; font-size: 24px; font-weight: 900; letter-spacing: 2px; padding: 11px 32px; clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%); display: flex; align-items: center; gap: 11px; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.55)); }
+
+    .bug-4 { display: flex; align-items: center; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.55)); }
+    .bug-4 .h { width: 88px; height: 80px; background: linear-gradient(135deg, #06b6d4, #2563eb); clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 19px; z-index: 2; }
+    .bug-4 .tag { margin-left: -18px; background: #0f172a; border: 2px solid #38bdf8; color: #e0f2fe; font-size: 21px; font-weight: 900; padding: 9px 22px 9px 28px; border-radius: 0 12px 12px 0; }
+
+    .bug-5 { display: flex; align-items: center; gap: 11px; background: rgba(15,23,42,0.88); border: 2px solid rgba(168,85,247,0.65); border-radius: 999px; padding: 5px 22px 5px 5px; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.55)); }
+    .bug-5 .orb { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #db2777); display: flex; align-items: center; justify-content: center; animation: spinSlow 10s linear infinite; }
+    .bug-5 .t1 { font-size: 20px; font-weight: 900; color: #fff; display: block; line-height: 1.1; }
+    .bug-5 .t2 { font-size: 14px; font-weight: 700; color: #c084fc; display: block; }
+
+    .bug-6 { display: flex; align-items: center; background: rgba(15,23,42,0.92); border: 2px solid rgba(255,255,255,0.2); border-left: 8px solid #f59e0b; border-radius: 12px; overflow: hidden; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.55)); }
+    .bug-6 .l { padding: 9px 18px; display: flex; align-items: center; gap: 9px; font-size: 21px; font-weight: 900; color: #fff; }
+    .bug-6 .r { background: linear-gradient(90deg, #d97706, #b45309); color: #fff; padding: 9px 18px; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    /* SMART-STACKING SOCIAL HANDLES */
+    .soc-stack {
+      position: absolute;
+      left: 64px;
+      bottom: var(--soc-bottom-stack);
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 12px;
+      z-index: 28;
+      transform: scale(var(--soc-scale));
+      transform-origin: left bottom;
+      transition: bottom 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .soc-stack.align-right { left: auto; right: 64px; transform-origin: right bottom; align-items: flex-end; }
+    .soc-stack.hide { opacity: 0; pointer-events: none; }
+
+    .soc-item.anim-bounce { animation: bounceIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    .soc-item.anim-elastic { animation: elasticPop 0.72s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    .soc-item.anim-slide { animation: slideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    .soc-item.anim-flip { animation: flipIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    .soc-icon-wrap svg { width: 34px; height: 34px; display: block; }
+    .idle-bounce .soc-icon-wrap { animation: iconBounce 2.2s infinite ease-in-out; }
+
+    /* 6 Social Card Styles */
+    .soc-1 { display: flex; align-items: center; background: #f8fafc; border-radius: 999px; padding: 6px 28px 6px 6px; gap: 14px; box-shadow: 0 14px 30px rgba(0,0,0,0.45), inset 0 -4px 0 var(--sc1); min-width: 340px; }
+    .soc-1 .soc-icon-wrap { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(145deg, var(--sc1), var(--sc2)); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .soc-1 .h { font-size: 24px; font-weight: 900; color: #0f172a; line-height: 1.1; }
+    .soc-1 .s { font-size: 14px; font-weight: 700; color: var(--sc1); }
+
+    .soc-2 { display: flex; align-items: stretch; filter: drop-shadow(0 14px 26px rgba(0,0,0,0.48)); min-width: 360px; }
+    .soc-2 .soc-icon-wrap { width: 68px; background: var(--sc1); color: #fff; display: flex; align-items: center; justify-content: center; border-radius: 8px 0 0 8px; }
+    .soc-2 .b { flex: 1; background: linear-gradient(90deg, var(--sc1), var(--sc2)); color: #fff; padding: 9px 26px 9px 18px; border-radius: 0 10px 10px 0; }
+    .soc-2 .h { font-size: 24px; font-weight: 900; line-height: 1.1; }
+    .soc-2 .s { font-size: 14px; font-weight: 600; opacity: 0.92; }
+
+    .soc-3 { display: flex; align-items: center; filter: drop-shadow(0 14px 24px rgba(0,0,0,0.5)); min-width: 360px; }
+    .soc-3 .soc-icon-wrap { width: 70px; height: 64px; background: linear-gradient(135deg, var(--sc1), var(--sc2)); color: #fff; display: flex; align-items: center; justify-content: center; transform: skewX(-16deg); border-radius: 8px; border: 2px solid rgba(255,255,255,0.28); margin-right: -12px; z-index: 2; }
+    .soc-3 .soc-icon-wrap svg { transform: skewX(16deg); }
+    .soc-3 .b { flex: 1; background: linear-gradient(90deg, var(--sc2), var(--sc1)); color: #fff; padding: 10px 28px 10px 26px; border-radius: 0 999px 999px 0; }
+    .soc-3 .h { font-size: 23px; font-weight: 900; text-transform: uppercase; line-height: 1.1; }
+    .soc-3 .s { font-size: 14px; font-weight: 700; opacity: 0.9; }
+
+    .soc-4 { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 13px; padding: 9px 24px 9px 12px; border-bottom: 5px solid var(--sc1); box-shadow: 0 14px 30px rgba(0,0,0,0.42); min-width: 340px; }
+    .soc-4 .soc-icon-wrap { width: 52px; height: 52px; border-radius: 11px; background: var(--sc1); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .soc-4 .h { font-size: 24px; font-weight: 900; color: #0f172a; line-height: 1.1; }
+    .soc-4 .s { font-size: 14px; font-weight: 700; color: #64748b; }
+
+    .soc-5 { display: flex; align-items: center; gap: 14px; background: rgba(15,23,42,0.82);  border-top: 3px solid var(--sc1); border-bottom: 3px solid var(--sc1); padding: 9px 26px 9px 14px; min-width: 340px; }
+    .soc-5 .soc-icon-wrap { color: var(--sc1); }
+    .soc-5 .h { font-size: 24px; font-weight: 900; color: #fff; line-height: 1.1; }
+    .soc-5 .s { font-size: 14px; font-weight: 600; color: #cbd5e1; }
+
+    .soc-6 { display: flex; align-items: center; background: linear-gradient(90deg, var(--sc1), var(--sc2)); border-radius: 999px; padding: 5px 26px 5px 5px; gap: 14px; min-width: 350px; box-shadow: 0 14px 30px rgba(0,0,0,0.46); }
+    .soc-6 .soc-icon-wrap { width: 58px; height: 58px; border-radius: 50%; background: #fff; color: var(--sc1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .soc-6 .h { font-size: 24px; font-weight: 900; color: #fff; line-height: 1.1; }
+    .soc-6 .s { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.9); }
+
+    /* CORNER QR & FULL-SCREEN QR TAKEOVER */
+    .qr-corner {
+      position: absolute;
+      z-index: 32;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 16px;
+      border: 6px solid var(--lt-p);
+      box-shadow: 0 24px 50px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transform: scale(var(--qr-scale));
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .qr-corner.pos-tr { top: 148px; right: 56px; transform-origin: top right; }
+    .qr-corner.pos-br { bottom: 64px; right: 56px; transform-origin: bottom right; }
+    .qr-corner.pos-tl { top: 148px; left: 56px; transform-origin: top left; }
+    .qr-corner.pos-bl { bottom: 265px; left: 56px; transform-origin: bottom left; }
+    .qr-corner svg { width: 210px; height: 210px; display: block; }
+    .qr-corner .qt { font-size: 20px; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.6px; }
+    .qr-corner .qs { font-size: 15px; font-weight: 700; color: #475569; }
+
+    .qr-fullscreen {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.9);
+      
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      text-align: center;
+      padding: 40px;
+    }
+    .qr-fullscreen .qr-box {
+      background: #ffffff;
+      padding: 26px;
+      border-radius: 30px;
+      border: 10px solid var(--lt-p);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+    }
+    .qr-fullscreen .qr-box svg { width: 420px; height: 420px; display: block; }
+    .qr-fullscreen h2 { font-size: 62px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+    .qr-fullscreen p { font-size: 30px; font-weight: 600; color: #7dd3fc; }
+
+    /* DEDICATED LYRICS / CAPTIONS OVERLAY STRIP */
+    .captions-strip {
+      position: absolute;
+      left: 50%;
+      bottom: 54px;
+      transform: translateX(-50%) scale(var(--cap-scale));
+      transform-origin: center bottom;
+      width: 1480px;
+      background: rgba(2, 6, 23, 0.84);
+      
+      border: 1px solid rgba(255,255,255,0.18);
+      border-top: 5px solid #10b981;
+      border-radius: 18px;
+      padding: 20px 38px;
+      text-align: center;
+      z-index: 35;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.62);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.35s ease;
+    }
+    .captions-strip.show { opacity: 1; }
+    .captions-strip .cap-main { font-size: 44px; font-weight: 800; color: #ffffff; line-height: 1.25; }
+    .captions-strip .cap-sub { font-size: 24px; font-weight: 600; color: #6ee7b7; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div>
+        <div class="brand-badge">
+          <span class="pulse-dot-mini"></span>
+          Universal Broadcast Studio Ultimate &bull; 100% Offline
+        </div>
+        <h1>Broadcast Lower Thirds, Bugs, Socials, QR, Hotkeys &amp; Live Cues</h1>
+        <p>Zero external CDNs &bull; Auto-saves to localStorage &bull; Standalone 1920&times;1080 OBS export</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" data-stage="stage-checker" class="btn btn-sm stage-btn">Checkerboard</button>
+        <button type="button" data-stage="stage-dark" class="btn btn-sm stage-btn active">Dark Stage</button>
+        <button type="button" data-stage="stage-gradient" class="btn btn-sm stage-btn">Studio Gradient</button>
+        <button id="btnSafe" type="button" class="btn btn-sm">Safe Area</button>
+        <button id="btnExportHeader" type="button" class="btn btn-sm btn-sky">Export OBS HTML</button>
+      </div>
+    </header>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+      <!-- LEFT: LIVE 16:9 STAGE + TRIGGER BAR -->
+      <div class="stage-col">
+        <div id="previewStage" class="preview-stage stage-dark">
+          <div class="stage-hud">
+            <span class="pulse-dot-mini"></span>
+            <span>1920&times;1080 &bull; Live Composite Preview</span>
+          </div>
+          <div id="hotkeyToast" class="hotkey-hud-toast">HOTKEY</div>
+          <div id="safeGuide" class="safe-guide hidden"></div>
+
+          <div id="obsScaler" class="obs-scaler">
+            <div id="bugRoot" class="bug-root pos-tr show"></div>
+            <div id="socStack" class="soc-stack"></div>
+            <div id="ltRoot" class="lt-root show"></div>
+            <div id="qrCorner" class="qr-corner pos-tr hidden"></div>
+            <div id="captionsStrip" class="captions-strip"></div>
+            <div id="qrFullscreen" class="qr-fullscreen hidden"></div>
+          </div>
+        </div>
+
+        <!-- QUICK OPERATOR TRIGGER BAR -->
+        <div class="trigger-bar">
+          <div class="trigger-group">
+            <button id="btnTgLt" type="button" class="btn btn-emerald">Lower Third (L): ON</button>
+            <button id="btnTgBug" type="button" class="btn btn-sky">Live Bug (B): ON</button>
+            <button id="btnTgSoc" type="button" class="btn btn-amber">Socials (S): ON</button>
+            <button id="btnTgQr" type="button" class="btn btn-violet">QR (Q): OFF</button>
+            <button id="btnReplay" type="button" class="btn">Replay (Space)</button>
+          </div>
+          <div id="clockReadout" class="clock-pill-ui">--:--:-- EAT</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: 8-TAB OPERATOR CONSOLE -->
+      <aside class="sidebar">
+        <div class="tab-bar">
+          <button type="button" data-tab="tab-lt" class="tab-btn active">Lower 3rd</button>
+          <button type="button" data-tab="tab-bug" class="tab-btn">Live Bug</button>
+          <button type="button" data-tab="tab-soc" class="tab-btn">Socials</button>
+          <button type="button" data-tab="tab-qr" class="tab-btn">QR Code</button>
+          <button type="button" data-tab="tab-lyrics" class="tab-btn">Lyrics/Cues</button>
+          <button type="button" data-tab="tab-hotkeys" class="tab-btn">Hotkeys</button>
+          <button type="button" data-tab="tab-presets" class="tab-btn">Presets</button>
+          <button type="button" data-tab="tab-export" class="tab-btn">Export</button>
+        </div>
+
+        <div class="tab-body">
+          <!-- TAB 1: LOWER THIRD -->
+          <div id="tab-lt" class="tab-panel">
+            <div class="section-title">Lower Third Templates (8)</div>
+            <div id="ltGrid" class="pick-grid"></div>
+
+            <div class="logo-box-ui">
+              <div id="logoThumb" class="logo-thumb"></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:11px;font-weight:700;margin-bottom:4px;">Logo / Brand Mark</div>
+                <div style="display:flex;gap:6px;">
+                  <label class="btn btn-sm btn-emerald" style="cursor:pointer;">
+                    Upload Logo
+                    <input id="logoUpload" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="btnResetLogo" type="button" class="btn btn-sm">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field"><label for="ltCat">Category / Tag</label><input id="ltCat" class="input" type="text" /></div>
+            <div class="field"><label for="ltTitle">Main Title / Speaker / Song</label><input id="ltTitle" class="input" type="text" /></div>
+            <div class="field"><label for="ltSub">Subtitle / Role / Reference</label><input id="ltSub" class="input" type="text" /></div>
+            <div class="field"><label for="ltTicker">Scrolling Ticker Text</label><textarea id="ltTicker" class="textarea"></textarea></div>
+
+            <div class="row-2">
+              <label class="toggle-row"><span>Show Ticker (T)</span><input id="ltShowTicker" type="checkbox" /></label>
+              <label class="toggle-row"><span>Show Clock</span><input id="ltShowClock" type="checkbox" /></label>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>EAT Clock Format</label><button id="btnClockFmt" type="button" class="btn" style="height:32px;">24h</button></div>
+              <div class="field"><label>Scale (<span id="valLtScale">100%</span>)</label><input id="rngLtScale" type="range" min="0.55" max="1.15" step="0.05" /></div>
+            </div>
+            <div class="row-3">
+              <div class="field"><label for="ltPrimary">Primary</label><input id="ltPrimary" type="color" /></div>
+              <div class="field"><label for="ltSecondary">Secondary</label><input id="ltSecondary" type="color" /></div>
+              <div class="field"><label for="ltText">Text</label><input id="ltText" type="color" /></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: LIVE BUG -->
+          <div id="tab-bug" class="tab-panel hidden">
+            <div class="section-title">Corner Live Bugs (6)</div>
+            <div id="bugGrid" class="pick-grid"></div>
+            <div class="field">
+              <label>Corner Position</label>
+              <div class="row-4">
+                <button type="button" data-bpos="pos-tl" class="btn btn-sm bpos-btn">TL</button>
+                <button type="button" data-bpos="pos-tr" class="btn btn-sm bpos-btn">TR</button>
+                <button type="button" data-bpos="pos-bl" class="btn btn-sm bpos-btn">BL</button>
+                <button type="button" data-bpos="pos-br" class="btn btn-sm bpos-btn">BR</button>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label for="bugP">Primary Label</label><input id="bugP" class="input" type="text" /></div>
+              <div class="field"><label for="bugS">Secondary Label</label><input id="bugS" class="input" type="text" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label for="bugTemp">Temp / Tag</label><input id="bugTemp" class="input" type="text" /></div>
+              <div class="field"><label for="bugBrand">Status / Brand</label><input id="bugBrand" class="input" type="text" /></div>
+            </div>
+            <div class="field"><label>Bug Scale (<span id="valBugScale">100%</span>)</label><input id="rngBugScale" type="range" min="0.6" max="1.4" step="0.05" /></div>
+          </div>
+
+          <!-- TAB 3: MULTI-SELECT SOCIALS -->
+          <div id="tab-soc" class="tab-panel hidden">
+            <div class="section-title">Social Card Style (6)</div>
+            <div id="socStyleGrid" class="pick-grid"></div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="socAnim">Animation</label>
+                <select id="socAnim" class="select">
+                  <option value="anim-bounce">Bounce In</option>
+                  <option value="anim-elastic">Elastic Pop</option>
+                  <option value="anim-slide">Slide In</option>
+                  <option value="anim-flip">Flip In</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="socAlign">Horizontal Stack Side</label>
+                <select id="socAlign" class="select">
+                  <option value="left">Left (Smart Shift ↑)</option>
+                  <option value="right">Right Side</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <label class="toggle-row"><span>Idle Bounce</span><input id="socIdle" type="checkbox" /></label>
+              <div class="field"><label>Scale (<span id="valSocScale">100%</span>)</label><input id="rngSocScale" type="range" min="0.55" max="1.25" step="0.05" /></div>
+            </div>
+
+            <div class="section-title">Multi-Select Active Handles (Smart Stack)</div>
+            <div id="socList" class="list-box"></div>
+
+            <div class="section-title">Add New Handle</div>
+            <div id="platGrid" class="plat-grid"></div>
+            <div class="row-2">
+              <input id="newSocHandle" class="input" type="text" placeholder="@handle" />
+              <input id="newSocSub" class="input" type="text" placeholder="Follow / Subscribe" />
+            </div>
+            <button id="btnAddSoc" type="button" class="btn btn-amber">+ Add Handle to List</button>
+          </div>
+
+          <!-- TAB 4: OFFLINE QR CODE -->
+          <div id="tab-qr" class="tab-panel hidden">
+            <div class="section-title">100% Offline QR Generator</div>
+            <label class="toggle-row"><span>Show QR Code (Q)</span><input id="qrEnabled" type="checkbox" /></label>
+            <div class="field">
+              <label for="qrMode">Display Mode (F to Cycle)</label>
+              <select id="qrMode" class="select">
+                <option value="inline">Inline in Lower Third</option>
+                <option value="corner">Corner Card (Collision-Aware)</option>
+                <option value="fullscreen">Full-Screen Takeover</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="qrCornerPos">Corner Position (Corner Mode)</label>
+              <select id="qrCornerPos" class="select">
+                <option value="pos-tr">Top-Right</option>
+                <option value="pos-br">Bottom-Right</option>
+                <option value="pos-tl">Top-Left</option>
+                <option value="pos-bl">Bottom-Left</option>
+              </select>
+            </div>
+            <div class="field"><label for="qrData">URL, Payment Info, Wi-Fi or Text</label><input id="qrData" class="input" type="text" /></div>
+            <div class="field"><label for="qrHeadline">Headline (Full-Screen / Corner)</label><input id="qrHeadline" class="input" type="text" /></div>
+            <div class="field"><label for="qrCta">Call to Action (CTA)</label><input id="qrCta" class="input" type="text" /></div>
+            <div class="field"><label>Corner QR Scale (<span id="valQrScale">100%</span>)</label><input id="rngQrScale" type="range" min="0.6" max="1.35" step="0.05" /></div>
+            <div style="background:#fff;padding:12px;border-radius:12px;display:flex;justify-content:center;" id="qrMiniPreview"></div>
+          </div>
+
+          <!-- TAB 5: LYRICS / SCRIPTURE / CAPTIONS SYNC -->
+          <div id="tab-lyrics" class="tab-panel hidden">
+            <div class="section-title">Live Lyrics / Scripture / Cues</div>
+            <div class="field">
+              <label for="cueTarget">Output Target</label>
+              <select id="cueTarget" class="select">
+                <option value="captions">Bottom-Center Captions Strip</option>
+                <option value="lowerthird">Lower Third (Title + Subtitle)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lyricsInput">Paste Slides / Stanzas (Blank line separates cues)</label>
+              <textarea id="lyricsInput" class="textarea" rows="5" placeholder="First line of cue 1&#10;Second line subtitle&#10;&#10;First line of cue 2&#10;Second line subtitle"></textarea>
+            </div>
+            <div class="row-2">
+              <button id="btnParseCues" type="button" class="btn btn-emerald">Load Slide Deck</button>
+              <button id="btnClearCue" type="button" class="btn btn-rose">Clear Live Cue</button>
+            </div>
+
+            <div class="section-title">Live Slide Deck (← / → or ↑ / ↓ Keys)</div>
+            <div class="cue-card">
+              <div class="cue-label">Previous Cue</div>
+              <div id="cuePrev" style="color:#64748b;">—</div>
+            </div>
+            <div class="cue-card current">
+              <div class="cue-label">Current Cue (<span id="cueCounter">0 / 0</span>)</div>
+              <div id="cueCurr" style="font-weight:800;color:#fff;">—</div>
+            </div>
+            <div class="cue-card">
+              <div class="cue-label">Next Cue</div>
+              <div id="cueNext" style="color:#94a3b8;">—</div>
+            </div>
+
+            <div class="row-3">
+              <button id="btnCuePrev" type="button" class="btn">← Prev</button>
+              <button id="btnCueLive" type="button" class="btn btn-emerald">Go Live</button>
+              <button id="btnCueNext" type="button" class="btn">Next →</button>
+            </div>
+          </div>
+
+          <!-- TAB 6: KEYBOARD / HOTKEY TRIGGERS -->
+          <div id="tab-hotkeys" class="tab-panel hidden">
+            <div class="section-title">Global Hotkey Triggers</div>
+            <label class="toggle-row">
+              <span>Enable Keyboard Hotkeys</span>
+              <input id="hkEnabled" type="checkbox" checked />
+            </label>
+            <p style="font-size:11px;color:#94a3b8;">
+              Click any key badge below to rebind it live. Hotkeys pause automatically while typing in text fields.
+            </p>
+            <div id="hkList" class="list-box" style="max-height:360px;"></div>
+            <button id="btnResetHotkeys" type="button" class="btn btn-sm">Reset Default Hotkeys</button>
+          </div>
+
+          <!-- TAB 7: JSON PRESETS & AUTO-SAVE -->
+          <div id="tab-presets" class="tab-panel hidden">
+            <div class="section-title">Save Current Studio State</div>
+            <div class="row-2">
+              <input id="presetNameInput" class="input" type="text" placeholder="Preset name..." />
+              <button id="btnSavePreset" type="button" class="btn btn-emerald">Save Preset</button>
+            </div>
+
+            <div class="section-title">Saved Presets (Keys 1–5)</div>
+            <div id="presetList" class="list-box" style="max-height:220px;"></div>
+
+            <div class="section-title">JSON Import / Export</div>
+            <div class="row-2">
+              <button id="btnExportAllJson" type="button" class="btn btn-sky">Export All .json</button>
+              <button id="btnExportCurrJson" type="button" class="btn">Export Current .json</button>
+            </div>
+            <label id="jsonDropZone" class="drop-zone">
+              Drop a <strong>.json</strong> preset file here or click to browse
+              <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+
+          <!-- TAB 8: EXPORT OBS -->
+          <div id="tab-export" class="tab-panel hidden">
+            <div class="section-title">Standalone 1920&times;1080 OBS Export</div>
+            <p style="font-size:12px;color:#cbd5e1;line-height:1.5;">
+              Exports a single, transparent <strong style="color:#fff;">obs-overlay.html</strong> containing your exact lower third, live bug, smart-stacking socials, offline QR encoder, active captions strip, and hotkeys.
+            </p>
+            <button id="btnCopyObs" type="button" class="btn btn-sky" style="padding:10px;">Copy Standalone OBS HTML</button>
+            <button id="btnDownloadObs" type="button" class="btn btn-emerald" style="padding:10px;">Download obs-overlay.html</button>
+            <div style="background:#080d1a;border:1px solid #1e293b;border-radius:10px;padding:10px;font-size:11px;color:#cbd5e1;display:flex;flex-direction:column;gap:5px;">
+              <div><strong style="color:#34d399;">1.</strong> In OBS Studio, click <strong>+</strong> &rarr; <strong>Browser</strong>.</div>
+              <div><strong style="color:#34d399;">2.</strong> Check <strong>Local file</strong> and select <strong>obs-overlay.html</strong>.</div>
+              <div><strong style="color:#34d399;">3.</strong> Set Width <strong>1920</strong> &times; Height <strong>1080</strong>.</div>
+              <div><strong style="color:#34d399;">4.</strong> Check <strong>Refresh browser when scene becomes active</strong>.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="designer.js"></script>
+  <script src="sync.js"></script>
+</body>
+</html>

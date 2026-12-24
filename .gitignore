@@ -1,0 +1,7 @@
+node_modules/
+build/
+release/
+.env*
+*.pem
+*.key
+app/resources/speech/models/*.bin

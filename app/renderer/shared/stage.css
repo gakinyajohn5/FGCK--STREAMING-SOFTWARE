@@ -1,0 +1,39 @@
+/* Styles for the markup produced by render/outputs.ts. The stage is a 1280x720 canvas. */
+.fgck-stage { position: relative; width: 100%; height: 100%; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+.fgck-layout-full { --fs: 60px; }
+.fgck-layout-lower_third { --fs: 38px; }
+.fgck-layout-split { --fs: 46px; }
+
+.fgck-text-layer {
+  position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  box-sizing: border-box; padding: 0 5%; text-align: center; color: #fff; overflow: hidden;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .9), 0 0 3px rgba(0, 0, 0, .95);
+}
+.fgck-layout-full > .fgck-text-layer { inset: 0; padding: 4% 6%; }
+.fgck-layout-lower_third > .fgck-text-layer { left: 4%; top: 62%; width: 92%; height: 28%; padding: 0 3%; background: linear-gradient(to top, rgba(0, 0, 0, .55), rgba(0, 0, 0, .2)); border-radius: 14px; }
+.fgck-layout-split > .fgck-text-layer { text-align: center; }
+
+.fgck-ref { font-size: calc(var(--fs) * .46); font-weight: 600; letter-spacing: .02em; margin-bottom: .5em; }
+.fgck-lines { width: 100%; max-width: 100%; margin-inline: auto; text-align: center; box-sizing: border-box; }
+.fgck-line-pair, .fgck-line-primary { max-width: 100%; margin-inline: auto; text-align: center; overflow-wrap: break-word; }
+.fgck-line-pair { margin: .22em 0; }
+.fgck-line-primary { font-weight: 700; line-height: 1.16; font-size: calc(var(--fs) * var(--fit, 1)); }
+.fgck-line-secondary { font-weight: 600; font-style: italic; line-height: 1.16; font-size: calc(var(--fs) * var(--fit, 1) * .72); }
+
+.fgck-corner-logo { position: absolute; right: 26px; top: 20px; padding: 6px 14px; border-radius: 6px; background: rgba(0, 0, 0, .4); color: #fff; font-weight: 700; font-size: 22px; opacity: .9; }
+.fgck-full-logo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(5, 10, 16, .9); color: #fff; text-align: center; padding: 0 8%; }
+.fgck-full-logo-title { font: 700 56px/1.1 Georgia, "Times New Roman", serif; }
+.fgck-full-logo-sub { font-size: 28px; opacity: .8; }
+
+.fgck-ticker { position: absolute; left: 0; right: 0; height: 54px; line-height: 54px; background: rgba(0, 0, 0, .75); color: #fff; font-size: 28px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.fgck-ticker-bottom, .fgck-ticker-bottom-static { bottom: 0; }
+.fgck-ticker-top { top: 0; }
+.fgck-ticker-bottom-static { text-align: center; }
+.fgck-ticker-bottom, .fgck-ticker-top { animation: fgck-scroll var(--dur, 20s) linear infinite; }
+@keyframes fgck-scroll { from { text-indent: 1280px; } to { text-indent: calc(var(--tw, 1200px) * -1); } }
+
+.fgck-countdown { position: absolute; color: #fff; font-weight: 800; font-variant-numeric: tabular-nums; text-shadow: 0 2px 10px rgba(0, 0, 0, .9); }
+.fgck-countdown-corner { left: 26px; top: 20px; font-size: 46px; padding: 2px 16px; border-radius: 8px; background: rgba(0, 0, 0, .5); }
+.fgck-countdown-center { inset: 0; display: grid; place-items: center; font-size: 230px; background: rgba(0, 0, 0, .35); }
+.fgck-corner-logo { width: 130px; height: auto; padding: 0; background: none; opacity: 1; }
+.fgck-full-logo-img { max-height: 340px; max-width: 60%; }

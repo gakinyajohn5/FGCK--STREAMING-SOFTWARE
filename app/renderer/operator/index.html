@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: file:; media-src 'self' blob: file:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; frame-src http: https:">
+<title>Studio</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="stage.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- MENU BAR -->
+  <header class="menubar-row">
+    <nav id="menubar" role="menubar" aria-label="Main menu"></nav>
+    <span class="gap"></span>
+    <span class="mb-title"><b id="churchName"></b><span id="locationLine"></span></span>
+  </header>
+  <div id="banner" class="banner-zone" aria-live="assertive"></div>
+
+  <div id="work">
+    <div id="topRow">
+
+      <!-- LIBRARY DOCK (songs and Bible) -->
+      <section class="dock" id="dockLibrary" data-dock="library" aria-label="Library: songs and Bible">
+        <header class="dock-h"><span class="dock-t">Library</span><button class="dock-x" data-act="dock-close" data-dock="library" aria-label="Hide this dock" title="Hide this dock" data-icon="close"></button></header>
+        <div class="dock-b col">
+          <div class="tabs" role="tablist">
+            <button role="tab" id="tabSongs" aria-selected="true" data-act="tab" data-tab="songs">Songs</button>
+            <button role="tab" id="tabBible" aria-selected="false" data-act="tab" data-tab="bible">Bible</button>
+            <button role="tab" id="tabMedia" aria-selected="false" data-act="tab" data-tab="media">Media</button>
+            <button role="tab" id="tabBg" aria-selected="false" data-act="tab" data-tab="bg">Backgrounds</button>
+          </div>
+          <div id="paneSongs" class="pane">
+            <div class="row">
+              <input id="songSearch" type="search" placeholder="Search songs by title or words" aria-label="Search songs">
+              <button data-act="song-new" class="plain">New song</button>
+            </div>
+            <div class="row">
+              <select id="lyricSite" aria-label="Lyrics website"><option value="all">My websites first</option><option value="sifa">Sifa Lyrics</option><option value="genius">Genius</option><option value="songbooks">Mysongbooks</option><option value="sauti">Sauti</option><option value="web">Whole internet</option></select>
+              <button data-act="song-web" class="plain">Find on website</button>
+            </div>
+            <ul id="songResults" class="results"></ul>
+          </div>
+          <div id="paneBible" class="pane" hidden>
+            <div class="row">
+              <input id="bibleSearch" type="search" placeholder="John 3:16, Yohana 3:16 or words" aria-label="Find a verse">
+              <button data-act="bible-go" class="plain">Find</button>
+            </div>
+            <div class="row small">
+              <label>Version <select id="bibleVersion"></select></label>
+              <label id="bilingualWrap" hidden class="check"><input type="checkbox" id="bilingual"> Show both languages</label>
+              <label class="check"><input type="checkbox" id="bibleDirect"> Go live without preview</label>
+              <label>Bible goes to <select id="bibleOutput"><option value="both">Projector and stream</option><option value="screen">Projector only</option><option value="stream">Stream only</option></select></label>
+            </div>
+            <ul id="bibleResults" class="results"></ul>
+            <div class="row small">
+              <button data-act="bible-import" class="plain">Add a Bible file…</button>
+              <input type="file" id="bibleFile" accept=".json,application/json" hidden>
+            </div>
+            <p id="bibleNote" class="hint"></p>
+          </div>
+          <div id="paneMedia" class="pane" hidden>
+            <p class="hint">Photos and videos from the church media folder. Click one to see it big, then add it to the scene or show it as a slide.</p>
+            <div class="row small"><span class="hint" id="mediaFolder"></span><span class="gap"></span><button data-act="media-pick" class="plain small">Choose file…</button><button data-act="media-refresh" class="plain small">Refresh</button></div>
+            <p class="hint" id="mediaNote"></p>
+            <div id="mediaPreview" class="media-prev" hidden>
+              <div id="mediaPrevBox" class="media-prev-box"></div>
+              <div class="media-prev-name" id="mediaPrevName"></div>
+              <div class="row small">
+                <button data-act="media-add-scene" class="plain small accent" id="mediaAddScene">Add to scene</button>
+                <button data-act="media-show-sel" class="plain small" id="mediaShowSel">Show as slide</button>
+                <button data-act="media-prev-close" class="plain small">Close preview</button>
+              </div>
+            </div>
+            <ul id="mediaList" class="results media"></ul>
+          </div>
+          <div id="paneBg" class="pane" hidden>
+            <p class="hint">Pick a background. Look at it in Preview first, then press Take to send it live.</p>
+            <div class="row small"><span class="hint">Use for</span>
+              <span class="seg tiny" role="group" aria-label="Use for">
+                <button data-act="bg-target" data-v="both" aria-pressed="true">Both</button>
+                <button data-act="bg-target" data-v="screen" aria-pressed="false">Projector</button>
+                <button data-act="bg-target" data-v="stream" aria-pressed="false">Stream</button>
+              </span>
+              <span class="gap"></span>
+              <label class="hint"><input type="checkbox" id="bgPreviewFirst" data-act="bg-prefirst" checked> Preview first</label></div>
+            <p class="hint" id="bgNote"></p>
+            <div class="bgbar" id="bgBar" hidden>
+              <span class="bgpending" id="bgPending"></span>
+              <button data-act="bg-take" class="plain accent small" id="bgTake">Take</button>
+              <button data-act="bg-clear" class="plain small">Cancel</button>
+            </div>
+            <div id="bgGrid" class="bggrid"></div>
+          </div>
+        </div>
+      </section>
+      <div class="split v" id="splitL" role="separator" aria-orientation="vertical" aria-label="Resize Library dock"></div>
+
+      <!-- CENTRE: preview(s) -->
+      <section id="center" aria-label="Preview">
+        <div id="viewArea">
+          <div id="views" class="views studio">
+            <figure class="view" id="viewPreview">
+              <figcaption>
+                <span class="vt">Preview</span><span class="vsub">next up</span>
+                <span class="seg tiny" role="group" aria-label="Which output to show">
+                  <button data-act="live-view" data-v="screen" aria-pressed="true">Projector</button>
+                  <button data-act="live-view" data-v="stream" aria-pressed="false">Stream</button>
+                </span>
+                <label class="wl-pick" title="Where the words go on this output"><span>Words</span>
+                  <select id="wordsLayoutPick" aria-label="Words layout for this output"></select>
+                </label>
+              </figcaption>
+              <div class="mon" id="monPreview" data-ctx="preview"><div class="stage"></div></div>
+            </figure>
+            <div class="take-col" id="takeCol">
+              <button id="btnTake" data-act="take" class="take" title="Enter">Show now</button>
+              <span class="take-sub" id="takeSub"></span>
+              <span class="tc-h">Quick transitions</span>
+              <button data-act="quick-cut" title="Send Preview live with no fade">Cut</button>
+              <button data-act="quick-fade" id="btnQuickFade" title="Send Preview live with a fade">Fade</button>
+              <button data-act="quick-black" id="btnQuickBlack" title="Projector and stream to black, press again to return">Black out both</button>
+              <input type="range" id="tbar" min="0" max="100" value="0" aria-label="Drag to the right to send Preview live with a fade" title="Drag to the right end to go live">
+            </div>
+            <figure class="view is-live" id="viewLive">
+              <figcaption><span class="vt live-t">Live Projector</span><button type="button" id="streamViewBtn" class="plain" aria-pressed="false">Stream view</button></figcaption>
+              <div class="mon" id="monLive" data-ctx="preview"><div class="stage"></div></div>
+            </figure>
+            <figure class="view is-live" id="viewLiveStream">
+              <figcaption><span class="vt live-t">Live Stream</span></figcaption>
+              <div class="mon" id="monLiveStream" data-ctx="preview"><div class="stage"></div></div>
+            </figure>
+          </div>
+        </div>
+        <div class="notice-bar" id="pendingBar" hidden><span>Changes are in Preview only.</span><button class="plain accent" id="sendLive">Send changes live</button><button class="plain" id="discardLive">Undo changes</button></div>
+        <div class="notice-bar" id="coverBar" hidden><span></span><button class="plain" id="wordsFront">Bring words to front</button></div>
+        <div class="transport">
+          <button data-act="prev" class="plain" title="Left arrow" id="btnPrev">◀ Previous</button>
+          <button data-act="next" class="plain" title="Right arrow" id="btnNext">Next ▶</button>
+          <button data-act="take" class="plain accent" id="btnTakeBar" title="Enter" hidden>Show now</button>
+          <span class="gap"></span>
+          <button data-act="blank-words" class="plain" id="btnBlank" title="B">Hide words</button>
+          <button data-act="black-screen" class="plain" id="btnBlackScreen">Black out projector</button>
+          <button data-act="black-stream" class="plain" id="btnBlackStream">Black out stream</button>
+          <button data-act="panic" class="plain" id="btnPanic" title="F9">Clear everything</button>
+        </div>
+      </section>
+
+      <div class="split v" id="splitR" role="separator" aria-orientation="vertical" aria-label="Resize Slides dock"></div>
+
+      <!-- SLIDES DOCK -->
+      <section class="dock" id="dockSlides" data-dock="slides" aria-label="Slides">
+        <header class="dock-h"><span class="dock-t" id="listTitle">Slides</span><button class="dock-x" data-act="dock-close" data-dock="slides" aria-label="Hide this dock" title="Hide this dock" data-icon="close"></button></header>
+        <div class="dock-b col">
+          <ol id="slides" class="slides"></ol>
+          <div class="row">
+            <button data-act="slide-back" class="plain" style="flex:1">◀ Back</button>
+            <button data-act="slide-next" class="plain accent" style="flex:1">Next ▶</button>
+          </div>
+          <div class="dock-tools">
+            <button class="tool" data-act="add-blank" title="Add blank slide" aria-label="Add blank slide" data-icon="plus"></button>
+            <button class="tool" data-act="dup-selected" title="Duplicate chosen slide" aria-label="Duplicate chosen slide" data-icon="copy"></button>
+            <button class="tool" data-act="remove-selected" title="Remove chosen slide" aria-label="Remove chosen slide" data-icon="minus"></button>
+            <span class="gap"></span>
+            <button class="tool txt" data-act="clear-list" title="Clear the whole list">Clear list</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="split h" id="splitB" role="separator" aria-orientation="horizontal" aria-label="Resize bottom docks"></div>
+
+    <!-- BOTTOM DOCKS -->
+    <div id="bottomRow">
+      <section class="dock" id="dockTypes" data-dock="types" aria-label="Scenes">
+        <header class="dock-h"><span class="dock-t">Scenes</span><button class="dock-x" data-act="dock-close" data-dock="types" aria-label="Hide this dock" title="Hide this dock" data-icon="close"></button></header>
+        <div class="dock-b col">
+          <ul id="presets" class="plist" aria-label="Scenes"></ul>
+          <div class="dock-tools" id="sceneTools"></div>
+        </div>
+      </section>
+
+      <section class="dock" id="dockSources" data-dock="sources" aria-label="Sources">
+        <header class="dock-h"><span class="dock-t">Sources</span><button class="dock-x" data-act="dock-close" data-dock="sources" aria-label="Hide this dock" title="Hide this dock" data-icon="close"></button></header>
+        <div class="dock-b col">
+          <ul id="sources" class="plist" aria-label="Sources"></ul>
+          <div class="dock-tools" id="sourceTools"></div>
+        </div>
+      </section>
+
+      <section class="dock" id="dockCamera" data-dock="camera" aria-label="Camera">
+        <header class="dock-h"><span class="dock-t">Camera</span><button class="dock-x" data-act="dock-close" data-dock="camera" aria-label="Hide this dock" title="Hide this dock" data-icon="close"></button></header>
+        <div class="dock-b col" id="cameraBody"></div>
+      </section>
+
+      <section class="dock" id="dockLayers" data-dock="layers" aria-label="Layers">
+        <header class="dock-h"><span class="dock-t">Layers</span><button class="dock-x" data-act="dock-close" data-dock="layers" aria-label="Hide this dock" title="Hide this dock" data-icon="close"></button></header>
+        <div class="dock-b col">
+          <ul id="layerSources" class="plist layers" aria-label="Scene sources"></ul>
+          <p class="hint">On top of every scene</p>
+          <ul id="layers" class="plist layers"></ul>
+          <div class="dock-tools">
+            <button class="tool" data-act="layer-props" title="Words on top: message line, countdown" aria-label="Edit message line and countdown" data-icon="gear"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="dock" id="dockMixer" data-dock="mixer" aria-label="Audio mixer">
+        <header class="dock-h"><span class="dock-t">Audio mixer</span><button class="dock-x" data-act="dock-close" data-dock="mixer" aria-label="Hide this dock" title="Hide this dock" data-icon="close"></button></header>
+        <div class="dock-b col" id="mixer"></div>
+      </section>
+
+      <section class="dock" id="dockTransitions" data-dock="transitions" aria-label="Transitions">
+        <header class="dock-h"><span class="dock-t">Transitions</span><button class="dock-x" data-act="dock-close" data-dock="transitions" aria-label="Hide this dock" title="Hide this dock" data-icon="close"></button></header>
+        <div class="dock-b col" id="transitions">
+          <label class="field">Transition
+            <select id="transKind"><option value="cut">Cut</option><option value="fade">Fade</option></select>
+          </label>
+          <label class="field" id="transDurWrap">Duration
+            <span class="row"><input id="transDur" type="number" min="0" max="2000" step="50" class="num"> <span class="unit">ms</span></span>
+          </label>
+          <p class="hint">Used by “Show now”. Also used when you switch scenes.</p>
+        </div>
+      </section>
+
+      <section class="dock" id="dockLog" data-dock="log" aria-label="Service log">
+        <header class="dock-h"><span class="dock-t">Service log</span><button class="dock-x" data-act="dock-close" data-dock="log" aria-label="Hide this dock" title="Hide this dock" data-icon="close"></button></header>
+        <div class="dock-b col" id="serviceLog"></div>
+      </section>
+
+      <section class="dock" id="dockControls" data-dock="controls" aria-label="Controls">
+        <header class="dock-h"><span class="dock-t">Controls</span><button class="dock-x" data-act="dock-close" data-dock="controls" aria-label="Hide this dock" title="Hide this dock" data-icon="close"></button></header>
+        <div class="dock-b col ctl">
+          <button class="cbtn" data-act="stream-start" id="btnStream"><span data-icon="play"></span><span class="cl">Start Streaming</span></button>
+          <button class="cbtn" data-act="rec-start" id="btnRec"><span data-icon="rec"></span><span class="cl">Start Recording</span></button>
+          <button class="cbtn" data-act="studio-toggle" id="btnStudio" aria-pressed="true"><span data-icon="studio"></span><span class="cl">Studio Mode</span></button>
+          <button class="cbtn" data-act="settings"><span data-icon="gear"></span><span class="cl">Settings</span></button>
+          <button class="cbtn" data-act="exit"><span data-icon="exit"></span><span class="cl">Exit</span></button>
+        </div>
+      </section>
+
+      <section class="dock" id="dock-detections" data-dock="detections" aria-label="Detections"></section>
+
+      <!-- Voice dock: AI 4's docks/voice.ts fills #voiceBody from initVoice(). Hidden until the operator turns it on (View > Docks). -->
+      <section class="dock" id="dockVoice" data-dock="voice" aria-label="Voice" hidden>
+        <header class="dock-h"><span class="dock-t">Voice</span><button class="dock-x" data-act="dock-close" data-dock="voice" aria-label="Hide this dock" title="Hide this dock" data-icon="close"></button></header>
+        <div class="dock-b col" id="voiceBody"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <footer id="statusbar" aria-label="Status">
+    <span class="sb" id="sbLive" title="Time on the stream"><i class="dot"></i><span id="sbLiveT"></span></span>
+    <span class="sb" id="sbRec" title="Time recording"><i class="dot"></i><span id="sbRecT"></span></span>
+    <span class="sb warn" id="sbRetry" hidden></span>
+    <span class="gap"></span>
+    <span class="sb" id="sbSound"></span>
+    <span class="sb" id="sbBitrate" hidden></span>
+    <span class="sb" id="sbCpu" title="How busy the computer is">CPU --</span>
+    <span class="sb" id="sbNet"><i class="light"></i><span id="sbNetT">Network</span></span>
+  </footer>
+</div>
+
+<!-- ============ DIALOGS ============ -->
+
+<dialog id="settingsDialog" class="settings" aria-label="Settings">
+  <div class="set-wrap">
+    <nav class="set-nav" id="setNav" role="tablist" aria-label="Settings sections">
+      <button role="tab" data-set="general" aria-selected="true">General</button>
+      <button role="tab" data-set="stream" aria-selected="false">Stream</button>
+      <button role="tab" data-set="output" aria-selected="false">Output</button>
+      <button role="tab" data-set="audio" aria-selected="false">Audio</button>
+      <button role="tab" data-set="video" aria-selected="false">Video</button>
+      <button role="tab" data-set="hotkeys" aria-selected="false">Hotkeys</button>
+      <button role="tab" data-set="ai" aria-selected="false">AI</button>
+      <button role="tab" data-set="advanced" aria-selected="false">Advanced</button>
+    </nav>
+    <div class="set-main">
+      <h2 id="setTitle">General</h2>
+      <div class="set-panes">
+
+        <div class="set-pane" data-pane="general">
+          <p class="hint">Church: <b id="setChurch"></b></p>
+          <label class="field">Language of the controls
+            <select id="uiLang" data-noi18n><option value="en">English</option><option value="sw">Kiswahili</option></select>
+          </label>
+          <p class="hint">Changes the words on this screen only. Songs and the projector are not affected.</p>
+          <label class="check"><input type="checkbox" id="prefClickLive"> When Studio Mode is off, one click on a slide shows it at once</label>
+          <label class="check"><input type="checkbox" id="prefStatusBar"> Show the status bar</label>
+          <label class="check"><input type="checkbox" id="prefLocked"> Lock the docks (no resizing, no closing)</label>
+          <div class="row"><button class="plain" data-act="layout-reset">Reset window layout</button></div>
+          <p class="hint">Changes in Settings apply straight away.</p>
+        </div>
+
+        <div class="set-pane" data-pane="stream" hidden>
+          <label class="field">Server address
+            <input id="serverUrl" type="text" placeholder="rtmps://…" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">Stream key
+            <span class="row"><input id="streamKey" type="password" placeholder="Paste key, then Save key" autocomplete="off" spellcheck="false">
+            <button data-act="key-save" class="plain">Save key</button></span>
+          </label>
+          <p id="keyState" class="hint"></p>
+          <div class="row"><button data-act="key-forget" class="plain">Forget saved key</button></div>
+          <p class="hint">The key is kept by the program and is never shown again after you save it.</p>
+        </div>
+
+        <div class="set-pane" data-pane="output" hidden>
+          <p class="hint" id="goNote"></p>
+          <div class="row"><button data-act="open-recordings" class="plain">Open the recordings folder</button></div>
+          <p class="hint" id="outSize"></p>
+          <p class="hint" id="outTool"></p>
+        </div>
+
+        <div class="set-pane" data-pane="audio" hidden>
+          <label class="field">Sound from
+            <span class="row"><select id="audioDevice"></select><button data-act="audio-refresh" class="plain">Refresh</button></span>
+          </label>
+          <p class="hint">Volume and mute for the stream are in the Audio mixer dock.</p>
+          <label class="check"><input type="checkbox" data-clean="denoise"> Noise suppression (fan and hum)</label>
+          <label class="check"><input type="checkbox" data-clean="gate"> Noise gate (quietens pauses)</label>
+          <label class="check"><input type="checkbox" data-clean="comp"> Compressor and limiter (evens out loud and quiet speech)</label>
+          <p class="hint">These change the stream and recording sound. Switching one makes a short gap, so set them before the service.</p>
+          <label class="check"><input type="checkbox" id="prefMeter"> Show the microphone level meter</label>
+          <p class="hint">The meter listens to the same sound device as the stream. Turn it off if the stream sound ever cuts out.</p>
+        </div>
+
+        <div class="set-pane" data-pane="video" hidden>
+          <label class="field">Show the projector picture on
+            <select id="projector"></select>
+          </label>
+          <div class="row"><button data-act="projector-reopen" class="plain">Open projector window again</button></div>
+          <p class="hint" id="projectorNote"></p>
+          <label class="field" hidden>Camera in the church
+            <select id="cameraDevice"></select>
+          </label>
+          <p class="hint" id="cameraNote" hidden>With “Off” the camera is never opened. Choose one and the studio will ask before showing it.</p>
+          <div id="lookBox" class="look"></div>
+        </div>
+
+        <div class="set-pane" data-pane="hotkeys" hidden>
+          <p class="hint">Click “Change”, then press the new key. Escape cancels. Alt + 1 to 9 always chooses a service type.</p>
+          <div id="hotkeyList" class="hotkeys"></div>
+          <div class="row"><button data-act="hotkeys-reset" class="plain">Reset all hotkeys</button></div>
+        </div>
+
+        <div class="set-pane" data-pane="ai" hidden><section id="aiSettingsSection"></section></div>
+        <div class="set-pane" data-pane="advanced" hidden>
+          <label class="check"><input type="checkbox" id="motionOn"> Animated backgrounds</label>
+          <label class="field">Animation smoothness
+            <select id="motionFps"><option value="15">15 frames a second (lightest)</option><option value="25">25 frames a second</option><option value="30">30 frames a second</option></select>
+          </label>
+          <label class="field">Two-language slides show
+            <select id="bilingualMode"><option value="both">Both languages</option><option value="first">First language only</option><option value="second">Second language only</option></select>
+          </label>
+          <p class="hint">These are saved now. The projector and stream use them as each output gains support.</p>
+        </div>
+      </div>
+      <div class="row end"><span class="gap"></span><button class="plain" data-act="dialog-close" data-d="settingsDialog">Close</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="manageDialog" class="manage" aria-label="Plans, profiles and backups">
+  <h2>Plans, profiles and backups</h2>
+  <div class="manage-body" id="manageBody"></div>
+  <div class="row end"><button class="plain" data-act="backup-now">Back up now</button><span class="gap"></span><button class="plain" data-act="dialog-close" data-d="manageDialog">Close</button></div>
+</dialog>
+
+<dialog id="songDialog">
+  <form method="dialog" id="songForm">
+    <h2 id="songDialogTitle">New song</h2>
+    <label class="field">Title <input id="songTitle" type="text" required maxlength="120"></label>
+    <label class="field">Words
+      <textarea id="songText" rows="14" placeholder="Verse 1&#10;Line one&#10;Line two&#10;&#10;Chorus&#10;Line one&#10;&#10;Kiitikio&#10;Mstari wa kwanza // First line"></textarea>
+    </label>
+    <p class="hint">Leave a blank line between parts. A line like “Chorus” or “Verse 2” names the part. For two languages on one line write: English words // Maneno ya Kiswahili</p>
+    <div class="row end">
+      <button type="button" data-act="song-delete" class="plain" id="songDelete" hidden>Delete song</button>
+      <span class="gap"></span>
+      <button type="button" data-act="song-cancel" class="plain">Cancel</button>
+      <button type="submit" class="accent" data-act="song-save">Save song</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="checkDialog" aria-label="Check before service">
+  <h2>Check before service</h2>
+  <label class="check"><input type="checkbox" id="pfStream" checked> We are streaming today</label>
+  <div class="row"><button data-act="preflight" class="plain accent" id="btnPreflight">Run the check</button></div>
+  <div id="preflight" class="preflight"></div>
+  <div class="row end"><span class="gap"></span><button class="plain" data-act="dialog-close" data-d="checkDialog">Close</button></div>
+</dialog>
+
+<dialog id="noticesDialog" aria-label="Notices loop">
+  <h2>Notices loop</h2>
+  <p class="hint">Notices replace the slide list while they run. Press Stop and your slides come back.</p>
+  <ul id="noticeList" class="notices"></ul>
+  <label class="field">Title <input id="noticeTitle" type="text" maxlength="120"></label>
+  <label class="field">Words <textarea id="noticeBody" rows="3" maxlength="600"></textarea></label>
+  <div class="row"><button data-act="notice-add" class="plain">Add notice</button>
+    <label class="check">Every <input id="noticeSecs" type="number" min="3" max="600" value="12" class="num"> seconds</label></div>
+  <div class="row end">
+    <button data-act="notices-start" class="plain accent" id="btnNotices">Start notices</button>
+    <span class="gap"></span>
+    <button class="plain" data-act="dialog-close" data-d="noticesDialog">Close</button>
+  </div>
+</dialog>
+
+<dialog id="wordsDialog" aria-label="Words on top">
+  <h2>Words on top</h2>
+  <label class="field">Message line
+    <input id="tickerText" type="text" maxlength="300" placeholder="Welcome to church">
+  </label>
+  <div class="row">
+    <select id="tickerPos" aria-label="Message position">
+      <option value="bottom">Scrolling at bottom</option>
+      <option value="bottom-static">Fixed at bottom</option>
+      <option value="top">Scrolling at top</option>
+    </select>
+    <button data-act="ticker-show" class="plain">Show</button>
+    <button data-act="ticker-clear" class="plain">Remove</button>
+  </div>
+  <label class="field">Countdown (minutes)
+    <span class="row"><input id="countMin" type="number" min="1" max="180" value="10" class="num">
+    <select id="countPos" aria-label="Countdown position"><option value="corner">In the corner</option><option value="center">In the centre</option></select></span>
+  </label>
+  <div class="row">
+    <button data-act="count-start" class="plain">Start countdown</button>
+    <button data-act="count-clear" class="plain">Remove</button>
+  </div>
+  <div class="row end"><span class="gap"></span><button class="plain" data-act="dialog-close" data-d="wordsDialog">Close</button></div>
+</dialog>
+
+<dialog id="shortcutsDialog" aria-label="Keyboard shortcuts">
+  <h2>Keyboard shortcuts</h2>
+  <ul id="shortcuts" class="hint list"></ul>
+  <div class="row end"><span class="gap"></span><button class="plain" data-act="dialog-close" data-d="shortcutsDialog">Close</button></div>
+</dialog>
+
+<dialog id="aboutDialog" aria-label="About">
+  <h2 id="aboutTitle">About</h2>
+  <p class="hint" id="aboutText"></p>
+  <div class="row end"><span class="gap"></span><button class="plain" data-act="dialog-close" data-d="aboutDialog">Close</button></div>
+</dialog>
+
+<dialog id="nameDialog" aria-label="Name">
+  <form method="dialog" id="nameForm">
+    <h2 id="nameTitle">Name</h2>
+    <label class="field"><span id="nameLabel">Name</span><input id="nameInput" type="text" maxlength="60" autocomplete="off"></label>
+    <div class="row end"><span class="gap"></span>
+      <button type="button" class="plain" data-act="dialog-close" data-d="nameDialog">Cancel</button>
+      <button type="submit" class="accent">Save</button></div>
+  </form>
+</dialog>
+<script src="operator.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+FGCK KISERIAN STUDIO - SUNDAY GUIDE
+===================================
+Songs, Bible verses, projector, live stream and recording, in one program.
+The slides and projector work with NO internet. Only the live stream needs it.
+
+1. INSTALL (once)
+   - Double-click "FGCK-Kiserian-Studio-Setup" and press Next, Next, Install.
+     (If Windows shows a blue "protected your PC" box: click "More info", then "Run anyway".)
+   - A shortcut "FGCK Kiserian Studio" appears on the Desktop.
+   - Got the portable .zip instead? Right-click it, choose "Extract All", open the folder, and double-click
+     "FGCK Kiserian Studio". Right-click it, "Send to" > "Desktop (create shortcut)" for easy access.
+
+2. OPEN
+   - Double-click the Desktop shortcut. Wait a few seconds. You will see the control
+     window (this is yours) and a second window (the projector picture).
+
+3. SET THE PROJECTOR
+   - Plug the projector cable into the computer. Press the Windows key + P and choose "Extend".
+   - In the control window, open "Projector and monitors" (right side) and choose the projector.
+     The projector picture then fills that screen by itself. Use "Open projector window again" if it disappears.
+   - Only one screen? The projector picture opens as a normal window instead.
+
+4. PREPARE THE SERVICE
+   - Pick "Service type" (for example Praise & Worship).
+   - Songs tab: search a song, press "Add to list". New song? Press "New song" and paste the words.
+   - Bible tab: type a verse like John 3:16 (or Yohana 3:16) and press "Add to list".
+   - Click a slide to see it in "Next up". Press the gold "Show now" button (or Enter) to put it on the projector and stream.
+   - Keys: Left/Right arrows = choose slide, Enter = show it, B = hide words, F9 = clear everything.
+   - Press "Run the check" (Check before service) a few minutes before you start. Fix anything red or yellow.
+
+5. GO LIVE (stream)
+   - Open "Go live". Paste the Server address (starts with rtmps://) and the Stream key from
+     YouTube or Facebook. Press "Save key". The key is hidden and kept safely; nobody can see it again.
+   - Under "Sound from" choose the sound desk or microphone. If it says "No sound (silent)", people online will hear nothing.
+   - Press "Start stream". The top chip says "Stream: LIVE" when it works.
+   - Press "Start recording" to also save a copy on this computer.
+
+6. STOP
+   - Press "Stop stream" and "Stop recording". Then close the program.
+   - Recordings are in Videos > FGCK Kiserian (press "Open the recordings folder").
+     They are saved in 10-minute pieces; play them with VLC or Windows Media Player.
+
+7. IF THE INTERNET DROPS
+   - Do nothing to the projector. It keeps working and the recording keeps saving.
+   - The chip shows "Stream: lost, trying again in ..s". The program reconnects by itself.
+   - If it is still not back after 2 minutes: check the router or data bundle. When the internet returns it reconnects.
+     If not, press "Stop stream", then "Start stream".
+   - Stream key forgotten or wrong? Get the key again from YouTube/Facebook and press "Save key".
+
+8. IF THE POWER GOES OFF
+   - Start the program again. Your slides and settings come back as they were.
+   - Press "Start stream" and "Start recording" again.
+
+PROBLEMS?  Black or flickering picture: close the program and open it from "start-safe-graphics.bat" if you have it.
+Anything else: call your technical lead and tell them what the red or yellow chip says.

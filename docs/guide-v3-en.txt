@@ -1,0 +1,44 @@
+FGCK KISERIAN STUDIO - SUNDAY GUIDE
+Songs, Bible verses, projector, live stream and recording in one program.
+Slides and the projector work with NO internet. Only the live stream needs it.
+
+1. OPEN
+   Double-click the desktop shortcut "FGCK Kiserian Studio". Wait a few seconds.
+   You see the control screen (yours) and the projector picture.
+
+2. PROJECTOR
+   Plug in the projector, press Windows key + P, choose Extend.
+   In the control screen: Settings (bottom right, "Controls") > Video, choose the projector.
+   Only one screen? The projector picture opens as a normal window.
+
+3. PREPARE
+   Left box "Library": Songs tab - search, then press "+" to add. New song? press "New song" and paste the words.
+   Bible tab - type John 3:16 (or Yohana 3:16) and press Find, then add.
+   Right box "Slides" lists what you will show. Bottom left "Service types": choose Praise & Worship, Sermon, Notices or Choir.
+
+4. SHOW
+   Click a slide: it appears in "Preview" (left picture). Press the blue "Show now" button (or Enter): it goes to "Live" (right picture)
+   and to the projector and the stream. Arrow keys choose slides. B hides the words. F9 clears everything.
+   Press the "Projector / Stream" switch above Live to see each picture.
+
+5. SOUND
+   Bottom "Audio mixer": move the Master slider for volume; the speaker button mutes the stream and recording (not the projector).
+   Choose the sound desk in Settings > Audio. If it says "no sound device", people online hear nothing.
+
+6. GO LIVE
+   Controls > Start Streaming. The first time it opens Settings > Stream: paste the Server address (starts with rtmps://)
+   and the Stream key, press Save. The key is then hidden. Press Start Streaming again. Bottom bar shows LIVE and the time.
+   Controls > Start Recording saves a copy in Videos > FGCK Kiserian.
+
+7. STOP
+   Press Stop Streaming and Stop Recording, then close the program.
+
+8. IF THE INTERNET DROPS
+   The projector keeps working and the recording keeps saving. The bottom bar says it is reconnecting and tries again by itself.
+   After 2 minutes with no luck: check the router or data bundle, then Stop Streaming and Start Streaming.
+
+9. IF THE POWER GOES OFF
+   Open the program again. Slides and settings come back. Press Start Streaming and Start Recording again.
+
+10. BEFORE SERVICE
+   Menu Tools > Pre-service check. Fix anything red or yellow.

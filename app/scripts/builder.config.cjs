@@ -1,0 +1,39 @@
+// electron-builder settings. Names come from the same CHURCH_PROFILE the app uses
+// (build/profile.cjs is produced by `npm run build`).
+const { CHURCH_PROFILE: P } = require('../../build/profile.cjs');
+const name = `${P.shortName} Studio`;
+
+module.exports = {
+  appId: 'org.fgck.studio',
+  productName: name,
+  copyright: P.churchName,
+  directories: { output: 'release' },
+  files: ['build/**/*', 'package.json', '!build/test/**', 'node_modules/@stagetimerio/grandiose/dist/**'],
+  asarUnpack: ['**/node_modules/@stagetimerio/grandiose/dist/**'],
+  // ffmpeg.exe is copied next to the app so the church installs nothing else.
+  extraResources: [
+    { from: 'node_modules/ffmpeg-static/ffmpeg.exe', to: 'ffmpeg/ffmpeg.exe' },
+    // Spoken suggestions: whisper-server.exe and the models are put in app/resources/speech by hand (see its README.txt); without them the app shows "not installed".
+    { from: 'app/resources/speech', to: 'speech' },
+    // Animated lower thirds tool (MIT), served by the app on this computer only.
+    { from: 'app/resources/lower-thirds', to: 'lower-thirds' },
+    { from: 'app/resources/tv-graphics', to: 'tv-graphics' },
+  ],
+  asar: true,
+  win: {
+    target: [{ target: 'nsis', arch: ['x64'] }],
+    icon: 'app/assets/icon.ico', // church logo: installer, shortcut and taskbar
+    signAndEditExecutable: true, // needed to put the icon into the .exe
+  },
+  nsis: {
+    license: 'app/legal/policy.txt', // shown by the installer; declining stops the install
+    oneClick: false,
+    perMachine: false,
+    allowToChangeInstallationDirectory: true,
+    createDesktopShortcut: 'always',
+    createStartMenuShortcut: true,
+    shortcutName: name,
+    runAfterFinish: true,
+    artifactName: `${P.shortName.replace(/\s+/g, '-')}-Studio-Setup-\${version}.\${ext}`,
+  },
+};
