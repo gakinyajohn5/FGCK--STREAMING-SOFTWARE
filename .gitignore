@@ -5,3 +5,4 @@ release/
 *.pem
 *.key
 app/resources/speech/models/*.bin
+license-private.pem

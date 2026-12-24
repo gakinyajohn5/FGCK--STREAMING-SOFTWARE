@@ -13,6 +13,8 @@ import { IpcBridge, type HostMediaConfig, type IpcEvent } from '../../host/ipcBr
 import { CH, type AppInfo, type MonitorInfo, type NoticeSettings } from '../shared/ipc';
 import { listAudioDevices } from './audioDevices';
 import { resolveFfmpegPath } from './ffmpegPath';
+import { checkForUpdates } from './updater';
+import { ensureActivated } from './license';
 import { log } from './log';
 import { MediaFeed } from './mediaFeed';
 import { NoticeController } from './noticeLoop';
@@ -62,6 +64,7 @@ async function boot(): Promise<void> {
   initDockIpc();
   installTvGraphics();
   registerAiIpc();
+  if (!(await ensureActivated())) { app.exit(0); return; }
   splash = showSplash();
   await splash.whenShown();
   app.setName(`${CHURCH_PROFILE.shortName} Studio`);
@@ -536,6 +539,7 @@ async function boot(): Promise<void> {
       .finally(() => app.exit(0));
   });
   log('Studio started');
+  checkForUpdates(() => operatorWin, log);
 }
 
 if (gotLock) void app.whenReady().then(boot).catch((error) => {

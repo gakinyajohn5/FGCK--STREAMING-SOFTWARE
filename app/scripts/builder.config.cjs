@@ -20,6 +20,8 @@ module.exports = {
     { from: 'app/resources/tv-graphics', to: 'tv-graphics' },
   ],
   asar: true,
+  // Updates are read from a PUBLIC repository that holds only the installers, so the source can stay private.
+  publish: [{ provider: 'github', owner: process.env.GITHUB_REPOSITORY_OWNER || 'gakinyajohn5', repo: 'fgck-studio-releases', releaseType: 'release' }],
   win: {
     target: [{ target: 'nsis', arch: ['x64'] }],
     icon: 'app/assets/icon.ico', // church logo: installer, shortcut and taskbar

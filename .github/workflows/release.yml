@@ -1,0 +1,25 @@
+# Push a tag such as v1.0.0 and GitHub builds the Windows installer and publishes it.
+name: Release
+on:
+  push:
+    tags: ['v*']
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Stop if the activation key was never made
+        shell: bash
+        run: grep -q "BEGIN PUBLIC KEY" app/main/licenseKey.ts && grep -q "script.google.com" app/main/licenseServer.ts
+      - run: npm ci --no-audit --no-fund
+      - name: Use the tag as the version
+        shell: bash
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npx electron-builder --config app/scripts/builder.config.cjs --win nsis --publish always
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
