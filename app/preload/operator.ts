@@ -88,6 +88,8 @@ const services: ServicesApi = {
 
 contextBridge.exposeInMainWorld('studioApi', { ...api, ...aiPreloadApi(ipcRenderer) });
 contextBridge.exposeInMainWorld('servicesApi', services);
+// Memory and processor of this computer, for "Check this computer". Read only; nothing is sent anywhere.
+contextBridge.exposeInMainWorld('machineInfo', () => ({ ramGB: process.getSystemMemoryInfo().total / 1048576, cores: navigator.hardwareConcurrency }));
 contextBridge.exposeInMainWorld('fgckRefocus', () => ipcRenderer.send('fgck:refocus'));
 
 contextBridge.exposeInMainWorld('dockApi', {

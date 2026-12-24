@@ -13,6 +13,7 @@ import { openLogFolder } from './docks/servicelog';
 import { addBlank, clearList, duplicateSlide, removeSlide } from './docks/slides';
 import { applyProfile, backupNow, openManage, openPlan, removePlan, removeProfile, saveProfileFlow, savePlanFlow } from './plansProfiles';
 import { openSettings } from './settings';
+import { openMachineCheck, openTour } from './tour';
 import { openAbout, openCheck, openNotices, openShortcuts, openWords, toggleTestPattern } from './tools';
 
 async function toggleFullscreen(): Promise<void> {
@@ -139,6 +140,8 @@ export function initMenus(): void {
     {
       label: () => t('op.menu.help'),
       items: () => [
+        { label: 'Tutorial', run: openTour },
+        { label: 'Check this computer', run: () => void openMachineCheck() },
         { label: t('op.help.shortcuts'), run: openShortcuts },
         { label: t('op.help.logs'), disabled: !servicesApi(), run: () => void openLogFolder() },
         sep(),

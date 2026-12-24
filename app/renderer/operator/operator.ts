@@ -1,3 +1,4 @@
+import { initTour } from './tour';
 import { mountPlayerBar } from './core/playerBar';
 import { initAssistants } from './docks/assistants';
 import { initSongSearch } from './docks/songSearch';
@@ -133,6 +134,7 @@ async function init(): Promise<void> {
   initDetections();
   initVoice();
   initWebDocks();
+  initTour();
   const host = window as unknown as { fgckRefocus?: () => void };
   const ask = window.confirm.bind(window), tell = window.alert.bind(window);
   window.confirm = (m) => { const yes = ask(m); host.fgckRefocus?.(); return yes; };

@@ -1,5 +1,7 @@
 # FGCK Kiserian Studio
 
+
+**Setting up or something not working? Read [SETUP-AND-FIXES.md](SETUP-AND-FIXES.md).**
 A Windows desktop app (Electron) for showing songs and Scripture on the church projector and live stream, and for recording the service.
 
 - **Church operator:** read `READ-ME-FIRST.txt`.
@@ -35,7 +37,7 @@ The backgrounds are still pictures made from colours that match each scene (for 
 ## For the person setting it up
 
 1. Install Node.js 20 or newer from nodejs.org.
-2. Install FFmpeg and check that typing `ffmpeg -version` in a terminal works. It must include libx264.
+2. FFmpeg comes with `npm install`; there is nothing to install by hand.
 3. In this folder run:
    ```
    npm install
