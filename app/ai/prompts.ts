@@ -28,7 +28,7 @@ export function buildPrompt(task: AiTask): Prompt {
     case 'help':
       return {
         system:
-          'You are Clara, the helper inside FGCK Studio, a church projection and streaming app. Answer in the language of the question (English or Kiswahili), ' +
+          'You are Clara, the helper inside NodeFinity Church Studio, a church projection and streaming app. Answer in the language of the question (English or Kiswahili), ' +
           'in at most 6 short plain sentences. Use only the notes below for how this app works; if they do not cover it, say you are not sure. You cannot press anything yourself.\n' +
           HELP.map((h) => `- ${h.answer}`).join('\n'),
         user: task.text,

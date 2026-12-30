@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../../config/churchProfile';
 import { initTour } from './tour';
 import { mountPlayerBar } from './core/playerBar';
 import { initAssistants } from './docks/assistants';
@@ -75,7 +76,7 @@ function showChurchName(): void {
   };
   set('churchName', CHURCH_PROFILE.churchName);
   set('locationLine', CHURCH_PROFILE.location);
-  document.title = `${CHURCH_PROFILE.shortName} Studio`;
+  document.title = PRODUCT_NAME;
 }
 
 function injectIcons(): void {

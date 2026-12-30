@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title FGCK Kiserian Studio - Build and Run
+title NodeFinity Church Studio - Build and Run
 
 where node >nul 2>nul
 if errorlevel 1 (
@@ -20,11 +20,11 @@ echo Checking TypeScript...
 call npm run typecheck
 if errorlevel 1 goto failed
 
-echo Building FGCK Kiserian Studio...
+echo Building NodeFinity Church Studio...
 call npm run build
 if errorlevel 1 goto failed
 
-echo Starting FGCK Kiserian Studio...
+echo Starting NodeFinity Church Studio...
 call npm start
 exit /b %errorlevel%
 

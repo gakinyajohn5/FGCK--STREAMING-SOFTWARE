@@ -1,3 +1,4 @@
+import { CHURCH_PROFILE } from '../../../../../config/churchProfile';
 import type { AddonDock } from './shell';
 import { prefs } from '../../core/prefs';
 
@@ -75,7 +76,7 @@ export const tvGraphicsDock: AddonDock = {
       stopTimer();
       try {
         // Only the words and style are sent; the rest of the designer's settings stay as they are.
-        send({ quick: { ltId: entry.style, ltCat: 'FGCK KISERIAN', ltTitle: entry.name, ltSub: entry.role }, show: { showLt: true } });
+        send({ quick: { ltId: entry.style, ltCat: CHURCH_PROFILE.shortName.toUpperCase(), ltTitle: entry.name, ltSub: entry.role }, show: { showLt: true } });
         activeId = entry.id;
         shownAt = Date.now();
         updateLive(true);

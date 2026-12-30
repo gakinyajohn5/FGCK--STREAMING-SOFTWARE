@@ -365,7 +365,7 @@
   "op.notices.none": "No notices yet.",
   "op.notices.addFirst": "Add at least one notice first.",
   "op.notices.remove": "Remove",
-  "op.about.text": "{name} Studio{ver}. Songs, Bible, projector, stream and recording in one place. Slides and projector work with no internet.",
+  "op.about.text": "NodeFinity Church Studio{ver}. Songs, Bible, projector, stream and recording in one place. Slides and projector work with no internet.",
   "op.about.version": ", version {v}",
   "op.cam.moving": "Someone is moving in front of",
   "op.cam.feed": "A picture is coming from",

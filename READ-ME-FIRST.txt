@@ -1,14 +1,14 @@
-FGCK KISERIAN STUDIO - SUNDAY GUIDE
+NODEFINITY CHURCH STUDIO - SUNDAY GUIDE
 ===================================
 Songs, Bible verses, projector, live stream and recording, in one program.
 The slides and projector work with NO internet. Only the live stream needs it.
 
 1. INSTALL (once)
-   - Double-click "FGCK-Kiserian-Studio-Setup" and press Next, Next, Install.
+   - Double-click "NodeFinity-Church-Studio-Setup" and press Next, Next, Install.
      (If Windows shows a blue "protected your PC" box: click "More info", then "Run anyway".)
-   - A shortcut "FGCK Kiserian Studio" appears on the Desktop.
+   - A shortcut "NodeFinity Church Studio" appears on the Desktop.
    - Got the portable .zip instead? Right-click it, choose "Extract All", open the folder, and double-click
-     "FGCK Kiserian Studio". Right-click it, "Send to" > "Desktop (create shortcut)" for easy access.
+     "NodeFinity Church Studio". Right-click it, "Send to" > "Desktop (create shortcut)" for easy access.
 
 2. OPEN
    - Double-click the Desktop shortcut. Wait a few seconds. You will see the control
@@ -37,7 +37,7 @@ The slides and projector work with NO internet. Only the live stream needs it.
 
 6. STOP
    - Press "Stop stream" and "Stop recording". Then close the program.
-   - Recordings are in Videos > FGCK Kiserian (press "Open the recordings folder").
+   - Recordings are in Videos > your church's short name (press "Open the recordings folder").
      They are saved in 10-minute pieces; play them with VLC or Windows Media Player.
 
 7. IF THE INTERNET DROPS
