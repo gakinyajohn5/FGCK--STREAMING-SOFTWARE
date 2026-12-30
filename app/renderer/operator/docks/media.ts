@@ -28,7 +28,7 @@ let errorText = '';
 const sizeText = (n: number): string => (n >= 1_048_576 ? t('op.media.sizeMb', { n: (n / 1_048_576).toFixed(1) }) : t('op.media.size', { n: Math.max(1, Math.round(n / 1024)) }));
 
 export function renderMedia(): void {
-  $('mediaFolder').textContent = t('op.media.folder', { name: CHURCH_PROFILE.shortName });
+  $('mediaFolder').textContent = t('op.media.folder', { name: CHURCH_PROFILE.folder ?? CHURCH_PROFILE.shortName });
   const note_ = $('mediaNote');
   const list = $('mediaList');
   note_.textContent = '';

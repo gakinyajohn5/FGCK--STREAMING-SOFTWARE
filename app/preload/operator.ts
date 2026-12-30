@@ -14,6 +14,9 @@ function subscribe<T>(channel: string, listener: (value: T) => void): () => void
   return () => ipcRenderer.removeListener(channel, wrapped);
 }
 
+contextBridge.exposeInMainWorld('churchSaved', ipcRenderer.sendSync('church:get'));
+contextBridge.exposeInMainWorld('saveChurch', (c: unknown) => ipcRenderer.invoke('church:save', c));
+
 const api: OperatorApi = {
   send: (message) => ipcRenderer.send(CH.command, message),
   startStream: () => ipcRenderer.send(CH.command, { type: 'stream:start', serverUrl: '', streamKey: '' }),

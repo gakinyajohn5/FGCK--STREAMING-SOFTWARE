@@ -284,6 +284,15 @@
 
         <div class="set-pane" data-pane="general">
           <p class="hint">Church: <b id="setChurch"></b></p>
+          <details id="churchSetup" data-noi18n><summary>Set up your church</summary>
+            <label class="field">Church name <input id="chName" maxlength="80"></label>
+            <label class="field">Short name <input id="chShort" maxlength="30"></label>
+            <label class="field">Town or area <input id="chPlace" maxlength="80"></label>
+            <label class="field">Logo (PNG or JPG, under 1 MB) <input id="chLogo" type="file" accept="image/png,image/jpeg"></label>
+            <label class="field">Colour of name banners <input id="chColour" type="color" value="#d4a017"></label>
+            <div class="row"><button type="button" class="plain" id="chSave">Save church details</button></div>
+            <p class="hint" id="chMsg" role="status"></p>
+          </details>
           <label class="field">Language of the controls
             <select id="uiLang" data-noi18n><option value="en">English</option><option value="sw">Kiswahili</option></select>
           </label>

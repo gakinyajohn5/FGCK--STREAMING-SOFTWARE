@@ -391,11 +391,11 @@ export function renderChannelToElement(
       : '';
 
   const cornerLogoHtml = model.overlays.logoCorner
-    ? `<img class="fgck-corner-logo" src="../../assets/logo-fgck@2x.png" alt="${escapeHtml(model.shortName)}">`
+    ? `<img class="fgck-corner-logo" src="${CHURCH_PROFILE.logo ?? '../../assets/logo-fgck@2x.png'}" alt="${escapeHtml(model.shortName)}">`
     : '';
 
   const fullLogoHtml = model.overlays.logoFull
-    ? `<div class="fgck-full-logo"><img class="fgck-full-logo-img" src="../../assets/logo-fgck@2x.png" alt=""><div class="fgck-full-logo-title">${escapeHtml(model.churchName)}</div><div class="fgck-full-logo-sub">${escapeHtml(model.streamLabel)}</div></div>`
+    ? `<div class="fgck-full-logo"><img class="fgck-full-logo-img" src="${CHURCH_PROFILE.logo ?? '../../assets/logo-fgck@2x.png'}" alt=""><div class="fgck-full-logo-title">${escapeHtml(model.churchName)}</div><div class="fgck-full-logo-sub">${escapeHtml(model.streamLabel)}</div></div>`
     : '';
 
   const tickerHtml = model.overlays.tickerText

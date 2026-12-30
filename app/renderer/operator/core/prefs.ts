@@ -1,5 +1,5 @@
 /** Interface preferences kept on this computer. Never contains a stream key or any secret. */
-import { CHURCH_PROFILE } from '../../../../config/churchProfile';
+import { STORE_ID } from '../../../../config/churchProfile';
 import { emit } from './ctx';
 
 export type DockId = 'library' | 'slides' | 'types' | 'sources' | 'camera' | 'layers' | 'mixer' | 'transitions' | 'log' | 'controls' | 'voice';
@@ -92,7 +92,7 @@ function defaults(): Prefs {
   };
 }
 
-const KEY = `${CHURCH_PROFILE.shortName.toLowerCase().replace(/\W+/g, '-')}:operator-ui:v1`;
+const KEY = `${STORE_ID}:operator-ui:v1`;
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (v: unknown, lo: number, hi: number, fb: number): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : fb;

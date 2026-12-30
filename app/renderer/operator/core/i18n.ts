@@ -10,7 +10,7 @@
  *    aria-label whose English text is in the tables (so check.mjs still works on index.html).
  * The language is a screen preference kept on this computer. It never touches songs or the outputs.
  */
-import { CHURCH_PROFILE } from '../../../../config/churchProfile';
+import { CHURCH_PROFILE, STORE_ID } from '../../../../config/churchProfile';
 import sharedEn from '../../../i18n/en.json';
 import sharedSw from '../../../i18n/sw.json';
 import opEn from '../i18n/en.json';
@@ -23,7 +23,7 @@ type Table = Record<string, string>;
 const EN: Table = { ...(opEn as Table), ...(sharedEn as Table) };
 const SW: Table = { ...(opSw as Table), ...(sharedSw as Table) };
 
-const KEY = `${CHURCH_PROFILE.shortName.toLowerCase().replace(/\W+/g, '-')}:operator-lang:v1`;
+const KEY = `${STORE_ID}:operator-lang:v1`;
 const norm = (s: string): string => s.replace(/\s+/g, ' ').trim();
 
 function loadLang(): Lang {

@@ -5,6 +5,8 @@ import { CH, type NdiFrame, type NdiStatus, type OutputApi } from '../shared/ipc
 import type { AppExtras } from '../shared/extras';
 import type { SceneCollection } from '../shared/scenes';
 
+contextBridge.exposeInMainWorld('churchSaved', ipcRenderer.sendSync('church:get'));
+
 const api: OutputApi = {
   ready: () => ipcRenderer.send(CH.command, { type: 'output:ready' }),
   onEvent(listener) {

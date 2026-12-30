@@ -3,7 +3,7 @@
  * older in-browser engine, a backup the operator chooses by hand; the two never listen at the same time. Neither shows
  * cards here: all heard text goes to the Detections panel, where nothing reaches Preview without a click.
  */
-import { CHURCH_PROFILE } from '../../../../config/churchProfile';
+import { STORE_ID } from '../../../../config/churchProfile';
 import { VoiceController, type EngineKind, type VoiceStatus } from '../../../voice/controller';
 import { VOICE_EN, VOICE_SW } from '../../../voice/strings';
 import type { PackData, VoiceLang } from '../../../voice/types';
@@ -19,7 +19,7 @@ interface Prefs {
   engine: EngineKind;
 }
 
-const KEY = `${CHURCH_PROFILE.shortName.toLowerCase().replace(/\W+/g, '-')}:voice:v1`;
+const KEY = `${STORE_ID}:voice:v1`;
 
 function vt(key: string, vars?: Record<string, string | number>): string {
   const raw = (getLang() === 'sw' ? VOICE_SW[key] : VOICE_EN[key]) ?? VOICE_EN[key] ?? key;
