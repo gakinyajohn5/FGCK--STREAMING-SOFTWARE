@@ -182,17 +182,23 @@ export const tvGraphicsDock: AddonDock = {
       }));
       if (!items.length) designs.append(make('p', { className: 'hint', textContent: 'No saved designs yet. Open the designer and press “Save Preset”.' }));
     };
+    // The graphics service can fail to start (for example, its port is taken). Say so where it can be seen.
+    const problem = make('p', { textContent: 'TV graphics is not working. Close Studio completely, then open it again. If this stays, restart the computer.' });
+    problem.setAttribute('role', 'alert');
+    problem.style.color = '#ff6b6b';
+    problem.hidden = true;
     const refresh = () => void api?.tvState?.().then((d) => {
       if (closed) return;
+      problem.hidden = true;
       paintDesigns(Array.isArray(d.savedDesigns) ? d.savedDesigns as { id: string; name: string }[] : [], String(d.activeDesign ?? ''));
       switches.forEach((x) => x.paint(d[x.key] === true));
       if (typeof d.qrData === 'string' && d.qrData !== seen && document.activeElement !== link) link.value = seen = d.qrData;
       // Hidden somewhere else (switch or designer): drop the ON mark here too.
       if (activeId && d.showLt !== true && Date.now() - shownAt > 1500) { stopTimer(); activeId = null; updateLive(false); renderList(); }
-    }).catch(() => undefined);
+    }).catch(() => { if (!closed) problem.hidden = false; });
     refresh();
     const poll = setInterval(refresh, 700);
-    body.append(openDesigner, make('h4', { textContent: 'My presets (click to preview)' }), designs, preview, formRow(onAir, offAir), ...switches.map((x) => x.b), link, qr, formRow(target), make('h4', { textContent: 'Quick lower thirds' }), live, list, editor, formRow(next, hideButton), make('label', { textContent: 'Auto-hide after seconds (0 = stay on screen)' }), seconds, make('label', { textContent: 'Shortcut (Ctrl + Alt + key; leave blank for none)' }), shortcut, message);
+    body.append(problem, openDesigner, make('h4', { textContent: 'My presets (click to preview)' }), designs, preview, formRow(onAir, offAir), ...switches.map((x) => x.b), link, qr, formRow(target), make('h4', { textContent: 'Quick lower thirds' }), live, list, editor, formRow(next, hideButton), make('label', { textContent: 'Auto-hide after seconds (0 = stay on screen)' }), seconds, make('label', { textContent: 'Shortcut (Ctrl + Alt + key; leave blank for none)' }), shortcut, message);
     void api?.load('quickLowerThirds').then(async (saved) => {
       // First run: keep the Projector/Stream choice already in use.
       const raw = saved ?? { target: ((await api.load('tvGraphics')) as { target?: unknown } | null)?.target };
