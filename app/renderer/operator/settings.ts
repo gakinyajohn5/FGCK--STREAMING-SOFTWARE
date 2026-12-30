@@ -65,6 +65,7 @@ export async function refreshAudio(): Promise<void> {
   sel.innerHTML = `<option value="">${esc(t('op.set.noSound'))}</option>${list.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}`;
   if (current && !list.includes(current)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(current)}">${esc(t('op.set.notFound', { name: current }))}</option>`);
   sel.value = current;
+  if (list.length === 0) note(t('op.set.noMics'), 6000);
 }
 
 // ------------------------------------------------------------------ hotkeys list
