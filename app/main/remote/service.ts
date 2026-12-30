@@ -22,6 +22,7 @@ export interface RemoteServiceDeps {
   /** Opens the stage window on this computer showing `url`. */
   openStageWindow: (url: string, displayId?: number) => void;
   closeStageWindow: () => void;
+  openPreacherWindow?: (url: string) => void;
   isStageWindowOpen: () => boolean;
   lan?: () => LanAddress[];
   preferredPort?: number;
@@ -40,7 +41,13 @@ export function parseRemoteControl(raw: unknown): RemoteControl | null {
     case 'stop':
     case 'newPin':
     case 'closeStage':
+    case 'preacherStop':
+    case 'openPreacher':
       return { action: r.action };
+    case 'preacherStart':
+      return typeof r.minutes === 'number' && r.minutes > 0 && r.minutes <= 600 ? { action: 'preacherStart', minutes: r.minutes } : null;
+    case 'preacherNote':
+      return typeof r.note === 'string' ? { action: 'preacherNote', note: r.note.slice(0, 120) } : null;
     case 'openStage':
       return typeof r.displayId === 'number' && Number.isFinite(r.displayId)
         ? { action: 'openStage', displayId: r.displayId }
@@ -55,6 +62,7 @@ export class RemoteService {
   private enabled = true;
   private error: string | null = null;
   private lastSent = '';
+  private preacher = { endMs: 0, note: '' };
   private timer: ReturnType<typeof setInterval> | null = null;
 
   constructor(private readonly deps: RemoteServiceDeps) {}
@@ -85,6 +93,8 @@ export class RemoteService {
       pin: running && server ? server.getPin() : null,
       stageUrl: base ? `${base}/stage` : null,
       enabled: this.enabled,
+      preacher: { ...this.preacher },
+      preacherUrl: base && server ? `${base}/preacher#view=${server.getViewToken()}` : null,
       clients: running && server ? server.clientCount() : 0,
       stageOpen: this.deps.isStageWindowOpen(),
       error: this.error ?? (running && !lan ? 'No Wi-Fi or network address found yet: phones cannot reach this computer.' : null),
@@ -104,6 +114,7 @@ export class RemoteService {
     this.error = null;
     const server = new RemoteServer({
       store: this.deps.store,
+      preacher: () => this.preacher,
       church: this.deps.church,
       asset: this.deps.asset,
       port: this.deps.preferredPort ?? REMOTE_DEFAULT_PORT,
@@ -149,6 +160,21 @@ export class RemoteService {
           this.deps.log('Phone remote PIN was changed');
         }
         break;
+      case 'preacherStart':
+        this.preacher = { ...this.preacher, endMs: Date.now() + control.minutes * 60_000 };
+        break;
+      case 'preacherStop':
+        this.preacher = { endMs: 0, note: '' };
+        break;
+      case 'preacherNote':
+        this.preacher = { ...this.preacher, note: control.note };
+        break;
+      case 'openPreacher': {
+        if (!this.server?.running) await this.start();
+        const s = this.server;
+        if (s?.running) this.deps.openPreacherWindow?.(`http://127.0.0.1:${s.port}/preacher#view=${s.getViewToken()}`);
+        break;
+      }
       case 'openStage': {
         if (!this.server?.running) await this.start(); // the stage window reads from the same server
         const s = this.server;

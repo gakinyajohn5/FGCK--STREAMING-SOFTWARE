@@ -58,6 +58,7 @@ const api: OperatorApi = {
   setExtras: (update) => ipcRenderer.invoke(CH.setExtras, update),
   onExtras: (listener) => subscribe<AppExtras>(CH.extras, listener),
   onStats: (listener) => subscribe<AppStats>(CH.stats, listener),
+  remoteControl: (control) => ipcRenderer.invoke(CH.remoteControl, control),
   onRemoteInfo: (listener) => subscribe<RemoteInfo>(CH.remoteInfo, listener),
   speechControl: (control) => ipcRenderer.invoke(CH.speechControl, control),
   lyricsFind: (site, query) => ipcRenderer.invoke(CH.lyricsFind, site, query),

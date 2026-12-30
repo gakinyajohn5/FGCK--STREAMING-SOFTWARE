@@ -53,6 +53,7 @@ let operatorWin: BrowserWindow | null = null;
 let screenWin: BrowserWindow | null = null;
 let streamWin: BrowserWindow | null = null;
 let stageWin: BrowserWindow | null = null;
+let preacherWin: BrowserWindow | null = null;
 let quitting = false;
 let splash: SplashHandle | null = null;
 
@@ -262,6 +263,10 @@ async function boot(): Promise<void> {
     },
     closeStageWindow: closeStage,
     isStageWindowOpen: () => !!stageWin && !stageWin.isDestroyed(),
+    openPreacherWindow: (url: string) => {
+      if (preacherWin && !preacherWin.isDestroyed()) return preacherWin.focus();
+      preacherWin = createStageWindow(url, null);
+    },
     forceOff: process.env.FGCK_REMOTE === '0',
   });
   handle(CH.remoteControl, (raw: unknown) => {
@@ -389,7 +394,7 @@ async function boot(): Promise<void> {
     dialog,
     desktopCapturer,
     operatorWindow: () => (operatorWin && !operatorWin.isDestroyed() ? operatorWin : null),
-    ownSourceIds: () => [operatorWin, screenWin, streamWin, stageWin].filter((w): w is BrowserWindow => !!w && !w.isDestroyed()).map((w) => w.getMediaSourceId()),
+    ownSourceIds: () => [operatorWin, screenWin, streamWin, stageWin, preacherWin].filter((w): w is BrowserWindow => !!w && !w.isDestroyed()).map((w) => w.getMediaSourceId()),
     fromOperator: (e) => fromOperator(e as Electron.IpcMainInvokeEvent),
     fromOurWindow: (e) => isOurWindow(e as Electron.IpcMainInvokeEvent),
     windowId: (e) => (e as Electron.IpcMainInvokeEvent).sender.id,

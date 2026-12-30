@@ -80,6 +80,8 @@ export interface RemoteServerOptions {
   log?: (message: string) => void;
   /** Called when something the operator sees changed (PIN, port, helpers connected). */
   onChange?: () => void;
+  /** The private preacher's timer; readable only with the view token. */
+  preacher?: () => { endMs: number; note: string };
 }
 
 const MAX_BODY = 512;
@@ -90,6 +92,9 @@ const ROUTES: Record<string, { asset: string; type: string; html?: boolean }> = 
   '/remote.css': { asset: 'remote/remote.css', type: 'text/css; charset=utf-8' },
   '/stage': { asset: 'stage/stage.html', type: 'text/html; charset=utf-8', html: true },
   '/stage.js': { asset: 'stage/stage.js', type: 'text/javascript; charset=utf-8' },
+  '/preacher': { asset: 'preacher/preacher.html', type: 'text/html; charset=utf-8', html: true },
+  '/preacher.js': { asset: 'preacher/preacher.js', type: 'text/javascript; charset=utf-8' },
+  '/preacher.css': { asset: 'preacher/preacher.css', type: 'text/css; charset=utf-8' },
   '/stage.css': { asset: 'stage/stage.css', type: 'text/css; charset=utf-8' },
 };
 const PAGE_CSP =
@@ -417,6 +422,13 @@ export class RemoteServer {
 
     if (path === '/api/state' && method === 'GET') return this.apiState(req, res, ip, url);
     if (path === '/api/cmd' && method === 'POST') return this.apiCommand(req, res, ip);
+    if (path === '/api/preacher' && method === 'GET') {
+      if (!this.bucket(this.pollBuckets, ip, this.limits.pollBurst, this.limits.pollsPerSecond).take(this.now())) return this.json(res, 429, { error: 'slow' });
+      const who = this.authenticate(req, res, ip);
+      if (!who) return;
+      if (who !== 'view') return this.json(res, 403, { error: 'view-only' }); // the phone PIN is not enough
+      return this.json(res, 200, { ...(this.opts.preacher?.() ?? { endMs: 0, note: '' }), serverNow: this.now() });
+    }
     if (path.startsWith('/api/')) return this.json(res, 404, { error: 'not-found' });
 
     if (method === 'POST') return this.plain(res, 405, 'Not allowed');
