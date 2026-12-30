@@ -62,7 +62,10 @@ export const KEYS = ['green', 'blue', 'black'] as const;
 export const BLEND_MODES = ['normal', 'screen', 'multiply', 'lighten', 'darken', 'plus-lighter', 'difference'] as const;
 export type BlendMode = (typeof BLEND_MODES)[number];
 /** 1 = unchanged, blur in stage pixels */
-export interface SourceFilters { brightness: number; contrast: number; saturate: number; blur: number;
+export interface Chroma { color: string; strength: number; edge: number; spill: number }
+export interface SourceFilters {
+  /** Green screen for camera and NDI sources (values 0 to 1) */
+  chroma?: Chroma; brightness: number; contrast: number; saturate: number; blur: number;
   /** Degrees */
   hue?: number;
   /** 0 to 1 */
@@ -182,6 +185,7 @@ function cleanTransform(raw: Rec): Partial<Source> {
     const f = raw.filters;
     out.filters = { brightness: num(f.brightness, 0, 2, 1), contrast: num(f.contrast, 0, 2, 1), saturate: num(f.saturate, 0, 2, 1), blur: num(f.blur, 0, 40, 0),
       hue: num(f.hue, 0, 360, 0), sharpen: num(f.sharpen, 0, 1, 0), keyStrength: num(f.keyStrength, 0, 1, 0.5),
+      ...(isRec(f.chroma) && /^#[0-9a-f]{6}$/i.test(String(f.chroma.color)) ? { chroma: { color: String(f.chroma.color), strength: num(f.chroma.strength, 0, 1, 0.35), edge: num(f.chroma.edge, 0, 1, 0.3), spill: num(f.chroma.spill, 0, 1, 0.5) } } : {}),
       ...(KEYS.includes(f.key as (typeof KEYS)[number]) ? { key: f.key as (typeof KEYS)[number] } : {}) };
   }
   for (const k of ['showFx', 'hideFx'] as const) {

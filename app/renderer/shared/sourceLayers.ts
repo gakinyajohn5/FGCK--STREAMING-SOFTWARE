@@ -15,6 +15,8 @@ import type { SceneCollection, Source } from '../../shared/scenes';
 import { CHURCH_PROFILE } from '../../../config/churchProfile';
 import { acquire } from './mediaHub';
 import { filterCss, playFx } from './sourceFx';
+import type { Chroma } from '../../shared/scenes';
+import { createKeyer, type Keyer } from './chromaKey';
 import { profileColours, withAlpha } from './lowerThird';
 import { createOnlinePlayer } from './onlineVideoPlayer';
 import type { StreamHandle } from './mediaHub';
@@ -439,6 +441,7 @@ function browserLayer(env: LayerEnv): SourceLayer {
 // ------------------------------------------------------------------ camera, display and window capture
 
 interface LiveVideo {
+  chroma(c: Chroma | undefined): void;
   el: HTMLElement;
   /** Opens (or switches to) a stream; '' closes it. */
   open(kind: 'camera' | 'desktop', id: string): void;
@@ -466,6 +469,29 @@ function liveVideo(): LiveVideo {
   wrap.appendChild(clip);
   let handle: StreamHandle | null = null;
   let key = '';
+  let keyer: Keyer | null = null;
+  let chroma: Chroma | undefined;
+  let frameId = 0;
+
+  function paint(): void {
+    frameId = 0;
+    if (!chroma || !keyer) return;
+    if (video.videoWidth) {
+      try { keyer.draw(video, video.videoWidth, video.videoHeight, chroma); video.style.opacity = '0'; keyer.canvas.style.display = ''; keyer.canvas.style.transformOrigin = '50% 50%'; }
+      catch { video.style.opacity = ''; keyer.canvas.style.display = 'none'; }
+      // The keyed picture follows the camera's fit, zoom and mirror.
+      for (const p of ['objectFit', 'transform', 'filter'] as const) setIf(keyer.canvas, p, video.style[p]);
+    }
+    frameId = requestAnimationFrame(paint);
+  }
+  function stopKey(): void {
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    keyer?.dispose();
+    keyer?.canvas.remove();
+    keyer = null;
+    video.style.opacity = '';
+  }
 
   function close(): void {
     handle?.release();
@@ -504,7 +530,18 @@ function liveVideo(): LiveVideo {
       video.style.transition = flipped ? 'none' : 'transform 0.6s ease-in-out, filter 0.6s ease-in-out';
       setIf(video, 'transform', css.transform);
     },
-    dispose: close,
+    chroma(c) {
+      chroma = c;
+      if (!c) { stopKey(); return; }
+      if (!keyer) {
+        keyer = createKeyer();
+        if (!keyer) return;
+        fill(keyer.canvas);
+        clip.appendChild(keyer.canvas);
+      }
+      if (!frameId) paint();
+    },
+    dispose() { chroma = undefined; stopKey(); close(); },
   };
 }
 
@@ -558,6 +595,7 @@ function cameraLayer(env: LayerEnv): SourceLayer {
       }
       id = want;
       live.open('camera', want);
+      live.chroma(src.filters?.chroma);
       const place = cameraPlacement({ x: 0, y: 0, w: box.w, h: box.h }, cam.layout, cam.corner).camera;
       live.frame(place);
       // A half or a corner box is filled; a full box follows the source's own fit.
@@ -593,6 +631,18 @@ function ndiLayer(env: LayerEnv): SourceLayer {
   let name = '';
   let off: (() => void) | null = null;
   const ctx = canvas.getContext('2d');
+  // NDI frames are keyed on a second WebGL canvas, then copied to the visible one.
+  let keyer: Keyer | null = null;
+  let chroma: Chroma | undefined;
+  let last: ImageData | null = null;
+  function show(img: ImageData): void {
+    if (!ctx) return;
+    if (chroma) keyer ??= createKeyer();
+    if (!chroma || !keyer) { ctx.putImageData(img, 0, 0); return; }
+    keyer.draw(img, img.width, img.height, chroma);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(keyer.canvas, 0, 0);
+  }
   function draw(f: NdiFrame): void {
     try {
       const w = Math.round(f.width);
@@ -604,7 +654,8 @@ function ndiLayer(env: LayerEnv): SourceLayer {
         canvas.width = w;
         canvas.height = h;
       }
-      ctx.putImageData(new ImageData(new Uint8ClampedArray(bytes), w, h), 0, 0);
+      last = new ImageData(new Uint8ClampedArray(bytes), w, h);
+      show(last);
       setIf(canvas, 'display', 'block');
     } catch {
       /* a bad frame is skipped */
@@ -614,11 +665,14 @@ function ndiLayer(env: LayerEnv): SourceLayer {
     off?.();
     off = null;
     name = '';
+    last = null;
     setIf(canvas, 'display', 'none');
   }
   return {
     el: canvas,
     update(src) {
+      chroma = src.filters?.chroma;
+      if (last) show(last); // slider changes show at once on a still feed
       setIf(canvas, 'objectFit', fitToCss(src.fit));
       const n = typeof src.props.ndiName === 'string' ? src.props.ndiName : '';
       if (n === name) return;
@@ -627,7 +681,7 @@ function ndiLayer(env: LayerEnv): SourceLayer {
       // No feed (the NDI tools are not installed or the main process offers none): draw nothing, no error.
       if (n && env.ndiFrames) off = env.ndiFrames(n, draw);
     },
-    dispose: stop,
+    dispose() { stop(); keyer?.dispose(); },
   };
 }
 
