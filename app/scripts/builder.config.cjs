@@ -29,6 +29,7 @@ module.exports = {
   },
   nsis: {
     license: 'app/legal/policy.txt', // shown by the installer; declining stops the install
+    include: 'app/scripts/installer.nsh', // offers ArtCraft Launcher after a first install
     oneClick: false,
     perMachine: false,
     allowToChangeInstallationDirectory: true,
