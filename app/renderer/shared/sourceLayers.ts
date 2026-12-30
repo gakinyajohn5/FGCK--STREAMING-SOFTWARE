@@ -509,18 +509,65 @@ function liveVideo(): LiveVideo {
 }
 
 function cameraLayer(env: LayerEnv): SourceLayer {
-  const live = liveVideo();
+  const el = div();
+  fill(el);
+  let live = liveVideo();
+  let old: LiveVideo | null = null;
+  let id: string | null = null;
+  let timer = 0;
+  el.appendChild(live.el);
+  const dropOld = () => {
+    window.clearTimeout(timer);
+    old?.dispose();
+    old?.el.remove();
+    old = null;
+  };
+  // An unplugged camera is opened again when the devices change.
+  const replug = () => {
+    const video = live.el.querySelector('video');
+    const track = (video?.srcObject as MediaStream | null)?.getVideoTracks()[0];
+    if (id && track?.readyState !== 'live') {
+      live.open('camera', '');
+      live.open('camera', id);
+    }
+  };
+  navigator.mediaDevices?.addEventListener('devicechange', replug);
   return {
-    el: live.el,
+    el,
     update(src, box) {
       const cam = readCameraProps(src.props);
-      live.open('camera', cam.deviceId || env.defaultCamera() || '');
+      const want = cam.deviceId || env.defaultCamera() || '';
+      const ms = Math.max(0, Math.min(2000, Number(src.props.fadeMs) || 0));
+      if (id && want && want !== id) {
+        // The old picture stays until the new one is playing, then cuts or fades.
+        dropOld();
+        const prev = live;
+        const next = liveVideo();
+        old = prev;
+        live = next;
+        next.el.style.opacity = '0';
+        next.el.style.transition = ms ? `opacity ${ms}ms linear` : 'none';
+        next.el.querySelector('video')?.addEventListener('playing', () => {
+          if (live !== next) return;
+          next.el.style.opacity = '1';
+          window.clearTimeout(timer);
+          timer = window.setTimeout(dropOld, ms);
+        });
+        timer = window.setTimeout(() => { next.el.style.opacity = '1'; dropOld(); }, 3000);
+        el.appendChild(next.el);
+      }
+      id = want;
+      live.open('camera', want);
       const place = cameraPlacement({ x: 0, y: 0, w: box.w, h: box.h }, cam.layout, cam.corner).camera;
       live.frame(place);
       // A half or a corner box is filled; a full box follows the source's own fit.
       live.style(cam.layout === 'full' ? fitToCss(src.fit) : 'cover', cameraCss(cam));
     },
-    dispose: live.dispose,
+    dispose() {
+      navigator.mediaDevices?.removeEventListener('devicechange', replug);
+      dropOld();
+      live.dispose();
+    },
   };
 }
 

@@ -1,6 +1,7 @@
 import { ctx, on } from '../../core/ctx';
 import { liveSceneId } from '../scenes';
 import { bannerDock } from './banner';
+import { camerasDock, watchCameras } from './cameras';
 import { emitDockEvent, makeWatcher } from './events';
 import { healthDock } from './health';
 import { layoutsDock } from './layouts';
@@ -22,7 +23,8 @@ export function initAddonDocks(): void {
   });
   const host = document.querySelector<HTMLElement>('.menubar-row');
   if (host) {
-    initAddonShell([preacherDock, tvGraphicsDock, bannerDock, layoutsDock, markersDock, rulesDock, healthDock], host);
+    initAddonShell([camerasDock, preacherDock, tvGraphicsDock, bannerDock, layoutsDock, markersDock, rulesDock, healthDock], host);
     initClara(host);
+    watchCameras();
   }
 }
