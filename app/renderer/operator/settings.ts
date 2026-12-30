@@ -1,5 +1,6 @@
 import { renderAiSettings } from './settingsAi';
 /** Settings window: General, Stream, Output, Audio, Video, Hotkeys, Advanced. Changes apply at once. */
+import { initChurchSetup } from './churchSetup';
 import { CHURCH_PROFILE } from '../../../config/churchProfile';
 import { listBackgrounds } from '../../../render/backgrounds';
 import type { ViewLayout } from '../../../types';
@@ -152,6 +153,7 @@ export function syncSettings(): void {
 }
 
 export function initSettings(): void {
+  initChurchSetup();
   buildLook();
   renderAiSettings($('aiSettingsSection'));
   const dlg = $<HTMLDialogElement>('settingsDialog');

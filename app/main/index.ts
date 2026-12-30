@@ -8,6 +8,7 @@ import { mkdirSync, readdirSync, statSync } from 'fs';
 import { extname } from 'path';
 import { pathToFileURL } from 'url';
 import { CHURCH_PROFILE } from '../../config/churchProfile';
+import { installChurch } from './church';
 import { FfmpegRunner, StreamRunner, type RunnerStatus } from '../../host/streamRunner';
 import { IpcBridge, type HostMediaConfig, type IpcEvent } from '../../host/ipcBridge';
 import { CH, type AppInfo, type MonitorInfo, type NoticeSettings } from '../shared/ipc';
@@ -69,7 +70,9 @@ async function boot(): Promise<void> {
   splash = showSplash();
   await splash.whenShown();
   app.setName(`${CHURCH_PROFILE.shortName} Studio`);
-  if (!policyAccepted()) {
+  const fresh = !policyAccepted();
+  installChurch(fresh);
+  if (fresh) {
     const asking = askPolicy(); // opens its window first: closing the only window would quit the app
     splash.abort();
     const terms = await asking;
@@ -98,7 +101,7 @@ async function boot(): Promise<void> {
   feed.setAudioDevice(settings.audioDevice);
 
   // Recordings: <Videos>/<shortName>, e.g. C:\Users\Name\Videos\FGCK Kiserian
-  const folder = CHURCH_PROFILE.shortName.replace(/[<>:"/\\|?*]/g, '').trim() || 'Recordings';
+  const folder = (CHURCH_PROFILE.folder ?? CHURCH_PROFILE.shortName).replace(/[<>:"/\\|?*]/g, '').trim() || 'Recordings';
   const recordingsDir = join(app.getPath('videos'), folder);
   try {
     mkdirSync(recordingsDir, { recursive: true });
