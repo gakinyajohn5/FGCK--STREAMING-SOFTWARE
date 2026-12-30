@@ -1,4 +1,5 @@
 /** OBS-style Scenes and Sources docks. */
+import { withStinger } from '../core/stinger';
 import { applyPreset, loadPresets } from '../../../../shell/presets';
 import { defaultScenes, makeSource, newId, type Scene, type SceneCollection, type Source, BLEND_MODES, type SourceFilters, FX_KINDS, type SourceFx } from '../../../shared/scenes';
 import { WORDS_LAYOUTS, addOnTop, chooseScene, duplicateWords, isWords, readWordsProps, setWordsLayout, wordsLayoutFor } from '../../shared/sceneLayout';
@@ -38,6 +39,10 @@ export function publishScenes(): void {
   liveCol = structuredClone(col);
   markPending(false);
   void window.studioApi?.setScenes(liveCol);
+}
+/** "Send changes live" with the chosen stinger. Nothing waiting means nothing to animate. */
+function sendWithStinger(): void {
+  if (pending) withStinger('scenes', publishScenes);
 }
 function discardChanges(): void {
   col = structuredClone(liveCol);
@@ -739,7 +744,7 @@ export function initScenes(): void {
     render();
     showContextMenu(e.clientX, e.clientY, sourceMenu(s));
   });
-  document.getElementById('sendLive')!.onclick = publishScenes;
+  document.getElementById('sendLive')!.onclick = sendWithStinger;
   document.getElementById('discardLive')!.onclick = discardChanges;
   document.getElementById('wordsFront')!.onclick = wordsToFront;
   on('prefs', () => { if (!prefs.studioMode) publishScenes(); });
@@ -852,7 +857,7 @@ export function playerState(): { item: Source | undefined; waiting: boolean; cou
   const item = [...list].reverse().find((x) => x.visible);
   return { item: item ?? list[list.length - 1], waiting: !!item && staged.has(item.id), count: list.length };
 }
-export const putOnScreen = (): void => publishScenes();
+export const putOnScreen = (): void => sendWithStinger();
 /** Pause, play or jump: goes to every screen showing this video. */
 export function playerSet(id: string, props: Record<string, unknown>): void {
   for (const c of [col, liveCol]) for (const x of c.scenes.flatMap((y) => y.sources)) if (x.id === id) Object.assign(x.props, props);
