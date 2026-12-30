@@ -29,13 +29,16 @@ export interface ChurchProfile {
   presets: ServicePreset[];
 }
 
+/** The product's name. Church details come from the setup screen instead. */
+export const PRODUCT_NAME = 'NodeFinity Church Studio';
+
 export const CHURCH_PROFILE: ChurchProfile = {
-  churchName: 'Full Gospel Churches of Kenya — Kiserian',
-  shortName: 'FGCK Kiserian',
-  location: 'Kiserian, Kajiado',
+  churchName: 'Our Church',
+  shortName: 'Church',
+  location: '',
   languages: ['en', 'sw'],
   defaultBible: 'KJV',
-  defaultStreamLabel: 'FGCK Kiserian Live',
+  defaultStreamLabel: 'Church Live',
   defaultSnoozeMs: 120_000,
   cameraDefaults: {
     askBeforeDisplay: true,
@@ -94,4 +97,8 @@ export function cleanChurch(raw: unknown): ChurchSettings {
 
 // In app windows the preload provides the saved details before any other code reads the profile.
 export const SAVED_CHURCH = cleanChurch((globalThis as { churchSaved?: unknown }).churchSaved);
-Object.assign(CHURCH_PROFILE, SAVED_CHURCH);
+export function applyChurch(saved: ChurchSettings): void {
+  Object.assign(CHURCH_PROFILE, saved);
+  CHURCH_PROFILE.defaultStreamLabel = `${CHURCH_PROFILE.shortName} Live`;
+}
+applyChurch(SAVED_CHURCH);

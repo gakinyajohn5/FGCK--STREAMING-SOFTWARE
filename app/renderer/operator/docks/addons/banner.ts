@@ -1,3 +1,4 @@
+import { CHURCH_PROFILE } from '../../../../../config/churchProfile';
 /** Name over video banner: choose a WebM, type a name, place the words, Show or Hide. */
 import { paintWords, readSpec, type BannerData, type BannerSpec } from '../../../shared/bannerLayer';
 import { STAGE_H, STAGE_W } from '../../../shared/sceneLayout';
@@ -192,7 +193,7 @@ export const bannerDock: AddonDock = {
       loadVideo(); send(); save();
     };
     // Ready-made wording: one click fills both boxes, then press the switch.
-    const presets = row(...([['Welcome', 'FGCK Kiserian'], ['Praise and Worship', 'Let us stand'], ['The Word', 'Sermon'], ['Tithes and Offering', 'Give cheerfully'],
+    const presets = row(...([['Welcome', CHURCH_PROFILE.shortName], ['Praise and Worship', 'Let us stand'], ['The Word', 'Sermon'], ['Tithes and Offering', 'Give cheerfully'],
       ['Prayer Time', 'Let us pray'], ['Announcements', 'Please listen'], ['Visitors', 'You are welcome'], ['God bless you', 'See you next Sunday']] as const).map(([name, role]) =>
       button(name, () => {
         for (const [i, value] of [name, role].entries()) {

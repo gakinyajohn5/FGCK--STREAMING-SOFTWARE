@@ -83,7 +83,7 @@ export function buildRequest(call: ModelCall, system: string, user: string, maxT
     case 'groq':
       return chat('https://api.groq.com/openai/v1/chat/completions');
     case 'openrouter':
-      return chat('https://openrouter.ai/api/v1/chat/completions', { 'x-title': 'FGCK Studio' });
+      return chat('https://openrouter.ai/api/v1/chat/completions', { 'x-title': 'NodeFinity Church Studio' });
     case 'custom': {
       const v = validateBaseUrl(call.baseUrl);
       if (!v.ok) return { error: v.error };

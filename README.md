@@ -1,4 +1,4 @@
-# FGCK Kiserian Studio
+# NodeFinity Church Studio
 
 
 **Setting up or something not working? Read [SETUP-AND-FIXES.md](SETUP-AND-FIXES.md).**

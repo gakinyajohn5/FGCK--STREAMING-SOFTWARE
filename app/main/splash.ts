@@ -5,7 +5,7 @@ import { CHURCH_PROFILE } from '../../config/churchProfile';
 import { log } from './log';
 
 /** Small logo window shown while the app starts. Never blocks start-up: if anything fails it is skipped. */
-const SPLASH_LOGO = 'logo-fgck.png';
+const SPLASH_LOGO = 'logo-placeholder.png';
 const SPLASH_MIN_MS = 2000;
 const SPLASH_FADE_MS = 300;
 const SPLASH_MAX_MS = 45000;
@@ -27,7 +27,7 @@ export interface SplashHandle {
   whenShown(maxMs?: number): Promise<void>;
 }
 
-/** The sharp logo for high-DPI screens (logo-fgck@2x.png), the normal one otherwise. */
+/** The sharp logo for high-DPI screens (the @2x file), the normal one otherwise. */
 export function logoFileFor(scaleFactor: number): { file: string; scale: 1 | 2 } {
   if (scaleFactor > 1) {
     const ext = extname(SPLASH_LOGO);

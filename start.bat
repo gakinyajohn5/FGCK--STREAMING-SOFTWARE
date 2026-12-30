@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title FGCK Kiserian Studio
+title NodeFinity Church Studio
 cd /d "%~dp0"
 
 rem First time only: Node.js must be installed (nodejs.org, the LTS version).
