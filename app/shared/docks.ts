@@ -1,5 +1,5 @@
 /** Shared contract for the add-on docks. See CONTRACTS.md. */
-export const DOCK_IDS = ['tvGraphics', 'banner', 'layouts', 'markers', 'rules', 'health', 'quickLowerThirds'] as const;
+export const DOCK_IDS = ['tvGraphics', 'banner', 'layouts', 'markers', 'rules', 'health', 'quickLowerThirds', 'greenScreen'] as const;
 export type DockId = (typeof DOCK_IDS)[number];
 export const DOCK_CH = { load: 'dock:load', save: 'dock:save', send: 'dock:send', message: 'dock:message', videoEnded: 'dock:videoEnded' } as const;
 export interface DockMessage { dock: DockId; target: 'screen' | 'stream' | 'both'; data: unknown }

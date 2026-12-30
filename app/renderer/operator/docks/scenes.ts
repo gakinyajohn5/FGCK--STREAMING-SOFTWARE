@@ -4,6 +4,7 @@ import { defaultScenes, makeSource, newId, type Scene, type SceneCollection, typ
 import { WORDS_LAYOUTS, addOnTop, chooseScene, duplicateWords, isWords, readWordsProps, setWordsLayout, wordsLayoutFor } from '../../shared/sceneLayout';
 import type { Channel, WordsLayout } from '../../shared/sceneLayout';
 import { openFilters } from './filters';
+import { openGreenScreen } from './greenScreen';
 import { openAddSource } from './addSource';
 import { openProperties } from './properties';
 import { openTransform, transformItems } from './transform';
@@ -524,6 +525,7 @@ function sourceMenu(s: Source): MenuItem[] {
     { label: 'Copy', icon: 'copy', disabled: s.type === 'background', run: () => { copiedSource = structuredClone(s); } },
     { label: 'Paste (duplicate)', disabled: !copiedSource || isWords(copiedSource), run: () => { if (copiedSource) addSources([{ ...structuredClone(copiedSource), id: newId('src'), name: `${copiedSource.name} copy`, locked: false }]); } },
     { label: 'Paste (reference)', disabled: !copiedSource || isWords(copiedSource) || copiedSource.type === 'background', run: pasteReference },
+    { label: 'Green screen', disabled: s.locked || (s.type !== 'camera' && s.type !== 'ndi'), run: () => openGreenScreen(s, scene().sources, (type, name, props) => ({ ...makeSource(type, name, props), id: newId('src') }), save) },
     { label: 'Filters', icon: 'sliders', disabled: s.locked || isWords(s) || s.type === 'background', run: () => openFilters(s, save) },
     { label: 'Copy filters', run: () => { copiedLook = structuredClone({ filters: s.filters, opacity: s.opacity, blend: s.blend }); } },
     { label: 'Paste filters', disabled: !copiedLook || s.locked || isWords(s) || s.type === 'background', run: () => { if (copiedLook) { Object.assign(s, structuredClone(copiedLook)); save(); } } },
