@@ -2,6 +2,7 @@
 import { CHURCH_PROFILE } from '../../../config/churchProfile';
 import { readOnlineState, runPreflight } from '../../../shell/preflightCheck';
 import { panicClear } from '../../../shell/presets';
+import { cancelStinger } from './core/stinger';
 import type { NoticeSettings } from '../../shared/ipc';
 import { registerActs } from './core/acts';
 import { closeDialog, openDialog } from './core/dialogs';
@@ -89,7 +90,7 @@ export function initTools(): void {
   registerActs({
     'dialog-close': (el) => closeDialog(el.dataset.d ?? ''),
     preflight: () => runCheck(),
-    'panic-check': () => { panicClear(sendStudio); runCheck(); },
+    'panic-check': () => { cancelStinger(); panicClear(sendStudio); runCheck(); },
     'ticker-show': () => {
       const text = $<HTMLInputElement>('tickerText').value.trim();
       if (text) { prefs.lastTicker = text; savePrefs(); }

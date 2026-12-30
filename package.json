@@ -2,8 +2,8 @@
   "name": "fgck-kiserian-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "FGCK Kiserian worship, presentation and streaming system",
-  "author": "FGCK Kiserian",
+  "description": "NodeFinity Church Studio: church presentation and streaming",
+  "author": "NodeFinity Developers",
   "main": "build/main/index.js",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

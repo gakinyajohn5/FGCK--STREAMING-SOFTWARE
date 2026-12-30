@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../../config/churchProfile';
 import { initTour } from './tour';
 import { mountPlayerBar } from './core/playerBar';
 import { initAssistants } from './docks/assistants';
@@ -10,6 +11,7 @@ import { initSermonNotes } from './docks/sermonNotes';
 import { CHURCH_PROFILE } from '../../../config/churchProfile';
 import type { IpcEvent } from '../../../host/ipcBridge';
 import { panicClear } from '../../../shell/presets';
+import { cancelStinger } from './core/stinger';
 import { initBanner, renderBanner } from './banner';
 import { initActs, registerActs } from './core/acts';
 import { refreshCameras, restartSensor } from './core/camera';
@@ -75,7 +77,7 @@ function showChurchName(): void {
   };
   set('churchName', CHURCH_PROFILE.churchName);
   set('locationLine', CHURCH_PROFILE.location);
-  document.title = `${CHURCH_PROFILE.shortName} Studio`;
+  document.title = PRODUCT_NAME;
 }
 
 function injectIcons(): void {
@@ -151,7 +153,7 @@ async function init(): Promise<void> {
     next: () => step(1),
     take: () => takeNow(),
     words: () => toggleWords(),
-    panic: () => panicClear(sendStudio),
+    panic: () => { cancelStinger(); panicClear(sendStudio); },
     blackScreen: () => send({ type: 'APP_BLACKOUT', target: 'screen' }),
     blackStream: () => send({ type: 'APP_BLACKOUT', target: 'stream' }),
     studioMode: () => toggleStudioMode(),

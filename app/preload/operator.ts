@@ -1,3 +1,4 @@
+import { STINGER_CH } from '../shared/stingers';
 import { DOCK_CH } from '../shared/docks';
 import { aiPreloadApi } from '../ai/preloadApi';
 import { contextBridge, ipcRenderer } from 'electron';
@@ -92,6 +93,13 @@ const services: ServicesApi = {
 
 contextBridge.exposeInMainWorld('studioApi', { ...api, ...aiPreloadApi(ipcRenderer) });
 contextBridge.exposeInMainWorld('servicesApi', services);
+contextBridge.exposeInMainWorld('stingerApi', {
+  list: () => ipcRenderer.invoke(STINGER_CH.list),
+  import: () => ipcRenderer.invoke(STINGER_CH.import),
+  update: (id: string, change: unknown) => ipcRenderer.invoke(STINGER_CH.update, id, change),
+  remove: (id: string) => ipcRenderer.invoke(STINGER_CH.remove, id),
+  cue: (cue: unknown) => void ipcRenderer.invoke(STINGER_CH.cue, cue),
+});
 // Memory and processor of this computer, for "Check this computer". Read only; nothing is sent anywhere.
 contextBridge.exposeInMainWorld('machineInfo', () => ({ ramGB: process.getSystemMemoryInfo().total / 1048576, cores: navigator.hardwareConcurrency }));
 contextBridge.exposeInMainWorld('fgckRefocus', () => ipcRenderer.send('fgck:refocus'));

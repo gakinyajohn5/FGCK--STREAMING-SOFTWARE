@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../config/churchProfile';
 import { app, BrowserWindow, type Display, type WebContents, type WebPreferences } from 'electron';
 import { join } from 'path';
 import { CHURCH_PROFILE } from '../../config/churchProfile';
@@ -36,7 +37,7 @@ export function createOperatorWindow(): BrowserWindow {
     minHeight: 700,
     show: false,
     backgroundColor: '#0e1a22',
-    title: `${CHURCH_PROFILE.shortName} Studio`,
+    title: PRODUCT_NAME,
     autoHideMenuBar: true,
     webPreferences: securePrefs('operator.js'),
   });

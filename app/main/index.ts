@@ -1,6 +1,8 @@
 import { initDockIpc } from './dockStore';
 import { installTvGraphics } from './services/tvGraphics';
 import { findLyrics } from './lyricsFinder';
+import { chooseDataFolder } from './dataFolder';
+import { PRODUCT_NAME } from '../../config/churchProfile';
 import { registerAiIpc } from '../ai/electronIo';
 import { app, BrowserWindow, desktopCapturer, dialog, ipcMain, screen, session, shell, webContents, type Display } from 'electron';
 import { join } from 'path';
@@ -35,6 +37,7 @@ import { parseRemoteControl, RemoteService } from './remote/service';
 import { createStageWindow } from './remote/stageWindow';
 import { ArmedCapture, installCaptureAccess } from './capture';
 import { registerMediaIpc } from './mediaIpc';
+import { installStingers } from './stingerIpc';
 import { cachedLoader, loadNdiBinding, NdiHub, NdiOutput } from './ndi';
 
 const STREAM_W = 1280;
@@ -46,6 +49,9 @@ if (process.env.FGCK_SAFE_GRAPHICS === '1') app.disableHardwareAcceleration();
 
 process.on('uncaughtException', (error) => log(`Unexpected error: ${error.message}`));
 process.on('unhandledRejection', (reason) => log(`Unexpected rejection: ${reason instanceof Error ? reason.message : 'unknown'}`));
+
+// Must run before anything reads the data folder, including the single-instance lock.
+if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', chooseDataFolder(app.getPath('appData')));
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
@@ -67,11 +73,11 @@ async function boot(): Promise<void> {
   installTvGraphics();
   registerAiIpc();
   if (!(await ensureActivated())) { app.exit(0); return; }
+  app.setName(PRODUCT_NAME);
+  const fresh = !policyAccepted();
+  installChurch(fresh); // before the splash, which shows the church's logo
   splash = showSplash();
   await splash.whenShown();
-  app.setName(`${CHURCH_PROFILE.shortName} Studio`);
-  const fresh = !policyAccepted();
-  installChurch(fresh);
   if (fresh) {
     const asking = askPolicy(); // opens its window first: closing the only window would quit the app
     splash.abort();
@@ -212,6 +218,8 @@ async function boot(): Promise<void> {
       if (!fromOperator(e)) throw new Error('Not allowed');
       return fn(...(args as A));
     });
+
+  installStingers({ handle, dir: join(app.getPath('userData'), 'stingers'), outputs: () => [screenWin, streamWin] });
 
   // Claude 4 services: mixer, stats, profiles, plans, service log, backups.
   const services = installServices({

@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../../../config/churchProfile';
 /**
  * English / Kiswahili for the operator screen.
  * Words come from the shared tables (app/i18n/en.json, sw.json) first, then from the operator's own
@@ -93,7 +94,7 @@ export function applyI18n(root: ParentNode = document.body): void {
     }
   }
   document.documentElement.lang = lang;
-  const title = `${CHURCH_PROFILE.shortName} ${t('app.title')}`;
+  const title = PRODUCT_NAME;
   if (document.title !== title) document.title = title;
 }
 

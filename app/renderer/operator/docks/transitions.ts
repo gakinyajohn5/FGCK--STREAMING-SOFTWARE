@@ -1,6 +1,7 @@
 /** Transitions dock: Cut or Fade and how long the fade lasts. Saved through the app extras. */
 import { readMoveSpeed, type MoveSpeed } from '../../shared/sceneLayout';
 import { $, api, ctx, on } from '../core/ctx';
+import { initStingers } from './stingers';
 
 const MOVES_KEY = 'smoothMoves.v1';
 
@@ -46,6 +47,7 @@ export function initTransitions(): void {
   });
   on('extras', renderTransitions);
   initMoves();
+  initStingers();
   // Apply the saved/default transition values on first mount.
   renderTransitions();
 }

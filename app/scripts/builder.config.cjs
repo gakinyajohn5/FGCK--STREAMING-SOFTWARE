@@ -1,12 +1,11 @@
 // electron-builder settings. Names come from the same CHURCH_PROFILE the app uses
 // (build/profile.cjs is produced by `npm run build`).
-const { CHURCH_PROFILE: P } = require('../../build/profile.cjs');
-const name = `${P.shortName} Studio`;
+const { PRODUCT_NAME: name } = require('../../build/profile.cjs');
 
 module.exports = {
-  appId: 'org.fgck.studio',
+  appId: 'org.fgck.studio', // do not change: Windows uses it to upgrade the existing install
   productName: name,
-  copyright: P.churchName,
+  copyright: 'NodeFinity Developers',
   directories: { output: 'release' },
   files: ['build/**/*', 'package.json', '!build/test/**', 'node_modules/@stagetimerio/grandiose/dist/**'],
   asarUnpack: ['**/node_modules/@stagetimerio/grandiose/dist/**'],
@@ -24,11 +23,12 @@ module.exports = {
   publish: [{ provider: 'github', owner: process.env.GITHUB_REPOSITORY_OWNER || 'gakinyajohn5', repo: 'fgck-studio-releases', releaseType: 'release' }],
   win: {
     target: [{ target: 'nsis', arch: ['x64'] }],
-    icon: 'app/assets/icon.ico', // church logo: installer, shortcut and taskbar
+    icon: 'app/assets/icon.ico', // product icon: installer, shortcut and taskbar
     signAndEditExecutable: true, // needed to put the icon into the .exe
   },
   nsis: {
     license: 'app/legal/policy.txt', // shown by the installer; declining stops the install
+    include: 'app/scripts/installer.nsh', // offers ArtCraft Launcher after a first install
     oneClick: false,
     perMachine: false,
     allowToChangeInstallationDirectory: true,
@@ -36,6 +36,6 @@ module.exports = {
     createStartMenuShortcut: true,
     shortcutName: name,
     runAfterFinish: true,
-    artifactName: `${P.shortName.replace(/\s+/g, '-')}-Studio-Setup-\${version}.\${ext}`,
+    artifactName: `NodeFinity-Church-Studio-Setup-\${version}.\${ext}`,
   },
 };

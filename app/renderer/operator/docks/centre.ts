@@ -6,10 +6,14 @@ import { t } from '../core/i18n';
 import { prefs, savePrefs } from '../core/prefs';
 import { drawPreviews, initPreviews } from './previews';
 import { publishScenes } from './scenes';
+import { cancelStinger, withStinger } from '../core/stinger';
 
-export function takeNow(index?: number): void {
+function takePlain(index?: number): void {
   publishScenes();
   sendStudio(index === undefined ? { type: 'TAKE_LIVE' } : { type: 'TAKE_LIVE', index });
+}
+export function takeNow(index?: number): void {
+  withStinger('take', () => takePlain(index));
 }
 export const step = (d: number): void => sendStudio({ type: 'SELECT_PREVIEW', index: ctx.studio.previewIndex + d });
 export const toggleWords = (): void => {
@@ -21,7 +25,7 @@ const fadeMs = (): number => ctx.extras.transition.durationMs || 300;
 /** Sets the transition first, so the outputs have it before the new slide arrives. */
 async function takeWith(kind: 'cut' | 'fade'): Promise<void> {
   await api.setExtras({ transition: { kind, durationMs: fadeMs() } });
-  takeNow();
+  takePlain(); // the Cut and Fade buttons mean exactly that
 }
 function blackBoth(): void {
   const to = !(ctx.studio.screen.blackout && ctx.studio.stream.blackout);
@@ -69,7 +73,7 @@ export function initCentre(): void {
     'blank-words': () => toggleWords(),
     'black-screen': () => send({ type: 'APP_BLACKOUT', target: 'screen' }),
     'black-stream': () => send({ type: 'APP_BLACKOUT', target: 'stream' }),
-    panic: () => panicClear(sendStudio),
+    panic: () => { cancelStinger(); panicClear(sendStudio); },
     'live-view': (el) => {
       prefs.liveView = el.dataset.v === 'stream' ? 'stream' : 'screen';
       savePrefs();

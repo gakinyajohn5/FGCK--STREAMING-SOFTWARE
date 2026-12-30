@@ -84,7 +84,7 @@ export async function ensureActivated(): Promise<boolean> {
     poll();
     const { response } = await dialog.showMessageBox({
       type: 'info',
-      title: 'Activate FGCK Kiserian Studio',
+      title: 'Activate NodeFinity Church Studio',
       message: `Waiting for approval. Device ID: ${id}`,
       detail: note,
       buttons: ['Copy Device ID', 'Paste code', 'Quit'],

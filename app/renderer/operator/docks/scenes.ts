@@ -1,4 +1,5 @@
 /** OBS-style Scenes and Sources docks. */
+import { withStinger } from '../core/stinger';
 import { applyPreset, loadPresets } from '../../../../shell/presets';
 import { defaultScenes, makeSource, newId, type Scene, type SceneCollection, type Source, BLEND_MODES, type SourceFilters, FX_KINDS, type SourceFx } from '../../../shared/scenes';
 import { WORDS_LAYOUTS, addOnTop, chooseScene, duplicateWords, isWords, readWordsProps, setWordsLayout, wordsLayoutFor } from '../../shared/sceneLayout';
@@ -39,6 +40,10 @@ export function publishScenes(): void {
   liveCol = structuredClone(col);
   markPending(false);
   void window.studioApi?.setScenes(liveCol);
+}
+/** "Send changes live" with the chosen stinger. Nothing waiting means nothing to animate. */
+function sendWithStinger(): void {
+  if (pending) withStinger('scenes', publishScenes);
 }
 function discardChanges(): void {
   col = structuredClone(liveCol);
@@ -119,6 +124,24 @@ const source = (): Source | undefined => scene().sources.find((s) => s.id === pi
 export const sceneCollection = (): SceneCollection => col;
 export const activeScene = (): Scene => scene();
 export const selectedSource = (): Source | undefined => source();
+/** The camera switcher: changes only its own two sources in the live scene. Other unsent edits stay in Preview. */
+export function takeCamera(main: Source['props'] | null, pip: Source['props'] | null): void {
+  for (const c of [col, liveCol]) {
+    const sc = c.scenes.find((x) => x.id === liveCol.activeSceneId);
+    if (!sc) continue;
+    for (const [id, name, props] of [['switcher-cam', 'Switcher camera', main], ['switcher-pip', 'Switcher small picture', pip]] as const) {
+      const at = sc.sources.findIndex((x) => x.id === id);
+      if (!props) { if (at >= 0) sc.sources.splice(at, 1); continue; }
+      const item: Source = { id, name, type: 'camera', visible: true, locked: false, outputs: 'both', x: 0, y: 0, w: 1, h: 1, fit: 'cover', opacity: 1, props: { ...props } };
+      if (at >= 0) { sc.sources[at] = { ...sc.sources[at], visible: true, props: item.props }; continue; }
+      const words = sc.sources.findIndex(isWords);
+      sc.sources.splice(words < 0 ? sc.sources.length : words, 0, item);
+    }
+  }
+  void window.studioApi?.setScenes(liveCol);
+  showDraft();
+  render();
+}
 /** Puts new sources on TOP of the active scene (the end of the list) and selects the last one. Nothing else is touched. */
 export function addSources(list: Source[]): void {
   if (list.length === 0) return;
@@ -741,7 +764,7 @@ export function initScenes(): void {
     render();
     showContextMenu(e.clientX, e.clientY, sourceMenu(s));
   });
-  document.getElementById('sendLive')!.onclick = publishScenes;
+  document.getElementById('sendLive')!.onclick = sendWithStinger;
   document.getElementById('discardLive')!.onclick = discardChanges;
   document.getElementById('wordsFront')!.onclick = wordsToFront;
   on('prefs', () => { if (!prefs.studioMode) publishScenes(); });
@@ -854,7 +877,7 @@ export function playerState(): { item: Source | undefined; waiting: boolean; cou
   const item = [...list].reverse().find((x) => x.visible);
   return { item: item ?? list[list.length - 1], waiting: !!item && staged.has(item.id), count: list.length };
 }
-export const putOnScreen = (): void => publishScenes();
+export const putOnScreen = (): void => sendWithStinger();
 /** Pause, play or jump: goes to every screen showing this video. */
 export function playerSet(id: string, props: Record<string, unknown>): void {
   for (const c of [col, liveCol]) for (const x of c.scenes.flatMap((y) => y.sources)) if (x.id === id) Object.assign(x.props, props);
