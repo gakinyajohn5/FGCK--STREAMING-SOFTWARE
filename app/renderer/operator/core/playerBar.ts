@@ -1,5 +1,8 @@
 /** A player under the screens: where the video has reached, play, pause, seek, previous and next. */
 import { playerSet, playerState, playerStep, putOnScreen } from '../docks/scenes';
+import { fileKindFromUrl, localUrl } from '../../shared/sceneLayout';
+import { t } from './i18n';
+import { FileCheck } from './fileCheck';
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -17,7 +20,11 @@ export function mountPlayerBar(): void {
     bar.append(b);
     return b;
   };
-  const video = () => document.querySelector<HTMLVideoElement>('#monLive video') ?? document.querySelector<HTMLVideoElement>('#monPreview video');
+  // Only the selected file's own player: another video or a camera on the monitors must not answer for it.
+  const player = (id: string) => ['#monLive', '#monPreview']
+    .map((m) => document.querySelector<HTMLVideoElement>(`${m} [data-source-id="${CSS.escape(id)}"] video`))
+    .find(Boolean) ?? null;
+  const check = new FileCheck();
   const jump = (to: number) => { const i = playerState().item; if (i) playerSet(i.id, { seekTo: Math.max(0, to), seekSeq: Date.now() }); };
   button('⏮ Previous', () => playerStep(-1));
   const play = button('Pause', () => { const i = playerState().item; if (i) playerSet(i.id, { paused: i.props.paused !== true }); });
@@ -34,21 +41,24 @@ export function mountPlayerBar(): void {
   bar.append(seek, text);
   const go = button('Put on screen', putOnScreen);
   go.classList.add('accent');
-  let since = 0, last = '';
   setInterval(() => {
     const { item, waiting } = playerState();
     bar.style.display = item ? 'flex' : 'none';
     if (!item) return;
-    const picture = item.type === 'image';
-    const v = picture ? null : video();
-    if (item.id !== last) { last = item.id; since = Date.now(); }
+    const url = localUrl(item.props.url, 'media') ?? '';
+    const kind = item.type === 'image' || fileKindFromUrl(url) === 'image' ? 'image' : fileKindFromUrl(url);
+    const picture = kind === 'image';
+    check.look(picture ? '' : url, kind === 'audio' ? 'audio' : 'video');
+    const v = picture ? null : player(item.id);
+    const duration = check.duration;
     play.hidden = again.hidden = seek.hidden = picture;
     go.hidden = !waiting;
     play.textContent = item.props.paused === true ? '▶ Play' : '⏸ Pause';
-    if (v && v.duration && document.activeElement !== seek) { seek.max = String(v.duration); seek.value = String(v.currentTime); }
-    const broken = !picture && !(v && v.readyState > 0) && Date.now() - since > 4000;
-    text.textContent = broken ? `${item.name}: cannot play this file. Use an MP4 (H.264) video.`
-      : `${item.name}${v?.duration ? `  ${clock(v.currentTime)} / ${clock(v.duration)}` : ''}${waiting ? '  (in Preview only)' : ''}`;
+    if (duration) seek.max = String(duration);
+    if (v && document.activeElement !== seek) seek.value = String(v.currentTime);
+    text.textContent = !picture && check.broken
+      ? t(kind === 'audio' ? 'op.player.brokenSound' : 'op.player.broken', { name: item.name })
+      : `${item.name}${duration ? `  ${v ? `${clock(v.currentTime)} / ` : ''}${clock(duration)}` : ''}${waiting ? '  (in Preview only)' : ''}`;
   }, 400);
   (host ?? document.body).append(bar);
 }
