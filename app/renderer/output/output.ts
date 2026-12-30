@@ -10,6 +10,7 @@
 import { StageComposer } from '../shared/stageComposer';
 import { bindBridge, windowBridge } from '../shared/stageBridge';
 import { initTvGraphicsLayer } from './tvGraphicsLayer';
+import { initStingerLayer } from './stingerLayer';
 
 const root = document.getElementById('root') as HTMLElement;
 const api = window.outputApi;
@@ -24,6 +25,7 @@ const composer = new StageComposer(root, {
 });
 
 initTvGraphicsLayer(root, fromUrl === 'stream' ? 'stream' : 'screen');
+initStingerLayer(root, fromUrl === 'stream' ? 'stream' : 'screen');
 
 /** Read-only status for the test drivers (tools/uitest). */
 (window as unknown as { __fgckOutput: typeof composer.status }).__fgckOutput = composer.status;

@@ -1,3 +1,4 @@
+import { STINGER_CH } from '../shared/stingers';
 import { DOCK_CH } from '../shared/docks';
 import { contextBridge, ipcRenderer } from 'electron';
 import type { IpcEvent } from '../../host/ipcBridge';
@@ -53,6 +54,11 @@ contextBridge.exposeInMainWorld('outputApi', api);
 contextBridge.exposeInMainWorld('dockOutput', {
   onMessage(listener: (message: unknown) => void) {
     ipcRenderer.on(DOCK_CH.message, (_e, message) => listener(message));
+  },
+});
+contextBridge.exposeInMainWorld('stingerOutput', {
+  onCue(listener: (cue: unknown) => void) {
+    ipcRenderer.on(STINGER_CH.cue, (_e, cue) => listener(cue));
   },
 });
 window.addEventListener('ended', (e) => {

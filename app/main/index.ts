@@ -37,6 +37,7 @@ import { parseRemoteControl, RemoteService } from './remote/service';
 import { createStageWindow } from './remote/stageWindow';
 import { ArmedCapture, installCaptureAccess } from './capture';
 import { registerMediaIpc } from './mediaIpc';
+import { installStingers } from './stingerIpc';
 import { cachedLoader, loadNdiBinding, NdiHub, NdiOutput } from './ndi';
 
 const STREAM_W = 1280;
@@ -217,6 +218,8 @@ async function boot(): Promise<void> {
       if (!fromOperator(e)) throw new Error('Not allowed');
       return fn(...(args as A));
     });
+
+  installStingers({ handle, dir: join(app.getPath('userData'), 'stingers'), outputs: () => [screenWin, streamWin] });
 
   // Claude 4 services: mixer, stats, profiles, plans, service log, backups.
   const services = installServices({
