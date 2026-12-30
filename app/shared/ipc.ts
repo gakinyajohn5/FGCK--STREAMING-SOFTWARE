@@ -189,6 +189,10 @@ export interface RemoteInfo {
   clients?: number;
   /** The singers' stage window on this computer is open. */
   stageOpen?: boolean;
+  /** Private preacher's timer. Never part of StudioState, so the projector and stream cannot draw it. */
+  preacher?: { endMs: number; note: string };
+  /** View-only link for the preacher's tablet. Changes each time the app starts. */
+  preacherUrl?: string | null;
   /** Plain-words problem, e.g. the remote could not start. */
   error?: string | null;
 }
@@ -198,6 +202,10 @@ export type RemoteControl =
   | { action: 'start' }
   | { action: 'stop' }
   | { action: 'newPin' }
+  | { action: 'preacherStart'; minutes: number }
+  | { action: 'preacherStop' }
+  | { action: 'preacherNote'; note: string }
+  | { action: 'openPreacher' }
   /** Opens the stage display on this computer; with displayId it fills that monitor. */
   | { action: 'openStage'; displayId?: number }
   | { action: 'closeStage' };

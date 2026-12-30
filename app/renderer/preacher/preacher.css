@@ -1,0 +1,7 @@
+html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: system-ui, sans-serif; overflow: hidden; }
+body { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#time { color: #ff2b2b; font-weight: 800; font-size: min(30vw, 60vh); line-height: 1; font-variant-numeric: tabular-nums; }
+#note { font-size: min(8vw, 14vh); padding: 0 3vw; overflow-wrap: anywhere; }
+#conn { position: fixed; top: 8px; left: 8px; color: #ffb000; }
+#full { position: fixed; right: 8px; bottom: 8px; background: #222; color: #aaa; border: 0; padding: 10px 14px; }
+:fullscreen #full { display: none; }

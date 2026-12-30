@@ -17,7 +17,13 @@ export function afterRender(stage: HTMLElement, nowMs: number): void {
     }
   }
   stage.querySelectorAll<HTMLElement>('.fgck-ticker-bottom, .fgck-ticker-top').forEach((t) => {
-    const width = Math.max(t.scrollWidth, 400);
+    // Measure the words alone. scrollWidth also counts the starting indent, which left the bar empty for seconds.
+    t.style.animation = 'none';
+    t.style.textIndent = '0';
+    t.style.right = 'auto';
+    t.style.width = 'max-content';
+    const width = t.offsetWidth || 400;
+    t.style.animation = t.style.textIndent = t.style.right = t.style.width = '';
     const seconds = Math.max(12, (1280 + width) / 120);
     t.style.setProperty('--tw', `${width}px`);
     t.style.setProperty('--dur', `${seconds}s`);
