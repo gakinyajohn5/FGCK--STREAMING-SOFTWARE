@@ -1,3 +1,4 @@
+import { overlaysSection } from '../overlays';
 import { CHURCH_PROFILE } from '../../../../../config/churchProfile';
 import type { AddonDock } from './shell';
 import { prefs } from '../../core/prefs';
@@ -199,7 +200,8 @@ export const tvGraphicsDock: AddonDock = {
     }).catch(() => { if (!closed) problem.hidden = false; });
     refresh();
     const poll = setInterval(refresh, 700);
-    body.append(problem, openDesigner, make('h4', { textContent: 'My presets (click to preview)' }), designs, preview, formRow(onAir, offAir), ...switches.map((x) => x.b), link, qr, formRow(target), make('h4', { textContent: 'Quick lower thirds' }), live, list, editor, formRow(next, hideButton), make('label', { textContent: 'Auto-hide after seconds (0 = stay on screen)' }), seconds, make('label', { textContent: 'Shortcut (Ctrl + Alt + key; leave blank for none)' }), shortcut, message);
+    const overlays = overlaysSection();
+    body.append(overlays.el, problem, openDesigner, make('h4', { textContent: 'My presets (click to preview)' }), designs, preview, formRow(onAir, offAir), ...switches.map((x) => x.b), link, qr, formRow(target), make('h4', { textContent: 'Quick lower thirds' }), live, list, editor, formRow(next, hideButton), make('label', { textContent: 'Auto-hide after seconds (0 = stay on screen)' }), seconds, make('label', { textContent: 'Shortcut (Ctrl + Alt + key; leave blank for none)' }), shortcut, message);
     void api?.load('quickLowerThirds').then(async (saved) => {
       // First run: keep the Projector/Stream choice already in use.
       const raw = saved ?? { target: ((await api.load('tvGraphics')) as { target?: unknown } | null)?.target };
@@ -208,6 +210,6 @@ export const tvGraphicsDock: AddonDock = {
       settings = loaded; target.value = settings.target; seconds.value = String(settings.autoHideSeconds); shortcut.value = settings.shortcut;
       renderList(); message.textContent = 'Ready. Select a person to show their lower third.';
     }).catch(() => { message.textContent = 'Saved settings could not be loaded. Safe defaults are active.'; renderList(); });
-    return () => { closed = true; clearInterval(poll); stopTimer(); window.removeEventListener('keydown', onKey); };
+    return () => { closed = true; overlays.dispose(); clearInterval(poll); stopTimer(); window.removeEventListener('keydown', onKey); };
   },
 };

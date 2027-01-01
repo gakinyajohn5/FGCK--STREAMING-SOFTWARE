@@ -63,6 +63,8 @@ export interface Prefs {
   clickLive: boolean; // Studio Mode off: one click on a slide shows it at once
   hotkeys: Record<ActionId, string[]>;
   layerLocks: Record<string, boolean>;
+  /** Layers was hidden once, after its controls moved. Reopening it from Docks is then remembered. */
+  layersMoved: boolean;
   /** Widths of the bottom docks, set by dragging the bars between them. */
   widths: Record<string, number>;
   lastTicker: string;
@@ -78,13 +80,14 @@ function defaults(): Prefs {
   return {
     studioMode: true,
     statusBar: true,
-    docks: { library: true, slides: true, types: true, sources: true, camera: true, layers: true, mixer: true, transitions: true, log: true, controls: true, voice: false },
+    docks: { library: true, slides: true, types: true, sources: true, camera: true, layers: false, mixer: true, transitions: true, log: true, controls: true, voice: false },
     locked: false,
     sizes: { ...DEFAULT_SIZES },
     liveView: 'screen',
     clickLive: false,
     hotkeys: JSON.parse(JSON.stringify(DEFAULT_HOTKEYS)) as Record<ActionId, string[]>,
     layerLocks: {},
+    layersMoved: true,
     widths: {},
     lastTicker: '',
     meter: true,
@@ -113,6 +116,7 @@ function load(): Prefs {
     if (raw.liveView === 'screen' || raw.liveView === 'stream') p.liveView = raw.liveView;
     if (typeof raw.lastTicker === 'string') p.lastTicker = raw.lastTicker.slice(0, 300);
     if (isRec(raw.docks)) for (const id of DOCK_IDS) if (typeof raw.docks[id] === 'boolean') p.docks[id] = raw.docks[id] as boolean;
+    if (raw.layersMoved !== true) p.docks.layers = false;
     if (isRec(raw.sizes)) {
       p.sizes = {
         left: num(raw.sizes.left, 200, 600, DEFAULT_SIZES.left),
@@ -140,8 +144,7 @@ export const prefs: Prefs = load();
 try {
   const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { docks?: Record<string, unknown> } | null;
   if (!raw?.docks || typeof raw.docks.sources !== 'boolean') prefs.docks.sources = true;
-  if (!raw?.docks || typeof raw.docks.layers !== 'boolean') prefs.docks.layers = true;
-} catch { prefs.docks.sources = true; prefs.docks.layers = true; }
+} catch { prefs.docks.sources = true; }
 
 export function savePrefs(): void {
   try {
