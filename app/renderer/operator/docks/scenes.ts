@@ -6,6 +6,7 @@ import { WORDS_LAYOUTS, addOnTop, chooseScene, duplicateWords, isWords, readWord
 import type { Channel, WordsLayout } from '../../shared/sceneLayout';
 import { openFilters } from './filters';
 import { openGreenScreen } from './greenScreen';
+import { History } from '../core/history';
 import { openAddSource } from './addSource';
 import { openProperties } from './properties';
 import { openTransform, transformItems } from './transform';
@@ -347,8 +348,53 @@ async function openLowerThirds(): Promise<void> {
 }
 const addCamera = (): void => openAddSource(col, addSources, 'camera');
 
+// Undo covers scenes and their sources. Which scene is chosen is not a step.
+const history = new History<Scene[]>();
+let undoBtn: HTMLButtonElement | null = null;
+let redoBtn: HTMLButtonElement | null = null;
+function remember(): void {
+  history.record(col.scenes);
+  showHistory();
+}
+function showHistory(): void {
+  if (undoBtn) undoBtn.disabled = !history.canUndo;
+  if (redoBtn) redoBtn.disabled = !history.canRedo;
+}
+function step(way: 'undo' | 'redo'): void {
+  const scenes = history[way]();
+  if (!scenes) return;
+  const active = scenes.some((x) => x.id === col.activeSceneId) ? col.activeSceneId : scenes[0]!.id;
+  col = { scenes, activeSceneId: active };
+  save();
+}
+function addHistoryControls(): void {
+  const make = (label: string, tip: string, way: 'undo' | 'redo') => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cbtn';
+    b.title = tip;
+    b.dataset.noi18n = '';
+    b.textContent = label;
+    b.onclick = () => step(way);
+    document.querySelector('#dockControls .ctl')?.append(b);
+    return b;
+  };
+  undoBtn = make('Undo', 'Undo a scene or source change (Ctrl+Z)', 'undo');
+  redoBtn = make('Redo', 'Redo (Ctrl+Y)', 'redo');
+  window.addEventListener('keydown', (e) => {
+    const key = e.key.toLowerCase();
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || (key !== 'z' && key !== 'y')) return;
+    // Text boxes keep their own undo, and an open window must be closed first.
+    const el = e.target as HTMLElement;
+    if (el.isContentEditable || el.closest('input, textarea, select') || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    step(key === 'y' || e.shiftKey ? 'redo' : 'undo');
+  });
+  showHistory();
+}
 function save(): void {
   syncLinks();
+  remember();
   render();
   showDraft();
   publishLive();
@@ -833,10 +879,11 @@ export function initScenes(): void {
   ltBtn.innerHTML = `${icon('badge')}<span class="cl">${t('op.lt.btn')}</span>`;
   ltBtn.onclick = () => void openLowerThirds();
   document.querySelector('#dockControls .ctl')?.append(ltBtn);
+  addHistoryControls();
   // Old installs saved the church's service types as ready-made scenes. If they were never touched
   // (every scene has a preset and only the two built-in sources), start with one empty scene instead.
   const untouched = (c: SceneCollection) => c.scenes.length > 0 && c.scenes.every((s) => s.preset && s.sources.length === 2 && s.sources.every((x) => x.type === 'background' || x.type === 'words'));
-  const load = (c: SceneCollection) => { if (untouched(c)) { col = defaultScenes(); void window.studioApi?.setScenes(col); } else if (!pending) col = c; liveCol = structuredClone(c.scenes.length && !untouched(c) ? c : col); if (!pending) markPending(false); showDraft(); render(); };
+  const load = (c: SceneCollection) => { if (untouched(c)) { col = defaultScenes(); void window.studioApi?.setScenes(col); } else if (!pending) col = c; remember(); liveCol = structuredClone(c.scenes.length && !untouched(c) ? c : col); if (!pending) markPending(false); showDraft(); render(); };
   window.addEventListener('resize', drawBox);
   on('prefs', renderWordsPicker); // the Preview switched between Projector and Stream
   window.studioApi?.onScenes(load);
