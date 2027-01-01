@@ -11,6 +11,7 @@ export interface Settings {
   audioDevice: string | null;
   serverUrl: string;
   cameraDeviceId: string | null;
+  videoEncoder: 'auto' | 'x264';
   notices: NoticeSettings;
   extras: AppExtras;
 }
@@ -20,6 +21,7 @@ export const DEFAULT_SETTINGS: Settings = {
   audioDevice: null,
   serverUrl: '',
   cameraDeviceId: null,
+  videoEncoder: 'auto',
   notices: { items: [], intervalSeconds: 12 },
   extras: DEFAULT_EXTRAS,
 };
@@ -68,6 +70,7 @@ export function loadSettings(): Settings {
     serverUrl: typeof raw.serverUrl === 'string' ? raw.serverUrl.slice(0, 300) : '',
     extras: sanitizeExtras(raw.extras),
     cameraDeviceId: typeof raw.cameraDeviceId === 'string' && raw.cameraDeviceId ? raw.cameraDeviceId : null,
+    videoEncoder: raw.videoEncoder === 'x264' ? 'x264' : 'auto',
     notices: {
       items,
       intervalSeconds: typeof n.intervalSeconds === 'number' && n.intervalSeconds >= 3 ? Math.min(n.intervalSeconds, 600) : 12,

@@ -289,6 +289,7 @@
   "op.set.forgetKey": "Sahau ufunguo uliohifadhiwa",
   "op.set.keyHint": "Ufunguo unatunzwa na programu na hauonyeshwi tena baada ya kuuhifadhi.",
   "op.set.recordingsTo": "Rekodi zinahifadhiwa kwenye: {dir}",
+  "op.set.encoderNow": "Matangazo au rekodi inayofuata itatumia: {name}",
   "op.set.picSize": "Ukubwa wa picha ya stream: {w} × {h}",
   "op.set.toolReady": "Zana ya video: iko tayari.",
   "op.set.toolFeed": " Mlisho wa video unaendelea.",
