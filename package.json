@@ -12,7 +12,7 @@
     "test:stream": "node app/scripts/runFakeStreamTest.mjs",
     "test:services": "node app/test/runServicesTest.mjs",
     "test:remote": "node app/scripts/runRemoteTest.mjs",
-    "dist": "npm run typecheck && npm run build && electron-builder --config app/scripts/builder.config.cjs --win nsis",
+    "dist": "node app/scripts/check-license.mjs && npm run typecheck && npm run build && electron-builder --config app/scripts/builder.config.cjs --win nsis",
     "test:main": "node tools/uitest/run-main-test.mjs",
     "test:speech": "node tools/uitest/run-speech-test.mjs",
     "test:pc": "node app/test/runPcAudioTest.mjs",
