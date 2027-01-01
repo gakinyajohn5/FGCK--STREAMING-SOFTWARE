@@ -449,6 +449,7 @@
       $("btnTgBug").textContent = `Live Bug (${state.hotkeys.toggleBug.toUpperCase()}): ${state.showBug ? "ON" : "OFF"}`;
       $("btnTgSoc").textContent = `Socials (${state.hotkeys.toggleSoc.toUpperCase()}): ${state.showSoc ? "ON" : "OFF"}`;
       $("btnTgQr").textContent = `QR (${state.hotkeys.toggleQr.toUpperCase()}): ${state.qrEnabled ? "ON" : "OFF"}`;
+      for (const [id, on] of [["btnTgLt", state.showLt], ["btnTgBug", state.showBug], ["btnTgSoc", state.showSoc], ["btnTgQr", state.qrEnabled]]) $(id).setAttribute("aria-pressed", String(!!on));
       $("logoThumb").innerHTML = `<img src="${state.logoUrl}" alt="Logo" />`;
 
       saveState();

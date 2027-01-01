@@ -18,7 +18,7 @@ export function installTvGraphics(): void {
       if (panel && !panel.isDestroyed()) panel.focus();
       else {
         const area = screen.getPrimaryDisplay().workAreaSize; // never taller than the screen
-        panel = new BrowserWindow({ width: Math.min(1280, area.width), height: Math.min(820, area.height), useContentSize: false, title: 'TV graphics designer', autoHideMenuBar: true, webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } });
+        panel = new BrowserWindow({ width: Math.min(1280, area.width), height: Math.min(820, area.height), useContentSize: false, title: 'TV Graphics Designer', autoHideMenuBar: true, webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } });
         panel.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
         panel.webContents.on('will-navigate', (e, to) => { if (!to.startsWith(url)) e.preventDefault(); });
         void panel.loadURL(url);

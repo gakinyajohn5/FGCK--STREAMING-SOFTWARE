@@ -6,31 +6,51 @@
 
   // The control side looks like the main screen (same values as styles.css). Nothing here reaches the graphics or the screen view.
   const look = `
-  body{background:#1c1d1f!important;color:#dedfe3;font:12px/1.35 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;height:100vh;overflow:hidden}
+  body{background:#0d1022!important;color:#f4f5fb;font:12px/1.35 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;height:100vh;overflow:hidden}
   body::before,body::after{display:none!important}
   .app-shell{height:calc(100vh - 112px);max-width:none;padding:6px;gap:6px;min-height:0}
   .main-grid{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:minmax(0,1fr);align-items:stretch;gap:6px}
   .stage-col{min-height:0;overflow:auto}
   .sidebar{min-height:0}
   .tab-body{flex:1;min-height:0;max-height:none!important;overflow:auto}
-  .app-header,.sidebar,.trigger-bar{background:#27282b!important;border:1px solid #131416!important;border-radius:2px!important;box-shadow:none!important;--bg-input:#1f2023;--border:#3f4148;--text-muted:#9a9ca4}
+  .app-header,.sidebar,.trigger-bar{background:#171b32!important;border:1px solid #07091a!important;border-radius:2px!important;box-shadow:none!important;--bg-input:#181a20;--border:#343a63;--text-muted:#b4b9d6}
   .app-header{padding:6px 10px}
-  .preview-stage.stage-dark{background:#131416!important;border-color:#3f4148;border-radius:2px}
+  .preview-stage.stage-dark{background:#07091a!important;border-color:#343a63;border-radius:2px}
   .brand-badge{color:#fff!important;border:0}
-  .brand-badge,.pulse-dot-mini{background:#2d6fc7!important;box-shadow:none!important;animation:none!important}
-  .tab-bar{background:#303135!important}
-  .tab-btn{font:inherit;text-transform:none;letter-spacing:0;color:#dedfe3;background:none;min-height:32px}
-  .tab-btn.active{background:#2d6fc7!important;color:#fff!important;border-color:#2d6fc7!important}
-  .section-title,.field label{color:#9a9ca4!important}
-  .app-shell .btn,#tvBar button,#tvBar select{font:600 12px "Segoe UI",system-ui,sans-serif;background:#3b3c41!important;border:1px solid #3f4148!important;color:#dedfe3!important;border-radius:2px!important;box-shadow:none!important;min-height:30px}
-  .app-shell .btn:hover,#tvBar button:hover{background:#46474d!important}
-  .app-shell .btn.active{background:#2d6fc7!important;color:#fff!important}
-  .input,.select,.textarea{background:#1f2023!important;border:1px solid #3f4148!important;border-radius:2px!important;color:#dedfe3!important}
-  .input:focus,.select:focus,.textarea:focus{border-color:#2d6fc7!important}
-  .toggle-row input,input[type=range],input[type=checkbox]{accent-color:#2d6fc7}
-  #tvBar{left:0;right:0;bottom:0;height:112px;box-sizing:border-box;flex-wrap:wrap;align-content:flex-start;align-items:center;overflow:auto;border:0;border-top:1px solid #131416;border-radius:0;background:#27282b}
+  .brand-badge,.pulse-dot-mini{background:#4b55c4!important;box-shadow:none!important;animation:none!important}
+  .tab-bar{background:#20254a!important}
+  .tab-btn{font:inherit;text-transform:none;letter-spacing:0;color:#f4f5fb;background:none;min-height:32px}
+  .tab-btn.active{background:#4b55c4!important;color:#fff!important;border-color:#4b55c4!important}
+  .section-title,.field label{color:#b4b9d6!important}
+  .app-shell .btn,#tvBar button,#tvBar select{font:600 12px "Segoe UI",system-ui,sans-serif;background:#2a2f52!important;border:1px solid #343a63!important;color:#f4f5fb!important;border-radius:2px!important;box-shadow:none!important;min-height:30px}
+  .app-shell .btn:hover,#tvBar button:hover{background:#373d68!important}
+  .app-shell .btn.active{background:#4b55c4!important;color:#fff!important}
+  .input,.select,.textarea{background:#181a20!important;border:1px solid #343a63!important;border-radius:2px!important;color:#f4f5fb!important}
+  .input:focus,.select:focus,.textarea:focus{border-color:#4b55c4!important}
+  .toggle-row input,input[type=range],input[type=checkbox]{accent-color:#4b55c4}
+  #tvBar{left:0;right:0;bottom:0;height:112px;box-sizing:border-box;flex-wrap:wrap;align-content:flex-start;align-items:center;overflow:auto;border:0;border-top:1px solid #07091a;border-radius:0;background:#171b32}
   #previewStage .lt-root:not(.show){transform:translateX(0) scale(var(--lt-scale))!important;opacity:.6!important}
-  @media (max-width:900px){body{overflow:auto}.app-shell{height:auto;padding-bottom:120px}.main-grid{grid-template-columns:1fr;grid-template-rows:none}}`;
+  @media (max-width:900px){body{overflow:auto}.app-shell{height:auto;padding-bottom:120px}.main-grid{grid-template-columns:1fr;grid-template-rows:none}}
+  .app-header{justify-content:flex-end}
+  .app-shell .btn,#tvBar button,#tvBar select,.tab-btn{border-radius:4px!important}
+  .section-title{color:#f5b83d!important}
+  .tab-btn.active{box-shadow:inset 0 -2px 0 #f5b83d!important}
+  .trigger-bar .btn::before,.tab-btn::before{content:'';display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .tab-btn::before{display:block;margin:0 auto 2px}
+  .app-shell .trigger-bar .btn[aria-pressed="true"]{background:#2d3478!important;border-color:#f5b83d!important}
+  .app-shell .trigger-bar .btn[aria-pressed="false"]{color:#b4b9d6!important}
+  .app-shell .trigger-bar .btn[aria-pressed="true"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2.062%2012.348a1%201%200%200%201%200-.696%2010.75%2010.75%200%200%201%2019.876%200%201%201%200%200%201%200%20.696%2010.75%2010.75%200%200%201-19.876%200%22%20/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%20/%3E%3C/svg%3E")}
+  .trigger-bar .btn[aria-pressed="false"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10.733%205.076a10.744%2010.744%200%200%201%2011.205%206.575%201%201%200%200%201%200%20.696%2010.747%2010.747%200%200%201-1.444%202.49%22%20/%3E%3Cpath%20d%3D%22M14.084%2014.158a3%203%200%200%201-4.242-4.242%22%20/%3E%3Cpath%20d%3D%22M17.479%2017.499a10.75%2010.75%200%200%201-15.417-5.151%201%201%200%200%201%200-.696%2010.75%2010.75%200%200%201%204.446-5.143%22%20/%3E%3Cpath%20d%3D%22m2%202%2020%2020%22%20/%3E%3C/svg%3E")}
+  #btnReplay{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolygon%20points%3D%226%203%2020%2012%206%2021%206%203%22%20/%3E%3C/svg%3E")}
+  .tab-btn[data-tab="tab-lt"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3.85%208.62a4%204%200%200%201%204.78-4.77%204%204%200%200%201%206.74%200%204%204%200%200%201%204.78%204.78%204%204%200%200%201%200%206.74%204%204%200%200%201-4.77%204.78%204%204%200%200%201-6.75%200%204%204%200%200%201-4.78-4.77%204%204%200%200%201%200-6.76Z%22%20/%3E%3C/svg%3E")}
+  .tab-btn[data-tab="tab-bug"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%208V6a2%202%200%200%201%202-2h16a2%202%200%200%201%202%202v12a2%202%200%200%201-2%202h-6%22%20/%3E%3Cpath%20d%3D%22M2%2012a9%209%200%200%201%208%208%22%20/%3E%3Cpath%20d%3D%22M2%2016a5%205%200%200%201%204%204%22%20/%3E%3Cline%20x1%3D%222%22%20x2%3D%222.01%22%20y1%3D%2220%22%20y2%3D%2220%22%20/%3E%3C/svg%3E")}
+  .tab-btn[data-tab="tab-soc"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14.536%2021.686a.5.5%200%200%200%20.937-.024l6.5-19a.496.496%200%200%200-.635-.635l-19%206.5a.5.5%200%200%200-.024.937l7.93%203.18a2%202%200%200%201%201.112%201.11z%22%20/%3E%3Cpath%20d%3D%22m21.854%202.147-10.94%2010.939%22%20/%3E%3C/svg%3E")}
+  .tab-btn[data-tab="tab-qr"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%227%22%20height%3D%227%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%221%22%20/%3E%3Crect%20width%3D%227%22%20height%3D%227%22%20x%3D%2214%22%20y%3D%223%22%20rx%3D%221%22%20/%3E%3Crect%20width%3D%227%22%20height%3D%227%22%20x%3D%2214%22%20y%3D%2214%22%20rx%3D%221%22%20/%3E%3Crect%20width%3D%227%22%20height%3D%227%22%20x%3D%223%22%20y%3D%2214%22%20rx%3D%221%22%20/%3E%3C/svg%3E")}
+  .tab-btn[data-tab="tab-lyrics"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V7Z%22%20/%3E%3Cpath%20d%3D%22M14%202v4a2%202%200%200%200%202%202h4%22%20/%3E%3Cpath%20d%3D%22M10%209H8%22%20/%3E%3Cpath%20d%3D%22M16%2013H8%22%20/%3E%3Cpath%20d%3D%22M16%2017H8%22%20/%3E%3C/svg%3E")}
+  .tab-btn[data-tab="tab-hotkeys"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cline%20x1%3D%2221%22%20x2%3D%2214%22%20y1%3D%224%22%20y2%3D%224%22%20/%3E%3Cline%20x1%3D%2210%22%20x2%3D%223%22%20y1%3D%224%22%20y2%3D%224%22%20/%3E%3Cline%20x1%3D%2221%22%20x2%3D%2212%22%20y1%3D%2212%22%20y2%3D%2212%22%20/%3E%3Cline%20x1%3D%228%22%20x2%3D%223%22%20y1%3D%2212%22%20y2%3D%2212%22%20/%3E%3Cline%20x1%3D%2221%22%20x2%3D%2216%22%20y1%3D%2220%22%20y2%3D%2220%22%20/%3E%3Cline%20x1%3D%2212%22%20x2%3D%223%22%20y1%3D%2220%22%20y2%3D%2220%22%20/%3E%3Cline%20x1%3D%2214%22%20x2%3D%2214%22%20y1%3D%222%22%20y2%3D%226%22%20/%3E%3Cline%20x1%3D%228%22%20x2%3D%228%22%20y1%3D%2210%22%20y2%3D%2214%22%20/%3E%3Cline%20x1%3D%2216%22%20x2%3D%2216%22%20y1%3D%2218%22%20y2%3D%2222%22%20/%3E%3C/svg%3E")}
+  .tab-btn[data-tab="tab-presets"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12.586%202.586A2%202%200%200%200%2011.172%202H4a2%202%200%200%200-2%202v7.172a2%202%200%200%200%20.586%201.414l8.704%208.704a2.426%202.426%200%200%200%203.42%200l6.58-6.58a2.426%202.426%200%200%200%200-3.42z%22%20/%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%227.5%22%20r%3D%22.5%22%20fill%3D%22currentColor%22%20/%3E%3C/svg%3E")}
+  .tab-btn[data-tab="tab-export"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2020a2%202%200%200%200%202-2V8a2%202%200%200%200-2-2h-7.9a2%202%200%200%201-1.69-.9L9.6%203.9A2%202%200%200%200%207.93%203H4a2%202%200%200%200-2%202v13a2%202%200%200%200%202%202Z%22%20/%3E%3C/svg%3E")}
+`;
   // Keep the whole preview in view, on any screen size: shrink it to the space that is left.
   if (new URLSearchParams(location.search).get('view') !== 'screen') {
     const fit = () => {
@@ -51,7 +71,7 @@
   const style = document.createElement('style');
   style.textContent = isScreen
     ? 'html,body{background:transparent!important;overflow:hidden}body,body::before,body::after{visibility:hidden}#obsScaler{visibility:hidden;position:fixed!important;left:0;top:0;transform-origin:0 0}html.on #obsScaler{visibility:visible}'
-    : '#tvBar{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;gap:6px;padding:8px;background:#111;border:1px solid #555;border-radius:8px}#tvBar *{padding:6px 10px}' + look + '#tvBar input{width:170px!important;flex:none}#tvSaved{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:0!important}#tvNote{color:#4fbf7d}.toast,#toast{bottom:124px!important}';
+    : '#tvBar{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;gap:6px;padding:8px;background:#111;border:1px solid #555;border-radius:8px}#tvBar *{padding:6px 10px}' + look + '#tvBar input{width:170px!important;flex:none}#tvSaved{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:0!important}#tvNote{color:#3ccf7a}.toast,#toast{bottom:124px!important}';
   document.head.append(style);
 
   let ready = false, applying = false, target = 'both', loaded = 0;
@@ -127,12 +147,6 @@
     if (!isScreen) {
       const bar = document.createElement('div');
       bar.id = 'tvBar';
-      for (const [label, key, on] of [['Show lower third', 'showLt', true], ['Hide lower third', 'showLt', false], ['Show LIVE', 'showBug', true], ['Hide LIVE', 'showBug', false]]) {
-        const b = document.createElement('button');
-        b.textContent = label;
-        b.onclick = () => { state[key] = on; renderStage(); };
-        bar.append(b);
-      }
       const sel = document.createElement('select');
       sel.id = 'tvTarget';
       for (const [v, t] of [['screen', 'Projector'], ['stream', 'Stream'], ['both', 'Both']]) sel.add(new Option(t, v));
