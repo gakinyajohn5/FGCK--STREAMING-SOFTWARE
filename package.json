@@ -17,6 +17,7 @@
     "test:speech": "node tools/uitest/run-speech-test.mjs",
     "test:pc": "node app/test/runPcAudioTest.mjs",
     "test:offset": "node app/test/runAudioOffsetTest.mjs",
+    "test:cleanup": "node app/test/runCleanupTest.mjs",
     "test:shared": "node app/renderer/shared/runLayoutUnit.mjs && node app/renderer/shared/runPhase2Unit.mjs",
     "test:voice": "node app/voice/runVoiceTest.mjs",
     "test:detect": "node app/detect/run-tests.mjs",

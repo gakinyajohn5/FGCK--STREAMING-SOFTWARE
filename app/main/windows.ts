@@ -1,8 +1,10 @@
 import { PRODUCT_NAME } from '../../config/churchProfile';
-import { app, BrowserWindow, type Display, type WebContents, type WebPreferences } from 'electron';
+import { app, BrowserWindow, type Display, type WebContents, type WebPreferences, shell } from 'electron';
 import { join } from 'path';
 import { CHURCH_PROFILE } from '../../config/churchProfile';
 import { log } from './log';
+
+const NDI_PAGES = ['https://ndi.video/tools/', 'https://ndi.video/'];
 
 const renderer = (...parts: string[]) => join(__dirname, '..', 'renderer', ...parts);
 const preload = (name: string) => join(__dirname, '..', 'preload', name);
@@ -22,7 +24,10 @@ function securePrefs(preloadName: string, extra: Partial<WebPreferences> = {}): 
 
 /** Windows may only show our own local pages and may never open new windows. */
 export function hardenWebContents(contents: WebContents): void {
-  contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  contents.setWindowOpenHandler(({ url }) => {
+    if (NDI_PAGES.includes(url)) void shell.openExternal(url); // in the computer's browser, never inside the app
+    return { action: 'deny' };
+  });
   contents.on('will-navigate', (event) => event.preventDefault());
   contents.on('render-process-gone', (_e, details) => log(`A window process stopped (${details.reason})`));
 }

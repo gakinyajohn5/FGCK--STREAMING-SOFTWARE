@@ -15,6 +15,7 @@ export const CH = {
   cameraDevice: 'app:camera-device', // main -> outputs
   getInfo: 'app:getInfo',
   listAudio: 'app:listAudio',
+  setEncoder: 'app:setEncoder',
   setAudio: 'app:setAudio',
   setProjector: 'app:setProjector',
   reopenProjector: 'app:reopenProjector',
@@ -155,6 +156,9 @@ export interface AppInfo {
   keyStorage: KeyStorage;
   recordingsDir: string;
   cameraDeviceId: string | null;
+  videoEncoder: 'auto' | 'x264';
+  /** What the next start will use, by name. */
+  encoderName: string;
   notices: NoticeSettings;
   noticesRunning: boolean;
   ffmpegReady: boolean;
@@ -231,6 +235,7 @@ export interface OperatorApi extends Partial<AiBridge> {
   reopenProjector(): Promise<void>;
   setServerUrl(url: string): Promise<boolean>;
   /** Write-only: hands the key to the main process, which stores it encrypted. */
+  setVideoEncoder(choice: 'auto' | 'x264'): Promise<void>;
   setStreamKey(key: string): Promise<{ stored: boolean; keyStorage: KeyStorage }>;
   forgetStreamKey(): Promise<void>;
   setCameraDevice(id: string | null): Promise<void>;

@@ -26,3 +26,12 @@ MIDWEEK PRACTICE
 2. Choose your microphone in Settings > Audio.
 3. Record one minute while moving Pan (Audio mixer), then play it back.
 4. Stream privately and watch Stream health.
+
+USING THE STUDIO AS A CAMERA IN ZOOM OR GOOGLE MEET
+1. Once only: install NDI Tools from https://ndi.video/tools/
+2. In the studio open Extras > Zoom and Meet, then press "Turn NDI output on".
+3. Open NDI Webcam and choose the studio's name.
+4. In Zoom or Meet, choose the NDI camera in video settings.
+5. Sound is not included. Choose your microphone in Zoom or Meet.
+More about NDI: https://ndi.video/
+NDI® is a registered trademark of Vizrt NDI AB.

@@ -320,6 +320,10 @@
         <div class="set-pane" data-pane="output" hidden>
           <p class="hint" id="goNote"></p>
           <div class="row"><button data-act="open-recordings" class="plain">Open the recordings folder</button></div>
+          <label class="field">Video encoder
+            <select id="videoEncoder"><option value="auto">Automatic (graphics card if it works)</option><option value="x264">Processor only (x264)</option></select>
+          </label>
+          <p class="hint" id="encoderNow"></p>
           <p class="hint" id="outSize"></p>
           <p class="hint" id="outTool"></p>
         </div>

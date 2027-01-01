@@ -34,6 +34,7 @@ const api: OperatorApi = {
   getInfo: () => ipcRenderer.invoke(CH.getInfo),
   listAudioDevices: () => ipcRenderer.invoke(CH.listAudio),
   setAudioDevice: (name) => ipcRenderer.invoke(CH.setAudio, name),
+  setVideoEncoder: (choice) => ipcRenderer.invoke(CH.setEncoder, choice),
   setProjectorDisplay: (id) => ipcRenderer.invoke(CH.setProjector, id),
   reopenProjector: () => ipcRenderer.invoke(CH.reopenProjector),
   setServerUrl: (url) => ipcRenderer.invoke(CH.setServerUrl, url),

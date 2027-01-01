@@ -12,10 +12,13 @@ export interface Tone {
 export const MAX_DELAY_MS = 2000;
 export const CLEAN = ['denoise', 'gate', 'comp'] as const;
 const CLEAN_FILTERS = {
-  denoise: 'highpass=f=80,afftdn=nr=12:nf=-40',
+  // The two notches take out mains hum (50 Hz and its first harmonic).
+  denoise: 'highpass=f=80,bandreject=f=50:t=q:w=8,bandreject=f=100:t=q:w=8,afftdn=nr=12:nf=-30',
   gate: 'agate=threshold=0.015:ratio=4:attack=10:release=300',
-  comp: 'acompressor=threshold=0.1:ratio=3:attack=20:release=250:makeup=2,alimiter=limit=0.95:level=disabled',
+  comp: 'acompressor=threshold=0.1:ratio=3:attack=20:release=250:makeup=2',
 };
+/** Goes last, after the EQ, so that an EQ boost cannot push the sound into distortion. */
+const LIMITER = 'alimiter=limit=0.95:level=disabled';
 
 export const FLAT: Tone = { pan: 0, low: 0, mid: 0, high: 0 };
 export const EQ_MAX = 12;
@@ -53,6 +56,7 @@ export function toneFilter(t: Tone): string {
     `equalizer@gomid=f=${MID_HZ}:t=q:w=1:g=${t.mid}`,
     `treble@gohigh=g=${t.high}:f=${HIGH_HZ}:t=s:w=${SHELF_SLOPE}`,
     `channelsplit=channel_layout=stereo[gol][gor];[gol]volume@panl=volume=${g.left.toFixed(3)}[gol2];[gor]volume@panr=volume=${g.right.toFixed(3)}[gor2];[gol2][gor2]join=inputs=2:channel_layout=stereo`,
+    ...(t.comp === 1 ? [LIMITER] : []),
   ].join(',');
 }
 
