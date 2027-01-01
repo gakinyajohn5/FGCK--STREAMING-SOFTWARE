@@ -4,6 +4,7 @@ import { findLyrics } from './lyricsFinder';
 import { chooseDataFolder } from './dataFolder';
 import { PRODUCT_NAME } from '../../config/churchProfile';
 import { registerAiIpc } from '../ai/electronIo';
+import { allowCameraView, cameraViewWindow, closeCameraView } from './cameraView';
 import { app, BrowserWindow, desktopCapturer, dialog, ipcMain, screen, session, shell, webContents, type Display } from 'electron';
 import { join } from 'path';
 import { mkdirSync, readdirSync, statSync } from 'fs';
@@ -176,6 +177,7 @@ async function boot(): Promise<void> {
     return all.find((d) => d.id !== primary.id) ?? null; // automatic: any second monitor
   };
   const openProjector = (): void => {
+    closeCameraView(); // monitors or the projector changed: never risk the view ending up on it
     if (screenWin && !screenWin.isDestroyed()) {
       const old = screenWin;
       screenWin = null;
@@ -443,7 +445,7 @@ async function boot(): Promise<void> {
     dialog,
     desktopCapturer,
     operatorWindow: () => (operatorWin && !operatorWin.isDestroyed() ? operatorWin : null),
-    ownSourceIds: () => [operatorWin, screenWin, streamWin, stageWin, preacherWin].filter((w): w is BrowserWindow => !!w && !w.isDestroyed()).map((w) => w.getMediaSourceId()),
+    ownSourceIds: () => [operatorWin, screenWin, streamWin, stageWin, preacherWin, cameraViewWindow()].filter((w): w is BrowserWindow => !!w && !w.isDestroyed()).map((w) => w.getMediaSourceId()),
     fromOperator: (e) => fromOperator(e as Electron.IpcMainInvokeEvent),
     fromOurWindow: (e) => isOurWindow(e as Electron.IpcMainInvokeEvent),
     windowId: (e) => (e as Electron.IpcMainInvokeEvent).sender.id,
@@ -564,6 +566,7 @@ async function boot(): Promise<void> {
       if (choice === 0) event.preventDefault();
     }
   });
+  allowCameraView(operatorWin, projectorDisplay);
   operatorWin.on('closed', () => {
     operatorWin = null;
     app.quit();
