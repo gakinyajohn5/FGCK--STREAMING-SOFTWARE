@@ -38,3 +38,8 @@ header { display: flex; justify-content: space-between; gap: 10px; padding: 10px
 .list .n { min-width: 2.2em; font-weight: 800; color: var(--dim); }
 .list .sec { display: block; font-size: 12px; letter-spacing: .08em; color: var(--dim); }
 .list .txt { overflow-wrap: anywhere; }
+.logo { width: 72px; height: 72px; object-fit: contain; display: block; margin: 0 auto; }
+.logo.small { width: 36px; height: 36px; margin: 0; }
+.logo[hidden] { display: none; }
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.product { font-size: 11px; font-weight: 400; color: var(--dim); }

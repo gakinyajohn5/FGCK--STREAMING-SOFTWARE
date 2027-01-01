@@ -1,3 +1,4 @@
+import { CHURCH_PROFILE } from '../../../config/churchProfile';
 /**
  * Owns the phone remote for the app: starts and stops the LAN server, keeps the PIN, tells the
  * operator window (CH.remoteInfo) and opens the singers' stage window. No Electron imports here;
@@ -115,6 +116,7 @@ export class RemoteService {
     const server = new RemoteServer({
       store: this.deps.store,
       preacher: () => this.preacher,
+      brand: () => ({ name: CHURCH_PROFILE.churchName, logo: CHURCH_PROFILE.logo ?? '' }),
       church: this.deps.church,
       asset: this.deps.asset,
       port: this.deps.preferredPort ?? REMOTE_DEFAULT_PORT,

@@ -77,7 +77,9 @@ export function initDestinations(root: HTMLElement): void {
       await api.forgetStreamKey(id);
       note(t('op.set.keyForgot'), 5000);
     };
-    box.append(el('legend', { textContent: PLATFORMS[id].name }), onLabel, field(t('op.dest.server'), server), field(t('op.dest.key'), key, show, save), state, forget, warn, status);
+    // YouTube and Facebook have one known address, so there is nothing to show or type.
+    const address = PLATFORMS[id].fixed ? [] : [field(t('op.dest.server'), server)];
+    box.append(el('legend', { textContent: PLATFORMS[id].name }), onLabel, ...address, field(t('op.dest.key'), key, show, save), state, forget, warn, status);
     root.append(box);
   }
   api.onEvent((event) => {
