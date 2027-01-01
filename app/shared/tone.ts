@@ -6,7 +6,10 @@ export interface Tone {
   high: number;
   /** Voice clean-up, 1 = on. Absent = off. */
   denoise?: number; gate?: number; comp?: number;
+  /** Sound delay in milliseconds for lip sync, 1 to MAX_DELAY_MS. Absent = none. */
+  delay?: number;
 }
+export const MAX_DELAY_MS = 2000;
 export const CLEAN = ['denoise', 'gate', 'comp'] as const;
 const CLEAN_FILTERS = {
   // The two notches take out mains hum (50 Hz and its first harmonic).
@@ -32,7 +35,8 @@ const num = (v: unknown, max: number, fallback: number): number =>
 export function readTone(raw: unknown, base: Tone = FLAT): Tone {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const on = CLEAN.filter((k) => (r[k] === undefined ? base[k] : r[k]) === 1);
-  return { ...Object.fromEntries(on.map((k) => [k, 1])), pan: num(r.pan, 100, base.pan), low: num(r.low, EQ_MAX, base.low), mid: num(r.mid, EQ_MAX, base.mid), high: num(r.high, EQ_MAX, base.high) };
+  const delay = Math.max(0, num(r.delay, MAX_DELAY_MS, base.delay ?? 0));
+  return { ...(delay > 0 ? { delay } : {}), ...Object.fromEntries(on.map((k) => [k, 1])), pan: num(r.pan, 100, base.pan), low: num(r.low, EQ_MAX, base.low), mid: num(r.mid, EQ_MAX, base.mid), high: num(r.high, EQ_MAX, base.high) };
 }
 
 /** Balance: the centre leaves both sides alone; moving to one side turns the other down. */
@@ -47,6 +51,7 @@ export function toneFilter(t: Tone): string {
   return [
     'aformat=sample_fmts=fltp:channel_layouts=stereo',
     ...CLEAN.filter((k) => t[k] === 1).map((k) => CLEAN_FILTERS[k]),
+    ...(t.delay ? [`adelay=${t.delay}:all=1`] : []),
     `bass@golow=g=${t.low}:f=${LOW_HZ}:t=s:w=${SHELF_SLOPE}`,
     `equalizer@gomid=f=${MID_HZ}:t=q:w=1:g=${t.mid}`,
     `treble@gohigh=g=${t.high}:f=${HIGH_HZ}:t=s:w=${SHELF_SLOPE}`,

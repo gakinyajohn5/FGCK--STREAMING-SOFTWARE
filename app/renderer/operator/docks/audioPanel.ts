@@ -6,6 +6,9 @@
 import { EQ_MAX, FLAT, readTone, type Tone } from '../../../shared/tone';
 import { api, ctx, on } from '../core/ctx';
 import { Headphones, type Level } from '../core/headphones';
+import { PcCapture } from '../core/pcCapture';
+import { t } from '../core/i18n';
+import { readPc } from '../../../shared/pcAudio';
 import { prefs } from '../core/prefs';
 import { servicesApi } from '../core/services';
 
@@ -77,7 +80,49 @@ export function initAudioPanel(root: HTMLElement): void {
   const hpSliders = BANDS.map(([band, label, min, max]) => ({ band, ...slider(label, min, max, `hp-${band}`) }));
   const hpReset = make('button', { type: 'button', textContent: 'Reset headphones' });
   hp.append(heading, listen, status, warning, deviceRow, volume.row, ...hpSliders.map((s) => s.row), hpReset);
-  root.append(goingOut, hp);
+  // ---- Computer sound. Always starts off, so notifications never reach the stream by surprise.
+  const PC_KEY = 'pcAudio.v1';
+  let pc = readPc(null);
+  try { pc = { ...readPc(JSON.parse(localStorage.getItem(PC_KEY) ?? 'null')), on: false }; } catch { /* defaults */ }
+  const capture = new PcCapture();
+  const pcBox = make('div');
+  pcBox.setAttribute('role', 'group');
+  pcBox.setAttribute('aria-label', t('op.pc.title'));
+  const pcButton = make('button', { type: 'button', textContent: t('op.pc.add') });
+  pcButton.setAttribute('aria-pressed', 'false');
+  const pcStatus = make('p', { className: 'hint', textContent: t('op.pc.hint') });
+  const pcVolume = slider(t('op.pc.volume'), 0, 100, 'pc-volume');
+  const pcDelay = slider(t('op.pc.delay'), 0, 2000, 'pc-delay');
+  pcDelay.input.step = '10';
+  pcBox.append(pcButton, pcStatus, pcVolume.row, pcDelay.row);
+  root.append(goingOut, pcBox, hp);
+  const pcPaint = () => {
+    pcVolume.input.value = String(pc.volume); pcVolume.out.textContent = `${pc.volume}%`;
+    pcDelay.input.value = String(pc.delay); pcDelay.out.textContent = `${pc.delay} ms`;
+    pcButton.textContent = t(pc.on ? 'op.pc.remove' : 'op.pc.add');
+    pcButton.setAttribute('aria-pressed', String(pc.on));
+  };
+  const pcSend = () => {
+    pcPaint();
+    void api.pcAudioSet(pc);
+    try { localStorage.setItem(PC_KEY, JSON.stringify(pc)); } catch { /* not remembered */ }
+  };
+  const pcOff = (why: string) => { capture.stop(); pc.on = false; pcStatus.textContent = why; pcSend(); };
+  pcButton.addEventListener('click', async () => {
+    if (pc.on) return pcOff(t('op.pc.hint'));
+    pcButton.disabled = true;
+    off(t('op.pc.noListen')); // Listen would be captured again and heard twice
+    const problem = await capture.start(() => pcOff(t('op.pc.stopped')));
+    pcButton.disabled = false;
+    if (problem) { pcStatus.textContent = problem; return; }
+    pc.on = true;
+    pcStatus.textContent = t('op.pc.on');
+    pcSend();
+  });
+  pcVolume.input.addEventListener('input', () => { pc.volume = Number(pcVolume.input.value); pcSend(); });
+  pcDelay.input.addEventListener('input', () => { pc.delay = Number(pcDelay.input.value); pcSend(); });
+  pcPaint();
+  pcSend(); // a reloaded window starts with computer sound off in the main program too
 
   // The mixer dock has its own handlers for faders; these controls are not theirs.
   for (const type of ['input', 'change', 'click', 'dblclick']) root.addEventListener(type, (e) => e.stopPropagation());
@@ -152,6 +197,7 @@ export function initAudioPanel(root: HTMLElement): void {
   };
   let microphone: string | null = null;
   const start = async () => {
+    if (pc.on) { status.textContent = t('op.pc.noListen'); return; }
     asked = true;
     microphone = ctx.info?.audioDevice ?? null;
     listen.textContent = 'Stop listening';

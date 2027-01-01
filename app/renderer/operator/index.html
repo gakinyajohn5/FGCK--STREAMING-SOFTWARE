@@ -333,6 +333,8 @@
             <span class="row"><select id="audioDevice"></select><button data-act="audio-refresh" class="plain">Refresh</button></span>
           </label>
           <p class="hint">Volume and mute for the stream are in the Audio mixer dock.</p>
+          <label class="field">Delay sound (milliseconds) <input id="audioDelay" type="number" min="0" max="2000" step="10" value="0" class="num"></label>
+          <p class="hint">Use this when the sound comes before the picture. Changing it makes a short gap, so set it before the service.</p>
           <label class="check"><input type="checkbox" data-clean="denoise"> Noise suppression (fan and hum)</label>
           <label class="check"><input type="checkbox" data-clean="gate"> Noise gate (quietens pauses)</label>
           <label class="check"><input type="checkbox" data-clean="comp"> Compressor and limiter (evens out loud and quiet speech)</label>

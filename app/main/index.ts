@@ -10,6 +10,7 @@ import { mkdirSync, readdirSync, statSync } from 'fs';
 import { extname } from 'path';
 import { pathToFileURL } from 'url';
 import { CHURCH_PROFILE } from '../../config/churchProfile';
+import { readPc } from '../shared/pcAudio';
 import { installChurch } from './church';
 import { detectEncoder, ENCODER_NAMES, ffmpegProbe, type VideoEncoder } from '../../host/encoders';
 import { FfmpegRunner, StreamRunner, type RunnerStatus } from '../../host/streamRunner';
@@ -421,6 +422,22 @@ async function boot(): Promise<void> {
     ownName: () => ndiOutput.name(),
   });
   const armedCapture = new ArmedCapture();
+  let loopbackArmed: { id: number; at: number } | null = null;
+  handle(CH.pcAudioArm, () => {
+    if (process.platform !== 'win32') return { ok: false, error: 'Computer sound can only be captured on Windows.' };
+    if (!operatorWin || operatorWin.isDestroyed()) return { ok: false, error: 'The control window is not ready.' };
+    loopbackArmed = { id: operatorWin.webContents.id, at: Date.now() };
+    return { ok: true };
+  });
+  let pcPort: number | null = null;
+  handle(CH.pcAudioSet, async (raw: unknown) => {
+    const pc = readPc(raw);
+    if (pc.on && pcPort === null) pcPort = await freeUdpPort();
+    feed.setPc(pc, pcPort);
+  });
+  ipcMain.on(CH.pcAudioData, (e, chunk: unknown) => {
+    if (operatorWin && !operatorWin.isDestroyed() && e.sender === operatorWin.webContents && e.senderFrame === e.sender.mainFrame && chunk instanceof Int16Array && chunk.length <= 32_768 && chunk.length % 2 === 0) feed.pushPc(chunk);
+  });
   registerMediaIpc({
     ipcMain,
     dialog,
@@ -453,6 +470,13 @@ async function boot(): Promise<void> {
     session: session.defaultSession as unknown as Parameters<typeof installCaptureAccess>[0]['session'],
     capturer: desktopCapturer,
     armed: armedCapture,
+    takeLoopback: (request) => {
+      const armed = loopbackArmed;
+      const frame = (request as { frame?: Electron.WebFrameMain | null }).frame;
+      if (!armed || !frame || webContents.fromFrame(frame)?.id !== armed.id) return false;
+      loopbackArmed = null;
+      return Date.now() - armed.at <= 5_000;
+    },
     windowOfRequest: (request) => {
       const frame = (request as { frame?: Electron.WebFrameMain | null }).frame;
       return frame ? (webContents.fromFrame(frame)?.id ?? null) : null;

@@ -1,3 +1,4 @@
+import type { PcSettings } from './pcAudio';
 import type { AiBridge } from '../ai/types';
 /** Typed contract between the main process and the windows. No secrets cross this boundary outward. */
 import type { IpcEvent, OperatorCommand } from '../../host/ipcBridge';
@@ -27,6 +28,9 @@ export const CH = {
   noticesStart: 'app:noticesStart',
   noticesStop: 'app:noticesStop',
   openRecordings: 'app:openRecordings',
+  pcAudioArm: 'app:pcAudioArm', // operator -> main: next getDisplayMedia() carries computer sound
+  pcAudioSet: 'app:pcAudioSet', // operator -> main (PcSettings)
+  pcAudioData: 'app:pcAudioData', // operator -> main (Int16Array)
   openAppPage: 'app:openAppPage', // operator -> main (AppPageId)
   extras: 'app:extras', // main -> all windows (AppExtras)
   getExtras: 'app:getExtras',
@@ -240,6 +244,9 @@ export interface OperatorApi extends Partial<AiBridge> {
   startNotices(): Promise<void>;
   stopNotices(): Promise<void>;
   openRecordingsFolder(): Promise<void>;
+  pcAudioArm(): Promise<{ ok: true } | { ok: false; error: string }>;
+  pcAudioSet(settings: PcSettings): Promise<void>;
+  pcAudioData(chunk: Int16Array): void;
   openAppPage(id: AppPageId): Promise<void>;
   listMedia(): Promise<{ ok: true; value: MediaFile[] } | { ok: false; error: string }>;
   getScenes(): Promise<SceneCollection>;
