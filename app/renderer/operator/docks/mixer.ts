@@ -220,7 +220,7 @@ export function initMixer(): void {
   root.prepend(big);
   initPresets(root);
   const side = root.querySelector<HTMLElement>('.mix-presets')!;
-  const tone = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Tone & headphones' });
+  const tone = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Tone & headphones', className: 'mix-tone' });
   tone.addEventListener('click', (e) => { e.stopPropagation(); tone.setAttribute('aria-pressed', String(root.classList.toggle('tone'))); });
   side.prepend(big, tone);
   const paintPfl = () => root.querySelectorAll<HTMLElement>('[data-pfl]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pfl === pfl)));

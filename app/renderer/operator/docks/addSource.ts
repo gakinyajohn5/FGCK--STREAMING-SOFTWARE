@@ -1,3 +1,4 @@
+import { lucide } from '../core/iconize';
 /**
  * "Add Source" window, laid out like OBS but in ONE window: choose a type on the left, and on the right the
  * settings and a LIVE VIEW appear together (picture or video preview, camera view, the screen/window grid
@@ -10,15 +11,11 @@ import { releasePreviewFiles } from '../core/pickers';
 import { buildEditor, type SourceEditor } from '../core/sourceEditor';
 import { h, makeAny, type AnyType } from '../core/sourceKit';
 
-const screen = 'M3 5h18v12H3zM8 21h8', cam = 'M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.500 3.500 0 1 0 .1 0', win = 'M3 4h18v16H3zM3 9h18';
-const spk = 'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8';
-const ICONS: Record<string, string> = {
-  appAudio: win + 'M9 12v5l5-2.500z', audioInput: 'M9 4q3-3 6 0v8q-3 3-6 0zM5 11q1 7 7 7t7-7M12 18v4', audioOutput: spk,
-  browser: 'M12 3a9 9 0 1 0 .1 0M3 12h18M12 3q-8 9 0 18q8-9 0-18', colour: 'M20 3L10 13l2 2L21 5zM9 15q-5 0-5 6q7 1 7-4',
-  display: screen, image: 'M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4', slideshow: 'M3 4h18v12H3zM12 16v5M8 21h8M10 7v6l5-3z',
-  media: 'M7 4l13 8-13 8z', 'video-online': 'M3 6h18v12H3zM10 9v6l5-3zM7 21h10', ndi: cam, scene: 'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1', text: 'M4 18l4-12 4 12M5 14h6M15 6v12q8 0 5-6q-3-2-5 1', camera: cam, window: win,
+const ICONS: Record<string, Parameters<typeof lucide>[0]> = {
+  appAudio: 'appWindow', audioInput: 'mic', audioOutput: 'speaker', browser: 'web', colour: 'paint', display: 'screen',
+  image: 'image', slideshow: 'slideshow', media: 'media', 'video-online': 'online', ndi: 'cast', scene: 'list', text: 'text',
 };
-const icon = (type: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${ICONS[type] ?? win}"/></svg>`;
+const icon = (type: string) => lucide(ICONS[type] ?? 'appWindow');
 
 function tile(type: string, name: string, run: () => void): HTMLButtonElement {
   const b = h('button', 'as-tile');
