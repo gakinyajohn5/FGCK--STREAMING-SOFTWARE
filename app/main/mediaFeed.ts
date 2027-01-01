@@ -203,9 +203,9 @@ export class MediaFeed {
   setTone(value: Partial<Tone> | unknown): Promise<'live' | 'locked' | 'idle' | 'unchanged'> {
     const tone = readTone(value, this.tone);
     if (JSON.stringify(tone) === JSON.stringify(this.tone)) return Promise.resolve('unchanged');
-    const restart = CLEAN.some((k) => tone[k] !== this.tone[k]);
+    const restart = tone.delay !== this.tone.delay || CLEAN.some((k) => tone[k] !== this.tone[k]);
     this.tone = tone;
-    // Voice clean-up filters are built into the sound chain, so switching one restarts the feeder (a short gap).
+    // The delay and voice clean-up filters are built into the sound chain, so switching one restarts the feeder (a short gap).
     if (restart && this.proc) {
       this.restartNow();
       return Promise.resolve('live');

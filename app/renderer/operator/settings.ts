@@ -233,7 +233,16 @@ export function initSettings(): void {
   });
   on('info', syncSettings);
   const clean = Array.from(document.querySelectorAll<HTMLInputElement>('[data-clean]'));
-  const showClean = () => clean.forEach((b) => { b.checked = ctx.extras.mixer[b.dataset.clean as 'gate'] === 1; });
+  const delay = document.getElementById('audioDelay') as HTMLInputElement;
+  delay.addEventListener('change', () => {
+    const ms = Math.max(0, Math.min(2000, Math.round(Number(delay.value) || 0)));
+    delay.value = String(ms);
+    void api.setExtras({ mixer: { delay: ms } });
+  });
+  const showClean = () => {
+    clean.forEach((b) => { b.checked = ctx.extras.mixer[b.dataset.clean as 'gate'] === 1; });
+    delay.value = String(ctx.extras.mixer.delay ?? 0);
+  };
   clean.forEach((b) => b.addEventListener('change', () => void api.setExtras({ mixer: { [b.dataset.clean as string]: b.checked ? 1 : 0 } })));
   on('extras', showClean);
   showClean();

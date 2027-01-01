@@ -623,5 +623,7 @@
   "op.lt.btn": "Lower thirds",
   "op.lt.tip": "Animated lower thirds: names and titles that slide in over the picture",
   "op.lt.source": "Animated Lower Thirds",
-  "op.lt.added": "Lower thirds are in the scene (on top). Use the panel window to show them."
+  "op.lt.added": "Lower thirds are in the scene (on top). Use the panel window to show them.",
+  "op.audio.delay": "Delay sound (milliseconds)",
+  "op.audio.delayHint": "Use this when the sound comes before the picture. Changing it makes a short gap, so set it before the service."
 }

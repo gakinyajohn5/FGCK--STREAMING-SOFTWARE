@@ -19,7 +19,7 @@ export function gainFor(mixer: AppExtras['mixer']): number {
   return Math.max(0, Math.min(100, mixer.volume)) / 100; // straight line: 50 on the fader = half the signal
 }
 
-const keyOf = (m: AppExtras['mixer']): string => `${m.volume}|${m.muted}|${m.pan}|${m.low}|${m.mid}|${m.high}`;
+const keyOf = (m: AppExtras['mixer']): string => `${m.volume}|${m.muted}|${m.pan}|${m.low}|${m.mid}|${m.high}|${m.delay ?? 0}`;
 
 export class MixerController {
   private want: AppExtras['mixer'] = { ...DEFAULT_EXTRAS.mixer };
