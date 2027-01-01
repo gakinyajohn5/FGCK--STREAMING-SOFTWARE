@@ -625,5 +625,14 @@
   "op.lt.source": "Animated Lower Thirds",
   "op.lt.added": "Lower thirds are in the scene (on top). Use the panel window to show them.",
   "op.audio.delay": "Delay sound (milliseconds)",
-  "op.audio.delayHint": "Use this when the sound comes before the picture. Changing it makes a short gap, so set it before the service."
+  "op.audio.delayHint": "Use this when the sound comes before the picture. Changing it makes a short gap, so set it before the service.",
+  "op.pc.title": "Computer sound",
+  "op.pc.add": "Add computer sound",
+  "op.pc.remove": "Remove computer sound",
+  "op.pc.volume": "Computer volume",
+  "op.pc.delay": "Computer delay",
+  "op.pc.hint": "Sends everything this computer plays to the stream and recording, including notifications. Switching makes a short gap.",
+  "op.pc.on": "Computer sound is going out.",
+  "op.pc.stopped": "Computer sound stopped. Press the button to add it again.",
+  "op.pc.noListen": "Listen is off while computer sound is on, or it would be heard twice."
 }

@@ -26,6 +26,8 @@ import { spawn, type ChildProcess } from 'child_process';
 import { createServer } from 'net';
 import { TAP_RATE } from './services/speechTap';
 import { zmqRequest } from './services/zmqLite';
+import { createSocket, type Socket } from 'dgram';
+import { PC_RATE, PcBuffer, type PcSettings } from '../shared/pcAudio';
 import { CLEAN, FLAT, readTone, toneCommands, toneFilter, type Tone } from '../shared/tone';
 
 /** If the feeder stops this soon after starting WITH the speech tap, the tap is switched off and the stream starts without it. */
@@ -58,6 +60,11 @@ export class MediaFeed {
   private gain = 1;
   private controlPort: number | null = null;
   private tone: Tone = { ...FLAT };
+  private pc: PcSettings = { on: false, volume: 100, delay: 0 };
+  private pcPort: number | null = null;
+  private readonly pcBuffer = new PcBuffer();
+  private pcSocket: Socket | null = null;
+  private pcTimer: ReturnType<typeof setInterval> | null = null;
   private toneQueue: Promise<unknown> = Promise.resolve();
   private procControlPort: number | null = null;
   private lastApply: 'live' | 'restart' | 'idle' | 'none' = 'none';
@@ -240,6 +247,48 @@ export class MediaFeed {
     return 'live';
   }
 
+  /** Computer sound. Switching it on or off restarts the feeder (short gap); volume and delay apply at once. */
+  setPc(settings: PcSettings, port: number | null = this.pcPort): void {
+    const changed = settings.on !== this.pc.on;
+    this.pc = { ...settings };
+    this.pcPort = port;
+    if (!changed) return;
+    this.pcBuffer.clear();
+    if (this.pc.on) this.startPc();
+    else this.stopPc();
+    if (this.proc) this.restartNow();
+  }
+
+  pushPc(chunk: Int16Array): void {
+    if (this.pc.on) this.pcBuffer.push(chunk);
+  }
+
+  private startPc(): void {
+    this.stopPc();
+    const socket = createSocket('udp4');
+    socket.on('error', () => undefined);
+    this.pcSocket = socket;
+    let last = performance.now();
+    let owed = 0;
+    this.pcTimer = setInterval(() => {
+      const now = performance.now();
+      owed = Math.min(owed + ((now - last) * PC_RATE) / 1000, PC_RATE / 5);
+      last = now;
+      while (owed >= 480 && this.pcPort !== null) {
+        owed -= 480; // 10 ms
+        const gain = this.gain === 0 ? 0 : this.pc.volume / 100; // master mute silences computer sound too
+        socket.send(Buffer.from(this.pcBuffer.pull(480, gain, this.pc.delay).buffer), this.pcPort, '127.0.0.1');
+      }
+    }, 10);
+  }
+
+  private stopPc(): void {
+    if (this.pcTimer) clearInterval(this.pcTimer);
+    this.pcTimer = null;
+    this.pcSocket?.close();
+    this.pcSocket = null;
+  }
+
   setFrame(bitmap: Buffer): void {
     if (bitmap.length === this.o.width * this.o.height * 4) this.frame = bitmap;
   }
@@ -262,6 +311,7 @@ export class MediaFeed {
 
   async dispose(): Promise<void> {
     this.wanted = false;
+    this.stopPc();
     this.stopFeeder();
   }
 
@@ -284,16 +334,23 @@ export class MediaFeed {
       '-f', 'rawvideo', '-pix_fmt', 'bgra', '-video_size', `${width}x${height}`,
       '-framerate', String(fps), '-use_wallclock_as_timestamps', '1', '-i', 'pipe:0',
       ...audioIn,
+      ...(this.pc.on && this.pcPort !== null
+        ? ['-f', 's16le', '-ar', String(PC_RATE), '-ac', '2', '-thread_queue_size', '512', '-i', `udp://127.0.0.1:${this.pcPort}?fifo_size=100000&overrun_nonfatal=1`]
+        : []),
     ];
+    const mixing = this.pc.on && this.pcPort !== null;
     const video = ['-vf', `fps=${fps},format=yuv420p`, '-c:v', 'mpeg2video', '-g', '1', '-q:v', '3'];
     const audioOut = ['-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2'];
     const tee = ['-f', 'tee', `${out(streamPort)}|${out(recordingPort)}`];
     this.procTap = this.tapWanted();
+    if (!this.procTap && mixing) {
+      return [...head, '-filter_complex', this.mixGraph('[1:a]'), '-map', '0:v', '-map', '[aout]', ...video, ...audioOut, ...tee];
+    }
     if (!this.procTap) {
       return [...head, '-map', '0:v', '-map', '1:a', ...video, '-af', this.audioFilter(), ...audioOut, ...tee];
     }
     // With the speech tap the audio is split: one copy for the stream and recording, one copy (16 kHz mono) for the speech service.
-    const graph = `[1:a]asplit=2[am][at];[am]${this.audioFilter()}[aout];[at]aresample=${TAP_RATE},aformat=sample_fmts=s16:channel_layouts=mono[atap]`;
+    const graph = `[1:a]asplit=2[am][at];${mixing ? this.mixGraph('[am]') : `[am]${this.audioFilter()}[aout]`};[at]aresample=${TAP_RATE},aformat=sample_fmts=s16:channel_layouts=mono[atap]`;
     return [
       ...head,
       '-filter_complex', graph,
@@ -301,6 +358,12 @@ export class MediaFeed {
       ...video, ...audioOut, ...tee,
       '-map', '[atap]', '-c:a', 'pcm_s16le', '-f', 's16le', `udp://127.0.0.1:${this.tapPort}?pkt_size=1280`,
     ];
+  }
+
+  /** Microphone chain plus computer sound (input 2), limited so the sum cannot clip. */
+  private mixGraph(mic: string): string {
+    return `${mic}${this.audioFilter()}[mic];[2:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo[pc];` +
+      '[mic][pc]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=disabled[aout]';
   }
 
   private audioFilter(): string {

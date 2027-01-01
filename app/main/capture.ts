@@ -204,7 +204,7 @@ export interface SessionLike {
   setPermissionRequestHandler(handler: ((contents: { getURL(): string } | null, permission: string, callback: (granted: boolean) => void) => void) | null): void;
   setPermissionCheckHandler(handler: ((contents: { getURL(): string } | null, permission: string) => boolean) | null): void;
   setDisplayMediaRequestHandler(
-    handler: ((request: DisplayMediaRequestLike, callback: (streams: { video?: DesktopSourceLike }) => void) => void) | null,
+    handler: ((request: DisplayMediaRequestLike, callback: (streams: { video?: DesktopSourceLike; audio?: 'loopback' }) => void) => void) | null,
   ): void;
 }
 
@@ -235,6 +235,8 @@ export interface CaptureAccessDeps {
   /** Window id (webContents id) that made a display-media request, or null if unknown. */
   windowOfRequest(request: DisplayMediaRequestLike): number | null;
   log?: (message: string) => void;
+  /** True once, when this request should also carry what the computer is playing (Windows). */
+  takeLoopback?(request: DisplayMediaRequestLike): boolean;
 }
 
 /**
@@ -253,13 +255,14 @@ export function installCaptureAccess(deps: CaptureAccessDeps): void {
       callback({});
       return;
     }
+    const loopback = deps.takeLoopback?.(request) === true;
     const wanted = deps.armed.take(deps.windowOfRequest(request));
     deps.capturer
       .getSources({ types: ['screen', 'window'], thumbnailSize: { width: 0, height: 0 } })
       .then((sources) => {
         const pick = (wanted ? sources.find((s) => s.id === wanted) : undefined) ?? (wanted ? undefined : sources.find((s) => s.id.startsWith('screen:')));
         if (!pick) log(wanted ? 'Capture: the chosen screen or window is gone' : 'Capture: no screen found');
-        callback(pick ? { video: pick } : {});
+        callback(pick ? { video: pick, ...(loopback ? { audio: 'loopback' as const } : {}) } : {});
       })
       .catch((error: unknown) => {
         log(`Capture failed: ${error instanceof Error ? error.message : 'unknown error'}`);
