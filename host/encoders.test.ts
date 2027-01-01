@@ -14,13 +14,14 @@ function rig() {
   let hooks: EncoderHooks;
   const fake: EncoderRunner = {
     launch(spec, h) {
+      if (!spec.args.includes('-c:v')) return { requestStop: () => h.onExit(0), kill: () => h.onExit(null) };
       hooks = h;
       used.push(spec.args[spec.args.indexOf('-c:v') + 1]!);
       return { requestStop: () => h.onExit(0), kill: () => h.onExit(null) };
     },
   };
   const runner = new StreamRunner(fake, { baseDelayMs: 1, maxDelayMs: 1 }, () => {}, () => 'h264_nvenc');
-  const start = () => runner.startStream({ serverUrl: 'rtmps://x/y', streamKey: 'k', inputArgs: [] });
+  const start = () => runner.startStream({ destinations: [{ id: 'custom', server: 'rtmps://x/y', key: 'k' }], relayPorts: { youtube: 1, facebook: 2, tiktok: 3, custom: 4 }, inputArgs: [] });
   const wait = () => new Promise((r) => setTimeout(r, 15));
   return { used, runner, start, wait, hooks: () => hooks };
 }

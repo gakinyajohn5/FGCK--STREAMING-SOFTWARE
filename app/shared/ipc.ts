@@ -1,3 +1,4 @@
+import type { PlatformId } from '../../host/destinations';
 import type { PcSettings } from './pcAudio';
 import type { AiBridge } from '../ai/types';
 /** Typed contract between the main process and the windows. No secrets cross this boundary outward. */
@@ -20,6 +21,7 @@ export const CH = {
   setProjector: 'app:setProjector',
   reopenProjector: 'app:reopenProjector',
   setServerUrl: 'app:setServerUrl',
+  setDestination: 'app:setDestination',
   setStreamKey: 'app:setStreamKey',
   forgetStreamKey: 'app:forgetStreamKey',
   setCamera: 'app:setCamera',
@@ -153,7 +155,9 @@ export interface AppInfo {
   streamOutputOpen: boolean;
   audioDevice: string | null;
   serverUrl: string;
+  /** At least one platform is on, with an address and a saved key. */
   hasStreamKey: boolean;
+  destinations: { id: PlatformId; on: boolean; server: string; hasKey: boolean }[];
   keyStorage: KeyStorage;
   recordingsDir: string;
   cameraDeviceId: string | null;
@@ -237,8 +241,9 @@ export interface OperatorApi extends Partial<AiBridge> {
   setServerUrl(url: string): Promise<boolean>;
   /** Write-only: hands the key to the main process, which stores it encrypted. */
   setVideoEncoder(choice: 'auto' | 'x264'): Promise<void>;
-  setStreamKey(key: string): Promise<{ stored: boolean; keyStorage: KeyStorage }>;
-  forgetStreamKey(): Promise<void>;
+  setStreamKey(id: PlatformId, key: string): Promise<{ stored: boolean; keyStorage: KeyStorage }>;
+  forgetStreamKey(id: PlatformId): Promise<void>;
+  setDestination(id: PlatformId, change: { on?: boolean; server?: string }): Promise<void>;
   setCameraDevice(id: string | null): Promise<void>;
   saveNotices(settings: NoticeSettings): Promise<void>;
   startNotices(): Promise<void>;

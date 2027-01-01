@@ -1,4 +1,5 @@
 import type { OutputChannelState, SlideItem, StudioEvent, StudioState } from '../types';
+import type { Destination } from './destinations';
 import type { RecordingConfig, RunnerStatus, StreamConfig, StreamRunner } from './streamRunner';
 
 export type OutputName = 'stream' | 'screen';
@@ -7,7 +8,7 @@ export type PeerRole = 'operator' | OutputName;
 export type OperatorCommand =
   | { type: 'operator:ready' }
   | { type: 'studio:dispatch'; event: StudioEvent }
-  | { type: 'stream:start'; serverUrl: string; streamKey: string }
+  | { type: 'stream:start'; destinations: Destination[] }
   | { type: 'stream:stop' }
   | { type: 'recording:start' }
   | { type: 'recording:stop' };
@@ -45,6 +46,7 @@ export interface StudioStore {
 /** Host-owned settings, so the UI cannot inject encoder arguments or paths. */
 export interface HostMediaConfig {
   streamInputArgs: StreamConfig['inputArgs'];
+  relayPorts: StreamConfig['relayPorts'];
   recording: RecordingConfig;
 }
 
@@ -69,7 +71,7 @@ function isCommand(message: unknown, role: PeerRole): message is IpcCommand {
     case 'recording:stop':
       return true;
     case 'stream:start':
-      return typeof m.serverUrl === 'string' && typeof m.streamKey === 'string';
+      return Array.isArray(m.destinations);
     case 'studio:dispatch':
       return typeof (m.event as { type?: unknown } | null | undefined)?.type === 'string';
     default:
@@ -130,8 +132,8 @@ export class IpcBridge {
           break;
         case 'stream:start':
           await this.runner.startStream({
-            serverUrl: command.serverUrl,
-            streamKey: command.streamKey,
+            destinations: command.destinations,
+            relayPorts: this.media.relayPorts,
             inputArgs: this.media.streamInputArgs,
           });
           break;

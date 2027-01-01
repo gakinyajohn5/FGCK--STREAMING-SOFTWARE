@@ -20,7 +20,7 @@ contextBridge.exposeInMainWorld('saveChurch', (c: unknown) => ipcRenderer.invoke
 
 const api: OperatorApi = {
   send: (message) => ipcRenderer.send(CH.command, message),
-  startStream: () => ipcRenderer.send(CH.command, { type: 'stream:start', serverUrl: '', streamKey: '' }),
+  startStream: () => ipcRenderer.send(CH.command, { type: 'stream:start', destinations: [] }),
   onEvent(listener) {
     const wrapped = (_e: unknown, event: IpcEvent) => listener(event);
     ipcRenderer.on(CH.event, wrapped);
@@ -38,8 +38,9 @@ const api: OperatorApi = {
   setProjectorDisplay: (id) => ipcRenderer.invoke(CH.setProjector, id),
   reopenProjector: () => ipcRenderer.invoke(CH.reopenProjector),
   setServerUrl: (url) => ipcRenderer.invoke(CH.setServerUrl, url),
-  setStreamKey: (key) => ipcRenderer.invoke(CH.setStreamKey, key),
-  forgetStreamKey: () => ipcRenderer.invoke(CH.forgetStreamKey),
+  setStreamKey: (id, key) => ipcRenderer.invoke(CH.setStreamKey, id, key),
+  forgetStreamKey: (id) => ipcRenderer.invoke(CH.forgetStreamKey, id),
+  setDestination: (id, change) => ipcRenderer.invoke(CH.setDestination, id, change),
   setCameraDevice: (id) => ipcRenderer.invoke(CH.setCamera, id),
   saveNotices: (settings) => ipcRenderer.invoke(CH.saveNotices, settings),
   startNotices: () => ipcRenderer.invoke(CH.noticesStart),

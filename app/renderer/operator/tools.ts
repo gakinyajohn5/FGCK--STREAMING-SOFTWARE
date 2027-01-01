@@ -44,7 +44,7 @@ function runCheck(): void {
         bible: { ready: bibleVersions.length > 0, version: selected || CHURCH_PROFILE.defaultBible, verseCount: bibleVersions.length > 0 ? 1 : 0 },
         songs: { ready: true, count: songs.length, languages: langs },
       },
-      stream: { plannedToday: $<HTMLInputElement>('pfStream').checked, serverConfigured: !!info?.serverUrl, hasStreamKey: !!info?.hasStreamKey, label: CHURCH_PROFILE.defaultStreamLabel },
+      stream: { plannedToday: $<HTMLInputElement>('pfStream').checked, serverConfigured: !!info?.hasStreamKey, hasStreamKey: !!info?.hasStreamKey, label: CHURCH_PROFILE.defaultStreamLabel },
       online: readOnlineState(),
     });
     $('preflight').innerHTML =

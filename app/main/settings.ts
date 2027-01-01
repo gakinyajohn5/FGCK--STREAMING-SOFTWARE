@@ -1,4 +1,5 @@
 /** Non-secret settings and the autosaved studio state, written atomically in the user data folder. */
+import type { PlatformId } from '../../host/destinations';
 import { app } from 'electron';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'fs';
 import { join } from 'path';
@@ -9,7 +10,9 @@ import { log } from './log';
 export interface Settings {
   projectorDisplayId: number | null;
   audioDevice: string | null;
-  serverUrl: string;
+  serverUrl: string; // the Custom platform's address
+  platformsOn: Record<PlatformId, boolean>;
+  tiktokServer: string;
   cameraDeviceId: string | null;
   videoEncoder: 'auto' | 'x264';
   notices: NoticeSettings;
@@ -20,6 +23,8 @@ export const DEFAULT_SETTINGS: Settings = {
   projectorDisplayId: null,
   audioDevice: null,
   serverUrl: '',
+  platformsOn: { youtube: false, facebook: false, tiktok: false, custom: false },
+  tiktokServer: '',
   cameraDeviceId: null,
   videoEncoder: 'auto',
   notices: { items: [], intervalSeconds: 12 },
@@ -54,6 +59,20 @@ function isRec(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
+/** The platform an address saved before platforms existed belongs to. */
+export function platformOfServer(server: string): PlatformId {
+  const host = /^rtmps?:\/\/([^/:]+)/i.exec(server.trim())?.[1]?.toLowerCase() ?? '';
+  if (/(^|\.)youtube\.com$/.test(host)) return 'youtube';
+  if (/(^|\.)facebook\.com$/.test(host)) return 'facebook';
+  if (/(^|\.)tiktok[a-z0-9-]*\.com$/.test(host)) return 'tiktok';
+  return 'custom';
+}
+function platformsOn(raw: unknown, oldServer: string): Settings['platformsOn'] {
+  const old = raw === undefined && oldServer.trim() ? platformOfServer(oldServer) : null;
+  const on = (id: PlatformId): boolean => old === id || (typeof raw === 'object' && raw !== null && (raw as Record<string, unknown>)[id] === true);
+  return { youtube: on('youtube'), facebook: on('facebook'), tiktok: on('tiktok'), custom: on('custom') };
+}
+
 export function loadSettings(): Settings {
   const raw = readJson('settings.json');
   if (!isRec(raw)) return { ...DEFAULT_SETTINGS };
@@ -68,6 +87,8 @@ export function loadSettings(): Settings {
     projectorDisplayId: typeof raw.projectorDisplayId === 'number' ? raw.projectorDisplayId : null,
     audioDevice: typeof raw.audioDevice === 'string' && raw.audioDevice ? raw.audioDevice : null,
     serverUrl: typeof raw.serverUrl === 'string' ? raw.serverUrl.slice(0, 300) : '',
+    platformsOn: platformsOn(raw.platformsOn, typeof raw.serverUrl === 'string' ? raw.serverUrl : ''),
+    tiktokServer: typeof raw.tiktokServer === 'string' ? raw.tiktokServer.slice(0, 300) : '',
     extras: sanitizeExtras(raw.extras),
     cameraDeviceId: typeof raw.cameraDeviceId === 'string' && raw.cameraDeviceId ? raw.cameraDeviceId : null,
     videoEncoder: raw.videoEncoder === 'x264' ? 'x264' : 'auto',
