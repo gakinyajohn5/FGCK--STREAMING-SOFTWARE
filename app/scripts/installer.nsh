@@ -19,3 +19,15 @@
     skipArtCraft:
   ${endIf}
 !macroend
+
+; On a real uninstall (not an update), ask whether to keep the user's data.
+!macro customUnInstall
+  ${ifNot} ${isUpdated}
+    MessageBox MB_YESNO|MB_ICONQUESTION "Keep your songs, settings, saved designs and activation for next time?$\r$\n$\r$\nChoose No to remove them. Recordings are not touched." /SD IDYES IDYES keepData
+    MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "Permanently delete that data? This cannot be undone." /SD IDNO IDNO keepData
+    SetShellVarContext current
+    RMDir /r "$APPDATA\fgck-kiserian-studio"
+    RMDir /r "$APPDATA\FGCK Kiserian Studio"
+    keepData:
+  ${endIf}
+!macroend
