@@ -306,7 +306,8 @@ export class MediaFeed {
   private audioFilter(): string {
     const control = this.controlPort !== null && !this.o.noControl ? `azmq=bind_address=tcp\\\\://127.0.0.1\\\\:${this.controlPort},` : '';
     this.procControlPort = control ? this.controlPort : null;
-    return `${control}volume@mix=volume=${this.gain.toFixed(3)}:eval=once,${toneFilter(this.tone)},aresample=async=1:first_pts=0`;
+    // The fader comes after the clean-up, so moving it does not change what the gate and compressor hear.
+    return `${control}${toneFilter(this.tone)},volume@mix=volume=${this.gain.toFixed(3)}:eval=once,aresample=async=1:first_pts=0`;
   }
 
   private spawnFeeder(): void {
