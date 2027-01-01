@@ -13,6 +13,7 @@ import { CHURCH_PROFILE } from '../../config/churchProfile';
 import { readPc } from '../shared/pcAudio';
 import { installChurch } from './church';
 import { detectEncoder, ENCODER_NAMES, ffmpegProbe, type VideoEncoder } from '../../host/encoders';
+import { PLATFORM_IDS, PLATFORMS, validServer, type Destination, type PlatformId } from '../../host/destinations';
 import { FfmpegRunner, StreamRunner, type RunnerStatus } from '../../host/streamRunner';
 import { IpcBridge, type HostMediaConfig, type IpcEvent } from '../../host/ipcBridge';
 import { APP_PAGES, CH, type AppInfo, type MonitorInfo, type NoticeSettings } from '../shared/ipc';
@@ -26,7 +27,7 @@ import { NoticeController } from './noticeLoop';
 import { createPeer } from './peers';
 import { freeUdpPort } from './ports';
 import { KeyVault } from './secrets';
-import { loadSettings, readJson, saveSettings, writeJsonAtomic } from './settings';
+import { loadSettings, platformOfServer, readJson, saveSettings, writeJsonAtomic } from './settings';
 import { DEFAULT_EXTRAS, sanitizeExtras } from '../shared/extras';
 import { sanitizeScenes, type SceneCollection } from '../shared/scenes';
 import { AppStore } from './store';
@@ -90,7 +91,8 @@ async function boot(): Promise<void> {
     await splash.whenShown();
   }
   const settings = loadSettings();
-  const vault = new KeyVault();
+  const oldVault = new KeyVault(); // the single key from before platforms
+  const vaults = Object.fromEntries(PLATFORM_IDS.map((id) => [id, new KeyVault(`stream-key-${id}.bin`)])) as Record<PlatformId, KeyVault>;
   const store = new AppStore();
   const ffmpegPath = resolveFfmpegPath();
   if (!ffmpegPath) log('ffmpeg was not found: streaming and recording are unavailable');
@@ -119,12 +121,29 @@ async function boot(): Promise<void> {
 
   const media: HostMediaConfig = {
     streamInputArgs: feed.inputArgs('stream'),
+    relayPorts: Object.fromEntries(await Promise.all(PLATFORM_IDS.map(async (id) => [id, await freeUdpPort()]))) as Record<PlatformId, number>,
     recording: { directory: recordingsDir, inputArgs: feed.inputArgs('recording'), segmentSeconds: 600 },
   };
   // Found in the background; anything started before it finishes uses the processor.
   let gpuEncoder: VideoEncoder = 'libx264';
   const chosenEncoder = (): VideoEncoder => (settings.videoEncoder === 'x264' ? 'libx264' : gpuEncoder);
   const runner = new StreamRunner(new FfmpegRunner(ffmpegPath ?? 'ffmpeg'), {}, undefined, chosenEncoder);
+  // Move the old address and key to the platform they belong to, once.
+  if (oldVault.has()) {
+    const id = platformOfServer(settings.serverUrl);
+    const key = oldVault.get();
+    if (id === 'tiktok') settings.tiktokServer ||= settings.serverUrl;
+    if (key && !vaults[id].has() && vaults[id].set(key)) {
+      oldVault.forget();
+      saveSettings(settings);
+    }
+  }
+  const serverOf = (id: PlatformId): string => PLATFORMS[id].fixed ?? (id === 'tiktok' ? settings.tiktokServer : settings.serverUrl);
+  const destinationOf = (id: PlatformId): Destination | null => {
+    const key = settings.platformsOn[id] && validServer(id, serverOf(id)) ? vaults[id].get() : null;
+    return key ? { id, server: serverOf(id), key } : null;
+  };
+  const readyDestinations = (): Destination[] => PLATFORM_IDS.map(destinationOf).filter((d): d is Destination => !!d);
   const bridge = new IpcBridge(store, runner, media);
   const notices = new NoticeController(store, () => pushInfo());
 
@@ -147,8 +166,9 @@ async function boot(): Promise<void> {
     streamOutputOpen: !!streamWin && !streamWin.isDestroyed(),
     audioDevice: settings.audioDevice,
     serverUrl: settings.serverUrl,
-    hasStreamKey: vault.has(),
-    keyStorage: vault.storage(),
+    hasStreamKey: PLATFORM_IDS.some((id) => settings.platformsOn[id] && validServer(id, serverOf(id)) && vaults[id].has()),
+    destinations: PLATFORM_IDS.map((id) => ({ id, on: settings.platformsOn[id], server: serverOf(id), hasKey: vaults[id].has() })),
+    keyStorage: PLATFORM_IDS.map((id) => vaults[id].storage()).find((s) => s === 'session') ?? oldVault.storage(),
     recordingsDir,
     cameraDeviceId: settings.cameraDeviceId,
     videoEncoder: settings.videoEncoder,
@@ -326,15 +346,35 @@ async function boot(): Promise<void> {
     pushInfo();
     return /^rtmps:\/\/\S+$/i.test(clean);
   });
-  handle(CH.setStreamKey, (key: string) => {
-    if (typeof key !== 'string' || !key.trim() || /\s/.test(key.trim())) return { stored: false, keyStorage: vault.storage() };
-    const stored = vault.set(key);
+  const isPlatform = (id: unknown): id is PlatformId => (PLATFORM_IDS as readonly unknown[]).includes(id);
+  /** While streaming, a change applies to that platform alone. */
+  const applyDestination = (id: PlatformId): void => {
+    void runner.setDestination(id, destinationOf(id)).catch(() => log(`Could not start the ${PLATFORMS[id].name} stream`));
     pushInfo();
-    return { stored, keyStorage: vault.storage() };
+  };
+  handle(CH.setDestination, (id: unknown, change: unknown) => {
+    if (!isPlatform(id)) return;
+    const c = (change ?? {}) as { on?: unknown; server?: unknown };
+    if (typeof c.on === 'boolean') settings.platformsOn[id] = c.on;
+    if (typeof c.server === 'string' && !PLATFORMS[id].fixed) {
+      const clean = c.server.trim().slice(0, 300);
+      if (clean === serverOf(id)) return;
+      if (id === 'tiktok') settings.tiktokServer = clean;
+      else settings.serverUrl = clean;
+    }
+    saveSettings(settings);
+    applyDestination(id);
   });
-  handle(CH.forgetStreamKey, () => {
-    vault.forget();
-    pushInfo();
+  handle(CH.setStreamKey, (id: unknown, key: unknown) => {
+    if (!isPlatform(id) || typeof key !== 'string' || !key.trim() || /\s/.test(key.trim())) return { stored: false, keyStorage: oldVault.storage() };
+    const stored = vaults[id].set(key);
+    applyDestination(id);
+    return { stored, keyStorage: vaults[id].storage() };
+  });
+  handle(CH.forgetStreamKey, (id: unknown) => {
+    if (!isPlatform(id)) return;
+    vaults[id].forget();
+    applyDestination(id);
   });
   handle(CH.setCamera, (id: string | null) => {
     settings.cameraDeviceId = typeof id === 'string' && id ? id.slice(0, 500) : null;
@@ -522,15 +562,15 @@ async function boot(): Promise<void> {
         const m = message as { type?: unknown } | null;
         if (m?.type === 'operator:ready') remote.pushInfo(); // the operator window is listening now
         if (m?.type === 'stream:start') {
-          const key = vault.get();
-          if (!settings.serverUrl || !key) {
-            reply({ type: 'command:error', command: 'stream:start', message: 'Enter the server address and save the stream key first.' } satisfies IpcEvent);
+          const destinations = readyDestinations();
+          if (destinations.length === 0) {
+            reply({ type: 'command:error', command: 'stream:start', message: 'Switch on a platform and save its stream key first.' } satisfies IpcEvent);
             return null;
           }
           wantFeed();
           feed.setWanted(true);
           streamWin?.webContents.invalidate();
-          return { type: 'stream:start', serverUrl: settings.serverUrl, streamKey: key };
+          return { type: 'stream:start', destinations };
         }
         if (m?.type === 'recording:start') {
           feed.setWanted(true);

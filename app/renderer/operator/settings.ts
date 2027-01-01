@@ -1,5 +1,6 @@
 import { renderAiSettings } from './settingsAi';
 /** Settings window: General, Stream, Output, Audio, Video, Hotkeys, Advanced. Changes apply at once. */
+import { clearTypedKeys, initDestinations, renderDestinations } from './streamDestinations';
 import { initChurchSetup } from './churchSetup';
 import { CHURCH_PROFILE } from '../../../config/churchProfile';
 import { listBackgrounds } from '../../../render/backgrounds';
@@ -120,12 +121,7 @@ export function syncSettings(): void {
 
   const info = ctx.info;
   if (info) {
-    setVal('serverUrl', info.serverUrl);
-    $('keyState').textContent = info.hasStreamKey
-      ? info.keyStorage === 'secure'
-        ? t('op.set.keyState.secure')
-        : t('op.set.keyState.session')
-      : t('op.set.keyState.none');
+    renderDestinations();
     $('goNote').textContent = t('op.set.recordingsTo', { dir: info.recordingsDir });
     const enc = $<HTMLSelectElement>('videoEncoder');
     if (document.activeElement !== enc) enc.value = info.videoEncoder;
@@ -160,6 +156,7 @@ export function initSettings(): void {
   initChurchSetup();
   buildLook();
   renderAiSettings($('aiSettingsSection'));
+  initDestinations($('destinations'));
   const dlg = $<HTMLDialogElement>('settingsDialog');
   const targetOf = (el: HTMLElement) => el.dataset.t as 'screen' | 'stream';
 
@@ -169,26 +166,12 @@ export function initSettings(): void {
   });
   dlg.addEventListener('close', () => {
     pendingAction = null;
-    const url = $<HTMLInputElement>('serverUrl').value;
-    if (ctx.info && url !== ctx.info.serverUrl) void api.setServerUrl(url);
-    $<HTMLInputElement>('streamKey').value = '';
+    clearTypedKeys();
   });
 
   registerActs({
     layout: (el) => sendStudio({ type: 'SET_CHANNEL_LAYOUT', target: targetOf(el), layout: el.dataset.v as ViewLayout }),
     side: (el) => sendStudio({ type: 'SET_CAMERA_SIDE', target: targetOf(el), cameraSide: el.dataset.v as 'left' | 'right' }),
-    'key-save': async () => {
-      const input = $<HTMLInputElement>('streamKey');
-      await api.setServerUrl($<HTMLInputElement>('serverUrl').value);
-      const r = await api.setStreamKey(input.value);
-      input.value = ''; // the window never keeps the key
-      note(r.stored ? t('op.set.keySaved') : r.keyStorage === 'session' ? t('op.set.keySession') : t('op.set.keyFirstSave'));
-    },
-    'key-forget': async () => {
-      if (!confirm(t('op.set.keyForgotConfirm'))) return;
-      await api.forgetStreamKey();
-      note(t('op.set.keyForgot'), 5000);
-    },
     'audio-refresh': () => refreshAudio(),
     'open-recordings': () => api.openRecordingsFolder(),
     'projector-reopen': () => api.reopenProjector(),
@@ -210,7 +193,6 @@ export function initSettings(): void {
   dlg.addEventListener('change', (e) => {
     const el = e.target as HTMLInputElement;
     switch (el.id) {
-      case 'serverUrl': void api.setServerUrl(el.value); break;
       case 'videoEncoder': void api.setVideoEncoder(el.value === 'x264' ? 'x264' : 'auto'); break;
       case 'audioDevice': void api.setAudioDevice(el.value || null); break;
       case 'cameraDevice': void api.setCameraDevice(el.value || null); break;

@@ -304,18 +304,7 @@
           <p class="hint">Changes in Settings apply straight away.</p>
         </div>
 
-        <div class="set-pane" data-pane="stream" hidden>
-          <label class="field">Server address
-            <input id="serverUrl" type="text" placeholder="rtmps://…" autocomplete="off" spellcheck="false">
-          </label>
-          <label class="field">Stream key
-            <span class="row"><input id="streamKey" type="password" placeholder="Paste key, then Save key" autocomplete="off" spellcheck="false">
-            <button data-act="key-save" class="plain">Save key</button></span>
-          </label>
-          <p id="keyState" class="hint"></p>
-          <div class="row"><button data-act="key-forget" class="plain">Forget saved key</button></div>
-          <p class="hint">The key is kept by the program and is never shown again after you save it.</p>
-        </div>
+        <div class="set-pane" data-pane="stream" hidden><div id="destinations"></div></div>
 
         <div class="set-pane" data-pane="output" hidden>
           <p class="hint" id="goNote"></p>

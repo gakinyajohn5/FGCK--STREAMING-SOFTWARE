@@ -24,7 +24,8 @@ class MockEncoder implements EncoderRunner {
   /** How the next launches of the stream behave: 'fail' exits at once, 'ok' runs. */
   streamMode: 'fail' | 'ok' = 'fail';
   launch(spec: EncoderSpec, hooks: EncoderHooks): EncoderHandle {
-    const channel: 'stream' | 'recording' = spec.args.includes('flv') ? 'stream' : 'recording';
+    const channel: 'stream' | 'recording' = spec.args.includes('segment') ? 'recording' : 'stream';
+    const sender = spec.args.includes('flv'); // only the platform senders feel the network
     let alive = true;
     let timer: ReturnType<typeof setInterval> | null = null;
     const end = (code: number | null) => {
@@ -36,7 +37,7 @@ class MockEncoder implements EncoderRunner {
     const entry = { channel, hooks, stop: () => end(1) };
     this.launches.push(entry);
     setTimeout(() => {
-      if (channel === 'stream' && this.streamMode === 'fail') {
+      if (sender && this.streamMode === 'fail') {
         hooks.onLog(`Connection to rtmps://live.example.com/app/${KEY} failed (key ${KEY})`);
         end(1);
         return;
@@ -66,7 +67,8 @@ async function main(): Promise<void> {
   const mock = new MockEncoder();
   const runner = new StreamRunner(mock, { baseDelayMs: 40, maxDelayMs: 160, stallTimeoutMs: 5_000, stableAfterMs: 100, stopGraceMs: 200 }, () => undefined);
   const bridge = new IpcBridge(store, runner, {
-    streamInputArgs: ['-f', 'mpegts', '-i', 'udp://127.0.0.1:1'],
+    relayPorts: { youtube: 5101, facebook: 5102, tiktok: 5103, custom: 5104 },
+      streamInputArgs: ['-f', 'mpegts', '-i', 'udp://127.0.0.1:1'],
     recording: { directory: '/tmp/fgck-test', inputArgs: ['-f', 'mpegts', '-i', 'udp://127.0.0.1:2'], segmentSeconds: 600 },
   });
 
@@ -92,7 +94,7 @@ async function main(): Promise<void> {
 
   // ---- start recording and a stream that cannot connect
   operatorSend({ type: 'recording:start' });
-  operatorSend({ type: 'stream:start', serverUrl: 'rtmps://live.example.com/app', streamKey: KEY });
+  operatorSend({ type: 'stream:start', destinations: [{ id: 'custom', server: 'rtmps://live.example.com/app', key: KEY }] });
   const delays: number[] = [];
   const seen: RunnerStatus[] = [];
   runner.subscribe((s) => { seen.push(s); if (s.channel === 'stream' && s.state === 'backoff') delays.push(s.retryInMs); });

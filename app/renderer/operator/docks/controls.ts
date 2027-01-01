@@ -12,7 +12,7 @@ export function toggleStream(): void {
     return;
   }
   const info = ctx.info;
-  if (!info?.serverUrl || !info.hasStreamKey) {
+  if (!info?.hasStreamKey) {
     note(t('op.ctl.needKey'));
     openSettings('stream');
     return;

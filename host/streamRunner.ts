@@ -3,6 +3,7 @@ import { mkdirSync } from 'fs';
 import { join } from 'path';
 import { CHURCH_PROFILE } from '../config/churchProfile';
 import { isEncoderFailure, videoArgs, type VideoEncoder } from './encoders';
+import { PLATFORM_IDS, PLATFORMS, validServer, type Destination, type PlatformId } from './destinations';
 import { NO_METRICS, progressParser, StreamMeter, type ProgressSample, type StreamMetrics } from './streamMeter';
 
 export type RunnerChannel = 'stream' | 'recording';
@@ -15,12 +16,21 @@ export interface RunnerStatus {
   retryInMs: number;
   lastError: string | null; // always redacted
   metrics?: StreamMetrics; // set by getStatus, not pushed with events
+  /** Stream only: how each platform is doing. */
+  destinations?: DestinationStatus[];
+}
+
+export interface DestinationStatus {
+  id: PlatformId;
+  state: RunnerState;
+  lastError: string | null; // always redacted
 }
 
 /** Inputs must not use stdin: it is reserved for graceful shutdown. */
 export interface StreamConfig {
-  serverUrl: string;
-  streamKey: string;
+  destinations: Destination[];
+  /** A local port per platform, carrying the one encoded copy to each sender. */
+  relayPorts: Record<PlatformId, number>;
   inputArgs: string[];
 }
 
@@ -300,6 +310,11 @@ export class StreamRunner {
   private readonly listeners = new Set<(status: RunnerStatus) => void>();
   private readonly jobs: Record<RunnerChannel, SupervisedJob>;
 
+  private readonly relays = new Map<PlatformId, SupervisedJob>();
+  private relayPorts: Record<PlatformId, number> | null = null;
+  private readonly latest = new Map<PlatformId, number>(); // only the newest change to a platform counts
+  private readonly newJob: () => SupervisedJob;
+
   constructor(
     runner: EncoderRunner = new FfmpegRunner(),
     options: Partial<RunnerOptions> = {},
@@ -318,10 +333,32 @@ export class StreamRunner {
         }
       });
     };
+    const emitStream = () => emit(this.streamStatus());
+    this.newJob = () => new SupervisedJob('stream', runner, merged, emitStream, encoder);
     // Separate processes: a stream failure never interrupts the recording.
     this.jobs = {
-      stream: new SupervisedJob('stream', runner, merged, emit, encoder),
+      stream: new SupervisedJob('stream', runner, merged, emitStream, encoder),
       recording: new SupervisedJob('recording', runner, merged, emit, encoder),
+    };
+  }
+
+  /** One status for the Start button: live when the encoder runs and at least one platform is receiving. */
+  private streamStatus(): RunnerStatus {
+    const main = this.jobs.stream.getStatus();
+    const each = [...this.relays].map(([id, job]) => ({ id, status: job.getStatus() }));
+    const destinations = each.map(({ id, status }) => ({ id, state: status.state, lastError: status.lastError }));
+    if (main.state !== 'live') return { ...main, destinations };
+    const live = each.find((d) => d.status.state === 'live');
+    if (live) return { ...main, metrics: live.status.metrics ?? NO_METRICS, destinations };
+    const failing = each.find((d) => d.status.state === 'backoff');
+    return {
+      ...main,
+      state: failing ? 'backoff' : 'starting',
+      retryInMs: failing?.status.retryInMs ?? 0,
+      attempt: failing?.status.attempt ?? main.attempt,
+      lastError: failing?.status.lastError ?? main.lastError,
+      metrics: NO_METRICS,
+      destinations,
     };
   }
 
@@ -333,16 +370,40 @@ export class StreamRunner {
   }
 
   getStatus(channel: RunnerChannel): RunnerStatus {
-    return this.jobs[channel].getStatus();
+    return channel === 'stream' ? this.streamStatus() : this.jobs.recording.getStatus();
   }
 
   async startStream(config: StreamConfig): Promise<void> {
-    const server = config.serverUrl.trim().replace(/\/+$/, '');
-    const key = config.streamKey.trim();
     // Messages deliberately never echo the values.
-    if (!/^rtmps:\/\/\S+$/i.test(server)) throw new Error('Server URL must start with rtmps://');
-    if (!key || /\s/.test(key)) throw new Error('Stream key is empty or contains spaces');
-    await this.jobs.stream.start((encoder) => ({ args: [...encodeArgs(config.inputArgs, encoder), '-f', 'flv', `${server}/${key}`] }), [key]);
+    if (config.destinations.length === 0) throw new Error('Switch on at least one platform and save its stream key');
+    this.relayPorts = config.relayPorts;
+    const outputs = PLATFORM_IDS.map((id) => `[f=mpegts:onfail=ignore]udp://127.0.0.1:${config.relayPorts[id]}?pkt_size=1316`).join('|');
+    await this.jobs.stream.start((encoder) => ({ args: [...encodeArgs(config.inputArgs, encoder), '-map', '0:v', '-map', '0:a', '-f', 'tee', outputs] }));
+    await Promise.all(config.destinations.map((d) => this.setDestination(d.id, d)));
+  }
+
+  /** Starts, replaces or (null) stops one platform while the stream runs. The others are not touched. */
+  async setDestination(id: PlatformId, destination: Destination | null): Promise<void> {
+    const ports = this.relayPorts;
+    if (!ports) return;
+    const turn = (this.latest.get(id) ?? 0) + 1;
+    this.latest.set(id, turn);
+    const old = this.relays.get(id);
+    await old?.stop(); // stays in the list meanwhile, so a newer change also waits for it
+    if (this.latest.get(id) !== turn) return;
+    this.relays.delete(id);
+    if (!destination || this.relayPorts !== ports) return;
+    const server = destination.server.trim().replace(/\/+$/, '');
+    const key = destination.key.trim();
+    if (!validServer(id, server) || !key || /\s/.test(key)) throw new Error(`${PLATFORMS[id].name}: check the server address and stream key`);
+    const job = this.newJob();
+    this.relays.set(id, job);
+    const args = [
+      '-hide_banner', '-loglevel', 'warning', '-nostats', '-progress', 'pipe:1',
+      '-f', 'mpegts', '-i', `udp://127.0.0.1:${ports[id]}?fifo_size=1000000&overrun_nonfatal=1`,
+      '-c', 'copy', '-f', 'flv', `${server}/${key}`,
+    ];
+    await job.start(() => ({ args }), [key]);
   }
 
   async startRecording(config: RecordingConfig): Promise<void> {
@@ -363,8 +424,11 @@ export class StreamRunner {
     });
   }
 
-  stopStream(): Promise<void> {
-    return this.jobs.stream.stop();
+  async stopStream(): Promise<void> {
+    this.relayPorts = null;
+    const relays = [...this.relays.values()];
+    this.relays.clear();
+    await Promise.all([this.jobs.stream.stop(), ...relays.map((job) => job.stop())]);
   }
 
   stopRecording(): Promise<void> {

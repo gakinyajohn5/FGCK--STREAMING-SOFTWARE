@@ -13,10 +13,12 @@ const FILE = 'stream-key.bin';
 export class KeyVault {
   private memoryKey: string | null = null;
 
+  constructor(private readonly file = FILE) {}
+
   private path(): string {
     const dir = app.getPath('userData');
     mkdirSync(dir, { recursive: true });
-    return join(dir, FILE);
+    return join(dir, this.file);
   }
 
   private canEncrypt(): boolean {
