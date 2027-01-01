@@ -1,5 +1,6 @@
 import { ctx, on } from '../../core/ctx';
 import { liveSceneId } from '../scenes';
+import { initOverlays } from '../overlays';
 import { bannerDock } from './banner';
 import { camerasDock, watchCameras } from './cameras';
 import { emitDockEvent, makeWatcher } from './events';
@@ -26,5 +27,6 @@ export function initAddonDocks(): void {
     initAddonShell([camerasDock, preacherDock, tvGraphicsDock, bannerDock, layoutsDock, markersDock, rulesDock, healthDock], host);
     initClara(host);
     watchCameras();
+    initOverlays();
   }
 }

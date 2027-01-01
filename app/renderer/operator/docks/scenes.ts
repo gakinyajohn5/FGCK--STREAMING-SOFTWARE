@@ -680,6 +680,10 @@ function render(): void {
       list.splice(to, 0, from);
       save();
     };
+    if (s.type === 'media' || (s.type as string) === 'video-online') {
+      const muted = s.props.muted === true;
+      li.append(button(icon(muted ? 'mute' : 'speaker'), muted ? 'Unmute' : 'Mute', () => { if (!s.locked) setSourceProps(s.id, { muted: !muted }); }));
+    }
     li.append(
       button(icon(s.visible ? 'eye' : 'eyeOff'), s.visible ? 'Hide' : 'Show', () => { if (!s.locked) { s.visible = !s.visible; save(); } }),
       button(icon(s.locked ? 'lock' : 'unlock'), s.locked ? 'Unlock' : 'Lock', () => { s.locked = !s.locked; save(); }),
