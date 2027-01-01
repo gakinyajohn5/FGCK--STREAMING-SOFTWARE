@@ -623,5 +623,14 @@
   "op.lt.btn": "Lower thirds",
   "op.lt.tip": "Animated lower thirds: names and titles that slide in over the picture",
   "op.lt.source": "Animated Lower Thirds",
-  "op.lt.added": "Lower thirds are in the scene (on top). Use the panel window to show them."
+  "op.lt.added": "Lower thirds are in the scene (on top). Use the panel window to show them.",
+  "op.menu.apps": "Apps",
+  "op.apps.open": "Open Apps",
+  "op.apps.note": "These are separate apps and are not part of this one. Opening a download page needs internet.",
+  "op.apps.concat": "Video Editor (Concat)",
+  "op.apps.concatText": "A video editor.",
+  "op.apps.artcraftText": "A launcher for ArtCraft apps.",
+  "op.apps.byJub0t": "Made by its own developers (jub0t).",
+  "op.apps.byStorytold": "Made by its own developers (storytold).",
+  "op.apps.download": "Open download page"
 }

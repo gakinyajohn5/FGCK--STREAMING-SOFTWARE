@@ -14,7 +14,7 @@ import { addBlank, clearList, duplicateSlide, removeSlide } from './docks/slides
 import { applyProfile, backupNow, openManage, openPlan, removePlan, removeProfile, saveProfileFlow, savePlanFlow } from './plansProfiles';
 import { openSettings } from './settings';
 import { openMachineCheck, openTour } from './tour';
-import { openAbout, openCheck, openNotices, openShortcuts, openWords, toggleTestPattern } from './tools';
+import { openAbout, openApps, openCheck, openNotices, openShortcuts, openWords, toggleTestPattern } from './tools';
 
 async function toggleFullscreen(): Promise<void> {
   try {
@@ -137,6 +137,7 @@ export function initMenus(): void {
         { label: t('op.tools.blackStream'), checked: ctx.studio.stream.blackout, run: () => send({ type: 'APP_BLACKOUT', target: 'stream' }) },
       ],
     },
+    { label: () => t('op.menu.apps'), items: () => [{ label: t('op.apps.open'), run: openApps }] },
     {
       label: () => t('op.menu.help'),
       items: () => [

@@ -26,6 +26,7 @@ export const CH = {
   noticesStart: 'app:noticesStart',
   noticesStop: 'app:noticesStop',
   openRecordings: 'app:openRecordings',
+  openAppPage: 'app:openAppPage', // operator -> main (AppPageId)
   extras: 'app:extras', // main -> all windows (AppExtras)
   getExtras: 'app:getExtras',
   setExtras: 'app:setExtras', // operator -> main (PartialExtras)
@@ -234,6 +235,7 @@ export interface OperatorApi extends Partial<AiBridge> {
   startNotices(): Promise<void>;
   stopNotices(): Promise<void>;
   openRecordingsFolder(): Promise<void>;
+  openAppPage(id: AppPageId): Promise<void>;
   listMedia(): Promise<{ ok: true; value: MediaFile[] } | { ok: false; error: string }>;
   getScenes(): Promise<SceneCollection>;
   setScenes(collection: SceneCollection): Promise<SceneCollection>;
@@ -296,3 +298,10 @@ declare global {
     outputApi?: OutputApi;
   }
 }
+
+/** Other developers' apps. Only these official download pages can be opened from the Apps screen. */
+export const APP_PAGES = {
+  concat: 'https://github.com/jub0t/Concat/releases/latest',
+  artcraft: 'https://github.com/storytold/craft-launcher/releases/latest',
+} as const;
+export type AppPageId = keyof typeof APP_PAGES;

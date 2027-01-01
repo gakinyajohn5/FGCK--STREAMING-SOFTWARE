@@ -13,7 +13,7 @@ import { CHURCH_PROFILE } from '../../config/churchProfile';
 import { installChurch } from './church';
 import { FfmpegRunner, StreamRunner, type RunnerStatus } from '../../host/streamRunner';
 import { IpcBridge, type HostMediaConfig, type IpcEvent } from '../../host/ipcBridge';
-import { CH, type AppInfo, type MonitorInfo, type NoticeSettings } from '../shared/ipc';
+import { APP_PAGES, CH, type AppInfo, type MonitorInfo, type NoticeSettings } from '../shared/ipc';
 import { listAudioDevices } from './audioDevices';
 import { resolveFfmpegPath } from './ffmpegPath';
 import { checkForUpdates } from './updater';
@@ -355,6 +355,9 @@ async function boot(): Promise<void> {
     } catch (error) {
       return { ok: false as const, error: error instanceof Error ? error.message : 'Could not read the media folder' };
     }
+  });
+  handle(CH.openAppPage, async (id: unknown) => {
+    if (id === 'concat' || id === 'artcraft') await shell.openExternal(APP_PAGES[id]);
   });
   handle(CH.openRecordings, async () => {
     mkdirSync(recordingsDir, { recursive: true });

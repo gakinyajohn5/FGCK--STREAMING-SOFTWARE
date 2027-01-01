@@ -44,6 +44,7 @@ const api: OperatorApi = {
   startNotices: () => ipcRenderer.invoke(CH.noticesStart),
   stopNotices: () => ipcRenderer.invoke(CH.noticesStop),
   openRecordingsFolder: () => ipcRenderer.invoke(CH.openRecordings),
+  openAppPage: (id) => ipcRenderer.invoke(CH.openAppPage, id),
   listMedia: () => ipcRenderer.invoke(CH.listMedia),
   getScenes: () => ipcRenderer.invoke(CH.getScenes),
   setScenes: (collection) => ipcRenderer.invoke(CH.setScenes, collection),
