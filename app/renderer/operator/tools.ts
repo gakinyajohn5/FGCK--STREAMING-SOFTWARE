@@ -75,6 +75,9 @@ export function openAbout(): void {
   $('aboutText').textContent = t('op.about.text', { name: CHURCH_PROFILE.shortName, ver: ctx.info ? t('op.about.version', { v: ctx.info.version }) : '' });
   openDialog('aboutDialog');
 }
+export function openApps(): void {
+  openDialog('appsDialog');
+}
 export function openNotices(): void {
   renderNotices();
   openDialog('noticesDialog');
@@ -88,6 +91,7 @@ export function toggleTestPattern(): void {
 
 export function initTools(): void {
   registerActs({
+    'open-app': (el) => void api.openAppPage(el.dataset.app === 'concat' ? 'concat' : 'artcraft'),
     'dialog-close': (el) => closeDialog(el.dataset.d ?? ''),
     preflight: () => runCheck(),
     'panic-check': () => { cancelStinger(); panicClear(sendStudio); runCheck(); },
