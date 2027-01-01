@@ -14,6 +14,7 @@ export interface RemotePrefs {
 export interface RemoteServiceDeps {
   store: RemoteStore;
   church: string;
+  brand?: () => { name: string; logo: string };
   asset: (name: string) => Buffer | null;
   log: (message: string) => void;
   loadPrefs: () => unknown;
@@ -116,6 +117,7 @@ export class RemoteService {
       store: this.deps.store,
       preacher: () => this.preacher,
       church: this.deps.church,
+      brand: this.deps.brand,
       asset: this.deps.asset,
       port: this.deps.preferredPort ?? REMOTE_DEFAULT_PORT,
       log: this.deps.log,

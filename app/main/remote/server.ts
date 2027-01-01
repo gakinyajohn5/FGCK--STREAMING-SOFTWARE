@@ -69,6 +69,8 @@ export const DEFAULT_LIMITS: RemoteLimits = {
 export interface RemoteServerOptions {
   store: RemoteStore;
   church: string;
+  /** The church's name and logo. Readable without the PIN, so the sign-in screen can show them. */
+  brand?: () => { name: string; logo: string };
   /** Returns a built page file by name (for example "remote/remote.html"), or null. */
   asset: (name: string) => Buffer | null;
   /** Port to try first; if it is busy any free port is used. 0 = any free port. */
@@ -437,6 +439,10 @@ export class RemoteServer {
       res.setHeader('Location', '/remote');
       res.end();
       return;
+    }
+    if (path === '/brand') {
+      if (!this.bucket(this.pageBuckets, ip, this.limits.pageBurst, this.limits.pagesPerSecond).take(this.now())) return this.json(res, 429, { error: 'slow-down' });
+      return this.json(res, 200, this.opts.brand?.() ?? { name: this.opts.church, logo: '' });
     }
     const page = ROUTES[path];
     if (!page) return this.plain(res, 404, 'Not found');

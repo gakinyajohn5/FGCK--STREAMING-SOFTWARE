@@ -156,6 +156,20 @@ $('pinInput').addEventListener('keydown', (e) => {
   if ((e as KeyboardEvent).key === 'Enter') submitPin();
 });
 
+/** The church's own name and logo, from church setup. The page works without them. */
+async function showBrand(): Promise<void> {
+  try {
+    const brand = (await (await fetch('/brand')).json()) as { name?: string; logo?: string };
+    if (brand.name) $('brandName').textContent = brand.name;
+    const logo = $<HTMLImageElement>('brandLogo');
+    logo.hidden = !brand.logo;
+    if (brand.logo) logo.src = brand.logo;
+  } catch {
+    /* the product name stays */
+  }
+}
+void showBrand();
+
 takeCredentialsFromAddress();
 if (hasCredentials() && savedPin()) connect();
 else showGate('');

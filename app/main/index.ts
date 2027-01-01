@@ -12,7 +12,7 @@ import { extname } from 'path';
 import { pathToFileURL } from 'url';
 import { CHURCH_PROFILE } from '../../config/churchProfile';
 import { readPc } from '../shared/pcAudio';
-import { installChurch } from './church';
+import { churchBrand, installChurch } from './church';
 import { detectEncoder, ENCODER_NAMES, ffmpegProbe, type VideoEncoder } from '../../host/encoders';
 import { PLATFORM_IDS, PLATFORMS, validServer, type Destination, type PlatformId } from '../../host/destinations';
 import { FfmpegRunner, StreamRunner, type RunnerStatus } from '../../host/streamRunner';
@@ -278,6 +278,7 @@ async function boot(): Promise<void> {
   const remote: RemoteService = new RemoteService({
     store,
     church: CHURCH_PROFILE.shortName,
+    brand: churchBrand,
     asset: makeAssetLoader(join(__dirname, '..', 'renderer')),
     log,
     loadPrefs: () => readJson('remote.json'),

@@ -31,6 +31,12 @@ function write(c: ChurchSettings): void {
   renameSync(`${file()}.tmp`, file());
 }
 
+/** Name and logo as saved now, for pages outside the app window (the phone remote). */
+export function churchBrand(): { name: string; logo: string } {
+  const c = load();
+  return { name: c.churchName ?? c.shortName ?? '', logo: c.logo ?? '' };
+}
+
 /** Call once at start-up, before any window opens. A brand-new install is asked to set up. */
 export function installChurch(freshInstall: boolean): void {
   try { keepEarlierChurch(); } catch { log('Could not keep the earlier church details; they can be entered in Settings'); }

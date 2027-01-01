@@ -45,7 +45,7 @@ export function initDestinations(root: HTMLElement): void {
     const on = el('input', { type: 'checkbox' });
     const onLabel = el('label', { className: 'check' });
     onLabel.append(on, ` ${t('op.dest.on')}`);
-    const server = el('input', { type: 'text', autocomplete: 'off', spellcheck: false, placeholder: 'rtmps://…', readOnly: !!PLATFORMS[id].fixed });
+    const server = el('input', { type: 'text', autocomplete: 'off', spellcheck: false, placeholder: 'rtmps://…' });
     const key = el('input', { type: 'password', autocomplete: 'off', spellcheck: false, placeholder: t('op.dest.paste') });
     const show = el('button', { type: 'button', className: 'plain', textContent: t('op.dest.show') });
     const save = el('button', { type: 'button', className: 'plain', textContent: t('op.dest.save') });
@@ -77,7 +77,7 @@ export function initDestinations(root: HTMLElement): void {
       await api.forgetStreamKey(id);
       note(t('op.set.keyForgot'), 5000);
     };
-    box.append(el('legend', { textContent: PLATFORMS[id].name }), onLabel, field(t('op.dest.server'), server), field(t('op.dest.key'), key, show, save), state, forget, warn, status);
+    box.append(el('legend', { textContent: PLATFORMS[id].name }), onLabel, ...(PLATFORMS[id].fixed ? [] : [field(t('op.dest.server'), server)]), field(t('op.dest.key'), key, show, save), state, forget, warn, status);
     root.append(box);
   }
   api.onEvent((event) => {

@@ -38,3 +38,8 @@ header { display: flex; justify-content: space-between; gap: 10px; padding: 10px
 .list .n { min-width: 2.2em; font-weight: 800; color: var(--dim); }
 .list .sec { display: block; font-size: 12px; letter-spacing: .08em; color: var(--dim); }
 .list .txt { overflow-wrap: anywhere; }
+#brand { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px 0; }
+#brandLogo { width: 44px; height: 44px; object-fit: contain; }
+#brandName { font-weight: 800; font-size: 18px; overflow-wrap: anywhere; }
+#brand .by { font-size: 11px; color: var(--dim); }
+header .church { display: none; } header { justify-content: center; }
