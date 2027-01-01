@@ -127,6 +127,9 @@ export function syncSettings(): void {
         : t('op.set.keyState.session')
       : t('op.set.keyState.none');
     $('goNote').textContent = t('op.set.recordingsTo', { dir: info.recordingsDir });
+    const enc = $<HTMLSelectElement>('videoEncoder');
+    if (document.activeElement !== enc) enc.value = info.videoEncoder;
+    $('encoderNow').textContent = t('op.set.encoderNow', { name: info.encoderName });
     $('outSize').textContent = t('op.set.picSize', { w: info.streamWidth, h: info.streamHeight });
     $('outTool').textContent = info.ffmpegReady ? `${t('op.set.toolReady')}${info.feedRunning ? t('op.set.toolFeed') : ''}` : t('op.set.toolMissing');
     const proj = $<HTMLSelectElement>('projector');
@@ -208,6 +211,7 @@ export function initSettings(): void {
     const el = e.target as HTMLInputElement;
     switch (el.id) {
       case 'serverUrl': void api.setServerUrl(el.value); break;
+      case 'videoEncoder': void api.setVideoEncoder(el.value === 'x264' ? 'x264' : 'auto'); break;
       case 'audioDevice': void api.setAudioDevice(el.value || null); break;
       case 'cameraDevice': void api.setCameraDevice(el.value || null); break;
       case 'projector': void api.setProjectorDisplay(el.value === 'auto' ? null : el.value === 'window' ? -1 : Number(el.value)); break;

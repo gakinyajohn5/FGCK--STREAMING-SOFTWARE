@@ -290,6 +290,7 @@
   "op.set.forgetKey": "Forget saved key",
   "op.set.keyHint": "The key is kept by the program and is never shown again after you save it.",
   "op.set.recordingsTo": "Recordings go to: {dir}",
+  "op.set.encoderNow": "The next stream or recording will use: {name}",
   "op.set.picSize": "Stream picture size: {w} × {h}",
   "op.set.toolReady": "Video tool: ready.",
   "op.set.toolFeed": " Video feed running.",

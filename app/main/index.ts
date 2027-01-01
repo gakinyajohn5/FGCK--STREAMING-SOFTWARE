@@ -11,6 +11,7 @@ import { extname } from 'path';
 import { pathToFileURL } from 'url';
 import { CHURCH_PROFILE } from '../../config/churchProfile';
 import { installChurch } from './church';
+import { detectEncoder, ENCODER_NAMES, ffmpegProbe, type VideoEncoder } from '../../host/encoders';
 import { FfmpegRunner, StreamRunner, type RunnerStatus } from '../../host/streamRunner';
 import { IpcBridge, type HostMediaConfig, type IpcEvent } from '../../host/ipcBridge';
 import { CH, type AppInfo, type MonitorInfo, type NoticeSettings } from '../shared/ipc';
@@ -119,7 +120,10 @@ async function boot(): Promise<void> {
     streamInputArgs: feed.inputArgs('stream'),
     recording: { directory: recordingsDir, inputArgs: feed.inputArgs('recording'), segmentSeconds: 600 },
   };
-  const runner = new StreamRunner(new FfmpegRunner(ffmpegPath ?? 'ffmpeg'));
+  // Found in the background; anything started before it finishes uses the processor.
+  let gpuEncoder: VideoEncoder = 'libx264';
+  const chosenEncoder = (): VideoEncoder => (settings.videoEncoder === 'x264' ? 'libx264' : gpuEncoder);
+  const runner = new StreamRunner(new FfmpegRunner(ffmpegPath ?? 'ffmpeg'), {}, undefined, chosenEncoder);
   const bridge = new IpcBridge(store, runner, media);
   const notices = new NoticeController(store, () => pushInfo());
 
@@ -146,6 +150,8 @@ async function boot(): Promise<void> {
     keyStorage: vault.storage(),
     recordingsDir,
     cameraDeviceId: settings.cameraDeviceId,
+    videoEncoder: settings.videoEncoder,
+    encoderName: ENCODER_NAMES[chosenEncoder()],
     notices: settings.notices,
     noticesRunning: notices.isRunning(),
     ffmpegReady: ffmpegPath !== null,
@@ -287,6 +293,18 @@ async function boot(): Promise<void> {
   void remote.init();
 
   handle(CH.getInfo, () => buildInfo());
+  if (ffmpegPath) {
+    void detectEncoder(ffmpegProbe(ffmpegPath)).then((found) => {
+      gpuEncoder = found;
+      log(`Video encoder found: ${ENCODER_NAMES[found]}`);
+      pushInfo();
+    });
+  }
+  handle(CH.setEncoder, (choice: unknown) => {
+    settings.videoEncoder = choice === 'x264' ? 'x264' : 'auto';
+    saveSettings(settings);
+    pushInfo();
+  });
   handle(CH.listAudio, () => (ffmpegPath ? listAudioDevices(ffmpegPath) : []));
   handle(CH.setAudio, (name: string | null) => {
     settings.audioDevice = typeof name === 'string' && name ? name.slice(0, 300) : null;
