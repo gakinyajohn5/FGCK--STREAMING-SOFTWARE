@@ -127,9 +127,20 @@ export const activeScene = (): Scene => scene();
 export const selectedSource = (): Source | undefined => source();
 /** The camera switcher: changes only its own two sources in the live scene. Other unsent edits stay in Preview. */
 export function takeCamera(main: Source['props'] | null, pip: Source['props'] | null): void {
-  for (const c of [col, liveCol]) {
+  for (const c of [col, liveCol]) applyCamera(c, main, pip);
+  void window.studioApi?.setScenes(liveCol);
+  showDraft();
+  render();
+}
+/** Preview's scenes with the next camera in place, without changing anything. */
+export function previewScenes(main: Source['props'] | null, pip: Source['props'] | null): SceneCollection {
+  const copy = structuredClone(col);
+  if (main) applyCamera(copy, main, pip);
+  return copy;
+}
+function applyCamera(c: SceneCollection, main: Source['props'] | null, pip: Source['props'] | null): void {
     const sc = c.scenes.find((x) => x.id === liveCol.activeSceneId);
-    if (!sc) continue;
+    if (!sc) return;
     for (const [id, name, props] of [['switcher-cam', 'Switcher camera', main], ['switcher-pip', 'Switcher small picture', pip]] as const) {
       const at = sc.sources.findIndex((x) => x.id === id);
       if (!props) { if (at >= 0) sc.sources.splice(at, 1); continue; }
@@ -138,10 +149,6 @@ export function takeCamera(main: Source['props'] | null, pip: Source['props'] | 
       const words = sc.sources.findIndex(isWords);
       sc.sources.splice(words < 0 ? sc.sources.length : words, 0, item);
     }
-  }
-  void window.studioApi?.setScenes(liveCol);
-  showDraft();
-  render();
 }
 /** Puts new sources on TOP of the active scene (the end of the list) and selects the last one. Nothing else is touched. */
 export function addSources(list: Source[]): void {
