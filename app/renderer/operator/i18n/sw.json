@@ -551,5 +551,14 @@
   "op.pc.hint": "Hutuma kila sauti ya kompyuta hii kwenye stream na rekodi, pamoja na arifa. Kubadilisha hufanya pengo fupi.",
   "op.pc.on": "Sauti ya kompyuta inatumwa.",
   "op.pc.stopped": "Sauti ya kompyuta imekoma. Bonyeza kitufe kuiongeza tena.",
-  "op.pc.noListen": "Kusikiliza kumezimwa sauti ya kompyuta ikiwashwa, la sivyo ingesikika mara mbili."
+  "op.pc.noListen": "Kusikiliza kumezimwa sauti ya kompyuta ikiwashwa, la sivyo ingesikika mara mbili.",
+  "op.menu.apps": "Programu",
+  "op.apps.open": "Fungua Programu",
+  "op.apps.note": "Hizi ni programu tofauti na si sehemu ya programu hii. Kufungua ukurasa wa kupakua kunahitaji intaneti.",
+  "op.apps.concat": "Kihariri cha Video (Concat)",
+  "op.apps.concatText": "Programu ya kuhariri video.",
+  "op.apps.artcraftText": "Kizindua cha programu za ArtCraft.",
+  "op.apps.byJub0t": "Imetengenezwa na waundaji wake wenyewe (jub0t).",
+  "op.apps.byStorytold": "Imetengenezwa na waundaji wake wenyewe (storytold).",
+  "op.apps.download": "Fungua ukurasa wa kupakua"
 }

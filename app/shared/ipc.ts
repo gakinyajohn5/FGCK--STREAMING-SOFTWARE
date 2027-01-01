@@ -31,6 +31,7 @@ export const CH = {
   pcAudioArm: 'app:pcAudioArm', // operator -> main: next getDisplayMedia() carries computer sound
   pcAudioSet: 'app:pcAudioSet', // operator -> main (PcSettings)
   pcAudioData: 'app:pcAudioData', // operator -> main (Int16Array)
+  openAppPage: 'app:openAppPage', // operator -> main (AppPageId)
   extras: 'app:extras', // main -> all windows (AppExtras)
   getExtras: 'app:getExtras',
   setExtras: 'app:setExtras', // operator -> main (PartialExtras)
@@ -246,6 +247,7 @@ export interface OperatorApi extends Partial<AiBridge> {
   pcAudioArm(): Promise<{ ok: true } | { ok: false; error: string }>;
   pcAudioSet(settings: PcSettings): Promise<void>;
   pcAudioData(chunk: Int16Array): void;
+  openAppPage(id: AppPageId): Promise<void>;
   listMedia(): Promise<{ ok: true; value: MediaFile[] } | { ok: false; error: string }>;
   getScenes(): Promise<SceneCollection>;
   setScenes(collection: SceneCollection): Promise<SceneCollection>;
@@ -308,3 +310,10 @@ declare global {
     outputApi?: OutputApi;
   }
 }
+
+/** Other developers' apps. Only these official download pages can be opened from the Apps screen. */
+export const APP_PAGES = {
+  concat: 'https://github.com/jub0t/Concat/releases/latest',
+  artcraft: 'https://github.com/storytold/craft-launcher/releases/latest',
+} as const;
+export type AppPageId = keyof typeof APP_PAGES;

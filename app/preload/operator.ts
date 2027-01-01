@@ -48,6 +48,7 @@ const api: OperatorApi = {
   pcAudioArm: () => ipcRenderer.invoke(CH.pcAudioArm),
   pcAudioSet: (settings) => ipcRenderer.invoke(CH.pcAudioSet, settings),
   pcAudioData: (chunk) => ipcRenderer.send(CH.pcAudioData, chunk),
+  openAppPage: (id) => ipcRenderer.invoke(CH.openAppPage, id),
   listMedia: () => ipcRenderer.invoke(CH.listMedia),
   getScenes: () => ipcRenderer.invoke(CH.getScenes),
   setScenes: (collection) => ipcRenderer.invoke(CH.setScenes, collection),

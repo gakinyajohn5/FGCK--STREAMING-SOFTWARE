@@ -208,6 +208,8 @@ dialog { background: var(--panel); color: var(--text); border: 1px solid var(--e
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
 dialog h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
 dialog .field, dialog .check, dialog .row { margin-bottom: 8px; }
+.app-card { border: 1px solid var(--edge); border-radius: 3px; padding: 10px 12px; margin: 10px 0; }
+.app-card h3 { margin: 0; font-size: 13px; }
 dialog.settings { width: min(820px, 94vw); height: min(560px, 88vh); padding: 0; }
 .set-wrap { display: flex; height: 100%; }
 .set-nav { width: 150px; flex: none; background: var(--panel-2); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 6px 0; }
