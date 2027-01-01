@@ -1,3 +1,4 @@
+import { startIcons } from './core/iconize';
 import { PRODUCT_NAME } from '../../../config/churchProfile';
 import { initTour } from './tour';
 import { mountPlayerBar } from './core/playerBar';
@@ -81,6 +82,7 @@ function showChurchName(): void {
 }
 
 function injectIcons(): void {
+  startIcons();
   document.querySelectorAll<HTMLElement>('[data-icon]').forEach((el) => {
     el.innerHTML = icon(el.dataset.icon as IconName);
   });

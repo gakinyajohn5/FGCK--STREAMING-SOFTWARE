@@ -1,9 +1,9 @@
 /* Flat dark grey operator theme. Blue = selected / chosen. Red = live and recording only. */
 :root {
-  --bg: #1d1f26; --panel: #272a33; --panel-2: #323541; --ctl: #3c404d; --ctl-hover: #4a4f5e;
-  --line: #14161b; --edge: #454a59; --text: #f0f1f5; --muted: #a2a7b8;
-  --sel: #284cb8; --sel-soft: #1f2f63; --sel-ink: #ffffff;
-  --live: #e0392f; --live-soft: #3a1f1f; --ok: #4fbf7d; --warn: #e5a93a; --focus: #7db4ff;
+  --bg: #0d1022; --panel: #171b32; --panel-2: #20254a; --ctl: #2a2f52; --ctl-hover: #373d68;
+  --line: #07091a; --edge: #343a63; --text: #f4f5fb; --muted: #b4b9d6;
+  --sel: #4b55c4; --sel-soft: #2d3478; --sel-ink: #ffffff; --gold: #f5b83d; --go: #3ccf7a; --danger: #8f2a33;
+  --live: #ff5a66; --live-soft: #46202c; --ok: #3ccf7a; --warn: #f5b83d; --focus: #8fc0ff;
   color-scheme: dark;
   --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
@@ -593,3 +593,24 @@ body.extras-floating #topRow { margin-right: 0; }
 .src-box [data-c="e"], .src-box [data-c="w"] { top: calc(50% - 7px); width: 10px; height: 14px; cursor: ew-resize; }
 .src-box [data-c="n"] { top: 0; } .src-box [data-c="s"] { bottom: 0; }
 .src-box [data-c="w"] { left: 0; } .src-box [data-c="e"] { right: 0; }
+
+/* ---------- navy and gold theme: colours and shapes only, no layout or features ---------- */
+input, select, textarea { background: #11142a; border-radius: 6px; }
+input::placeholder, textarea::placeholder { color: #9aa0c4; }
+button { border-radius: 6px; }
+button.accent:hover, button.take:hover { background: #5a65d6; }
+button.take { background: var(--go); border-color: var(--go); color: #06210f; border-radius: 7px; }
+button.take:hover { background: #52dc8c; }
+#btnPanic { background: var(--danger); border-color: var(--danger); color: #fff; }
+#tabSongs[aria-selected="true"], #tabBible[aria-selected="true"], #tabMedia[aria-selected="true"], #tabBg[aria-selected="true"] { background: var(--gold); color: #1b1404; border-radius: 6px; border-bottom-color: transparent; }
+.dock { border: 1px solid var(--edge); border-radius: 9px; overflow: hidden; }
+.dock-h { background: var(--panel-2); border-top: 2px solid var(--gold); color: var(--text); font-weight: 600; height: 24px; }
+.menu-pop, dialog { border-radius: 9px; }
+.app-card { border-radius: 8px; }
+.seg { border-radius: 6px; }
+#bottomRow { gap: 4px; }
+#tabSongs, #tabBible, #tabMedia, #tabBg { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; padding: 4px 2px; font-size: 11px; justify-content: center; }
+.plist, .slides, .hk kbd { background: #11142a; }
+dialog.as { background: var(--bg); color: var(--text); border-color: var(--edge); }
+.as nav, .as-panel { background: var(--panel); border-color: var(--edge); }
+.as-tile { background: var(--ctl); border-color: var(--edge); }

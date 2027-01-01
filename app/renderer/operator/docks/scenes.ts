@@ -836,7 +836,7 @@ export function initScenes(): void {
       { label: 'Background', icon: 'image', run: () => addBuiltIn('background') },
     ]));
   });
-  $('sourceTools').append(builtIn, textButton('Split screen', addSplitScene), textButton('Church scenes', addChurchScenes));
+  $('sourceTools').append(builtIn, Object.assign(textButton('Split screen', addSplitScene), { className: 'plain split-screen' }), Object.assign(textButton('Church scenes', addChurchScenes), { className: 'plain church-scenes' }));
   document.getElementById('bibleOutput')?.addEventListener('change', (e) => setBibleOutput((e.target as HTMLSelectElement).value as Source['outputs']));
   const srcList = $('sources');
   $('sourceTools').append(button(icon('trash'), 'Delete the selected source', () => {
