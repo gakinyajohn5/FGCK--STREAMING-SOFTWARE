@@ -40,7 +40,7 @@ import { SourceSet } from './sourceLayers';
 import type { LayerEnv, NdiFrame, SetItem } from './sourceLayers';
 import { acquire, hubStats } from './mediaHub';
 import type { StreamHandle } from './mediaHub';
-import { LT_MS, STAGE_H, STAGE_W, MOVE_MS, readMoveSpeed, activeScene, drawList, isStripLayout, ltStyle, readWordsProps, sourceBox, wordsPlacement } from './sceneLayout';
+import { LT_MS, STAGE_H, STAGE_W, MOVE_MS, readMoveSpeed, activeScene, drawList, isStripLayout, ltStyle, readWordsProps, sourceBox, wordsPlacement, avoidCover, coverTransform, wordsOverride } from './sceneLayout';
 import type { Channel, MoveSpeed, Rect, WordsLayout } from './sceneLayout';
 import { profileColours, withAlpha } from './lowerThird';
 
@@ -172,7 +172,15 @@ export class StageComposer {
   private sMotion: string | null = null;
   private sPhoto: string | null = null;
 
+  /** Top of the TV lower third on this page (0-1), or null when none is showing. */
+  private coverTop: number | null = null;
+  private readonly onCover = (e: Event): void => {
+    this.coverTop = (e as CustomEvent<number | null>).detail;
+    this.render();
+  };
+
   constructor(private readonly host: HTMLElement, private readonly opts: ComposerOptions) {
+    window.addEventListener('tvg-cover', this.onCover);
     this.chan = opts.channel;
     const preview = opts.preview === true;
 
@@ -537,8 +545,11 @@ export class StageComposer {
     const full: Rect = { x: 0, y: 0, w: STAGE_W, h: STAGE_H };
     // The words source's own layout decides where the words go (a camera split only matters for `full`).
     const placement = hidden ? { rect: full, layout: 'full' as WordsLayout } : wordsPlacement(this.opts.showSources === false ? drawn.filter((x) => x.type !== 'camera') : drawn, wordsSrc);
-    const wordsBox = placement.rect;
-    const bgBox = bgSrc ? sourceBox(bgSrc) : full;
+    const wordsBox = hidden ? placement.rect : avoidCover(placement.rect, this.coverTop, isStripLayout(placement.layout));
+    let bgBox = bgSrc ? sourceBox(bgSrc) : full;
+    // Beside a split camera a full-screen background fills the other half instead of hiding behind the camera.
+    const beside = bgSrc && this.opts.showSources !== false && bgBox.w === STAGE_W && bgBox.h === STAGE_H ? wordsOverride(drawn) : null;
+    if (beside) bgBox = beside;
     const strip = !hidden && !!wordsSrc && isStripLayout(placement.layout);
     const hasWords = !!f.slide && f.slide.kind !== 'blank';
     if (strip) {
@@ -565,7 +576,8 @@ export class StageComposer {
       place(this.bgWrap, bgBox, bgSrc.opacity);
       const sx = bgBox.w / STAGE_W;
       const sy = bgBox.h / STAGE_H;
-      this.bgSurface.style.transform = sx === 1 && sy === 1 ? 'none' : `scale(${sx}, ${sy})`;
+      this.bgSurface.style.transform = beside ? coverTransform(beside) : sx === 1 && sy === 1 ? 'none' : `scale(${sx}, ${sy})`;
+      this.bgWrap.style.overflow = 'hidden';
     }
 
     // ---- scene sources in order
@@ -710,6 +722,7 @@ export class StageComposer {
     if (this.disposed) return;
     this.disposed = true;
     clearInterval(this.tickTimer);
+    window.removeEventListener('tvg-cover', this.onCover);
     if (this.holdTimer) clearTimeout(this.holdTimer);
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.player.stop();

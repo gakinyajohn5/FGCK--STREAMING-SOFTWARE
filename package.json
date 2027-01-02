@@ -19,6 +19,7 @@
     "test:offset": "node app/test/runAudioOffsetTest.mjs",
     "test:cleanup": "node app/test/runCleanupTest.mjs",
     "test:team": "esbuild app/main/team/hub.test.ts --bundle --platform=node --log-level=warning --outfile=build/hub.test.cjs && node build/hub.test.cjs && node app/test/runTeamRolesTest.mjs",
+    "test:layout": "node app/test/runSmartLayoutTest.mjs",
     "test:shared": "node app/renderer/shared/runLayoutUnit.mjs && node app/renderer/shared/runPhase2Unit.mjs",
     "test:voice": "node app/voice/runVoiceTest.mjs",
     "test:detect": "node app/detect/run-tests.mjs",

@@ -576,6 +576,7 @@ function sourceMenu(s: Source): MenuItem[] {
     sep(),
     { label: 'Properties', icon: 'gear', disabled: s.type === 'background', run: () => properties(s) },
     ...(controlsFor(s) ? [{ label: 'Live controls', icon: 'sliders' as const, disabled: s.locked, run: () => openControls(s) }] : []),
+    ...(isWords(s) ? [{ label: 'Reset words position', disabled: s.locked, run: () => { s.x = 0; s.y = 0; s.w = 1; s.h = 1; save(); } }] : []),
     { label: 'Rename', icon: 'rename', run: () => void rename(s) },
     { label: 'Duplicate', icon: 'copy', disabled: s.type === 'background', run: () => duplicate(s) },
     sep(),

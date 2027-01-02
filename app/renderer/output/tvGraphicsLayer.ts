@@ -8,5 +8,12 @@ export function initTvGraphicsLayer(root: HTMLElement, channel: 'screen' | 'stre
     frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none;z-index:50;color-scheme:normal';
     frame.src = `${url}?view=screen&out=${channel}`;
     root.append(frame);
+    // The graphics page says how much of the screen its lower third covers, so the words can make room.
+    const own = frame;
+    window.addEventListener('message', (e: MessageEvent) => {
+      const top = (e.data as { tvCover?: unknown } | null)?.tvCover;
+      if (e.source !== own.contentWindow || (top !== null && !(typeof top === 'number' && top > 0 && top < 1))) return;
+      window.dispatchEvent(new CustomEvent('tvg-cover', { detail: top }));
+    });
   });
 }

@@ -291,7 +291,9 @@ export function wordsPlacement(list: readonly Source[], words: Source | undefine
   if (!words) return { rect: stage, layout: 'full' };
   const layout = readWordsProps(words.props).layout;
   const box = sourceBox(words, baseW, baseH);
-  if (layout === 'full') return { rect: wordsOverride(list, baseW, baseH) ?? box, layout };
+  // Words the operator has moved or resized stay where they were put, even beside a split camera.
+  const moved = Math.abs(box.x) + Math.abs(box.y) + Math.abs(box.w - baseW) + Math.abs(box.h - baseH) > 1;
+  if (layout === 'full') return { rect: moved ? box : wordsOverride(list, baseW, baseH) ?? box, layout };
   return { rect: wordsRect(box, layout), layout };
 }
 
@@ -418,4 +420,23 @@ export function pairSources(before: readonly Movable[], after: readonly Movable[
     out[n] = i;
   });
   return out;
+}
+
+/**
+ * Keeps the words above a TV lower third. `coverTop` is where the graphic starts, as a fraction of the stage height.
+ * A strip moves up whole; other words get a shorter box (the text is fitted to it) and move up only if needed.
+ */
+export function avoidCover(r: Rect, coverTop: number | null, strip = false, baseH = STAGE_H): Rect {
+  if (coverTop === null) return r;
+  const limit = Math.max(baseH * 0.25, coverTop * baseH - 12);
+  if (r.y + r.h <= limit) return r;
+  const least = strip ? r.h : Math.min(r.h, baseH * 0.4);
+  const y = Math.max(0, Math.min(r.y, limit - least));
+  return { x: r.x, y, w: r.w, h: Math.min(r.h, limit - y) };
+}
+
+/** Fills `area` with the 16:9 background without stretching it; the spare edges are cut off. */
+export function coverTransform(area: Rect, baseW = STAGE_W, baseH = STAGE_H): string {
+  const s = Math.max(area.w / baseW, area.h / baseH);
+  return `translate(${(area.w - baseW * s) / 2}px, ${(area.h - baseH * s) / 2}px) scale(${s})`;
 }

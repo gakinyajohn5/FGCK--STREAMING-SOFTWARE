@@ -165,6 +165,23 @@
   window.addEventListener('load', () => {
     const fit = () => { if (isScreen) document.getElementById('obsScaler').style.transform = `scale(${innerWidth / 1920})`; };
     window.addEventListener('resize', fit); fit();
+    if (isScreen) {
+      // Tell the page around this one where the lower third starts (0-1 of the height), so words are not covered.
+      let last = null, sent = null;
+      setInterval(() => {
+        const root = document.getElementById('ltRoot');
+        let top = innerHeight;
+        if (root && root.classList.contains('show')) {
+          for (const el of root.querySelectorAll('*')) {
+            const r = el.getBoundingClientRect(), css = getComputedStyle(el);
+            if (r.height > 4 && r.width > 4 && r.height < innerHeight * 0.6 && r.top > innerHeight * 0.3 && r.top < top && css.visibility !== 'hidden' && css.opacity !== '0') top = r.top;
+          }
+        }
+        const now = top < innerHeight ? Math.round((top / innerHeight) * 100) / 100 : null;
+        if (now === last && now !== sent) { sent = now; parent.postMessage({ tvCover: now }, '*'); } // only once it has stopped moving
+        last = now;
+      }, 200);
+    }
     if (!isScreen) {
       const bar = document.createElement('div');
       bar.id = 'tvBar';
