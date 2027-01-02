@@ -92,7 +92,7 @@ export const camerasDock: AddonDock = {
     const unwatch = watch((rebuild) => { if (!closed) (rebuild ? build() : paint()); });
     const onKey = (e: KeyboardEvent) => {
       const m = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);
-      if (!m || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || typing() || dialogOpen()) return;
+      if (!m || e.defaultPrevented || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || typing() || dialogOpen()) return;
       e.preventDefault();
       pick(Number(m[1]) - 1);
     };

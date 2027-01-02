@@ -5,7 +5,7 @@ import { chooseDataFolder } from './dataFolder';
 import { PRODUCT_NAME } from '../../config/churchProfile';
 import { registerAiIpc } from '../ai/electronIo';
 import { allowCameraView, cameraViewWindow, closeCameraView } from './cameraView';
-import { app, BrowserWindow, desktopCapturer, dialog, ipcMain, screen, session, shell, webContents, type Display } from 'electron';
+import { app, BrowserWindow, desktopCapturer, dialog, ipcMain, screen, session, shell, webContents, type Display, Menu } from 'electron';
 import { join } from 'path';
 import { mkdirSync, readdirSync, statSync } from 'fs';
 import { extname } from 'path';
@@ -588,6 +588,8 @@ async function boot(): Promise<void> {
       },
     }),
   );
+  // No built-in Electron menu: its hidden shortcuts (reload, close, zoom) could hit during a service.
+  if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
   // Ctrl+Alt+S opens or closes the singers' stage window (until the operator screen has a button for it).
   operatorWin.webContents.on('before-input-event', (_event, input) => {
     if (input.type === 'keyDown' && input.control && input.alt && !input.shift && String(input.key).toLowerCase() === 's') {

@@ -9,7 +9,7 @@ import { registerActs } from './core/acts';
 import { refreshCameras } from './core/camera';
 import { openDialog } from './core/dialogs';
 import { $, api, ctx, esc, note, on, sendStudio, send } from './core/ctx';
-import { captureCombo, prettyCombo } from './core/hotkeys';
+import { captureCombo, prettyCombo, reserved } from './core/hotkeys';
 import { t, getLang, setLang } from './core/i18n';
 import { ACTIONS, prefs, resetHotkeys, resetLayout, savePrefs, type ActionId } from './core/prefs';
 import { listMotionBackgrounds } from './core/phase2bridge';
@@ -89,7 +89,9 @@ async function changeHotkey(id: ActionId): Promise<void> {
   renderHotkeys();
   const combo = await captureCombo();
   pendingAction = null;
-  if (combo) {
+  if (combo && reserved(combo)) {
+    note(`${prettyCombo(combo)} already has a fixed job. Choose another key.`, 4000);
+  } else if (combo) {
     const taken = ACTIONS.find((a) => a.id !== id && prefs.hotkeys[a.id].includes(combo));
     if (taken) {
       prefs.hotkeys[taken.id] = prefs.hotkeys[taken.id].filter((k) => k !== combo);

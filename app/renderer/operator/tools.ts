@@ -58,7 +58,17 @@ export function renderShortcutList(): void {
     const keys = prefs.hotkeys[a.id];
     return `${keys.length ? keys.map(prettyCombo).join(t('op.sc.or')) : t('op.sc.noKey')}: ${t(`op.hk.${a.id}`)}`;
   });
-  lines.push(t('op.sc.presets'), t('op.sc.dbl'), t('op.sc.right'));
+  lines.push(
+    t('op.sc.presets'), t('op.sc.dbl'), t('op.sc.right'),
+    'Ctrl + Z: undo a scene or source change. Ctrl + Y or Ctrl + Shift + Z: redo',
+    'Ctrl + Alt + S: open or close the singers’ stage window',
+    '1 to 5: choose a camera (Cameras dock or camera view open). Enter in camera view: take it. Escape: close it',
+    'Sources list: Delete removes. Ctrl + C copy, Ctrl + V paste, Ctrl + R reset, Ctrl + F fit, Ctrl + S stretch, Ctrl + D centre',
+    'Scenes list: Enter opens a scene, F2 renames it',
+    'Banner preview: arrow keys move it (Shift for bigger steps)',
+    'Lower third (Ctrl + Alt + your letter) and marker keys: set them in their own docks',
+    'Escape: close a menu or the big mixer',
+  );
   $('shortcuts').innerHTML = lines.map((t) => `<li>${esc(t)}</li>`).join('');
 }
 

@@ -553,6 +553,15 @@ function cameraLayer(env: LayerEnv): SourceLayer {
   let id: string | null = null;
   let timer = 0;
   el.appendChild(live.el);
+  // "Default" with no camera chosen elsewhere means the first camera on the computer.
+  let first = '';
+  let again: (() => void) | null = null;
+  const findFirst = () => {
+    void navigator.mediaDevices?.enumerateDevices().then((list) => {
+      const found = list.find((d) => d.kind === 'videoinput')?.deviceId ?? '';
+      if (found !== first) { first = found; again?.(); }
+    }).catch(() => undefined);
+  };
   const dropOld = () => {
     window.clearTimeout(timer);
     old?.dispose();
@@ -561,6 +570,7 @@ function cameraLayer(env: LayerEnv): SourceLayer {
   };
   // An unplugged camera is opened again when the devices change.
   const replug = () => {
+    findFirst();
     const video = live.el.querySelector('video');
     const track = (video?.srcObject as MediaStream | null)?.getVideoTracks()[0];
     if (id && track?.readyState !== 'live') {
@@ -569,11 +579,13 @@ function cameraLayer(env: LayerEnv): SourceLayer {
     }
   };
   navigator.mediaDevices?.addEventListener('devicechange', replug);
-  return {
+  findFirst();
+  const layer: SourceLayer = {
     el,
     update(src, box) {
+      again = () => layer.update(src, box);
       const cam = readCameraProps(src.props);
-      const want = cam.deviceId || env.defaultCamera() || '';
+      const want = cam.deviceId || env.defaultCamera() || first;
       const ms = Math.max(0, Math.min(2000, Number(src.props.fadeMs) || 0));
       if (id && want && want !== id) {
         // The old picture stays until the new one is playing, then cuts or fades.
@@ -607,6 +619,7 @@ function cameraLayer(env: LayerEnv): SourceLayer {
       live.dispose();
     },
   };
+  return layer;
 }
 
 function captureLayer(): SourceLayer {
