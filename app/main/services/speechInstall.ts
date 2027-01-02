@@ -67,6 +67,7 @@ export function installSpeech(ctx: SpeechContext): InstalledSpeech {
   });
   const svc = new SpeechService({
     online: online.transcribe,
+    onlineReady: () => saved.provider !== 'off' && !!saved.keys[saved.provider],
     onlineInfo: () => ({ provider: saved.provider, has: { deepgram: !!saved.keys.deepgram, assembly: !!saved.keys.assembly }, ...online.info }),
     feed: ctx.feed,
     tap,
@@ -117,6 +118,7 @@ export function installSpeech(ctx: SpeechContext): InstalledSpeech {
         return { ok: false, error: 'Could not save the online setting.' };
       }
       online.reset();
+      void svc.modelsChanged(); // opens the sound tap for online-only listening
       return { ok: true, value: { status: svc.status() } };
     }
     const c = parseSpeechControl(raw);
