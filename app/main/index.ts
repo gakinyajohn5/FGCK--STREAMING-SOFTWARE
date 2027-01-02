@@ -1,6 +1,8 @@
 import { initDockIpc } from './dockStore';
 import { installTvGraphics } from './services/tvGraphics';
 import { findLyrics } from './lyricsFinder';
+import { TeamService } from './team/service';
+import type { TeamControl } from '../shared/team';
 import { chooseDataFolder } from './dataFolder';
 import { PRODUCT_NAME } from '../../config/churchProfile';
 import { registerAiIpc } from '../ai/electronIo';
@@ -75,7 +77,7 @@ const FAKE_MIC_INPUT: string[] | undefined =
 
 async function boot(): Promise<void> {
   initDockIpc();
-  installTvGraphics();
+  const tvControl = installTvGraphics();
   registerAiIpc();
   if (!(await ensureActivated())) { app.exit(0); return; }
   app.setName(PRODUCT_NAME);
@@ -276,7 +278,29 @@ async function boot(): Promise<void> {
     }
     stageWin = null;
   };
+  const lookups = new Map<number, (answer: unknown) => void>();
+  let lookupNo = 0;
+  const team: TeamService = new TeamService({
+    store,
+    tv: tvControl,
+    church: () => CHURCH_PROFILE.churchName,
+    address: () => remote.info().url?.replace(/\/remote.*$/, '/team') ?? null,
+    lookup: (q) =>
+      new Promise((resolve) => {
+        const id = ++lookupNo;
+        lookups.set(id, resolve);
+        setTimeout(() => lookups.delete(id) && resolve(null), 5000);
+        operatorWin?.webContents.send('team:lookup', id, q);
+      }),
+  });
+  handle('team:control', (c: unknown) => team.control(c as TeamControl));
+  ipcMain.on('team:answer', (e, id: number, answer: unknown) => {
+    if (e.sender !== operatorWin?.webContents) return;
+    lookups.get(id)?.(answer);
+    lookups.delete(id);
+  });
   const remote: RemoteService = new RemoteService({
+    team: (...args) => team.api(...args),
     store,
     church: CHURCH_PROFILE.shortName,
     asset: makeAssetLoader(join(__dirname, '..', 'renderer')),

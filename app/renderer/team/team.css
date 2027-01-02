@@ -1,0 +1,8 @@
+body { margin: 0; padding: 12px; background: #0d1022; color: #f4f5fb; font: 16px system-ui, sans-serif; }
+input, select, button { font: inherit; box-sizing: border-box; width: 100%; margin: 4px 0; padding: 12px; border-radius: 8px; border: 1px solid #343a63; background: #2a2f52; color: inherit; }
+button:disabled { opacity: .4; }
+h1 { font-size: 20px; } h2 { font-size: 15px; }
+.row { display: flex; gap: 6px; }
+[hidden] { display: none !important; }
+#live { background: #171b32; border-radius: 8px; padding: 10px; min-height: 3em; white-space: pre-line; }
+#msg { position: sticky; bottom: 0; background: #0d1022; color: #f5b83d; }

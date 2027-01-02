@@ -24,6 +24,7 @@ export interface RemoteServiceDeps {
   openStageWindow: (url: string, displayId?: number) => void;
   closeStageWindow: () => void;
   openPreacherWindow?: (url: string) => void;
+  team?: import('./server').RemoteServerOptions['team'];
   isStageWindowOpen: () => boolean;
   lan?: () => LanAddress[];
   preferredPort?: number;
@@ -116,6 +117,7 @@ export class RemoteService {
     const server = new RemoteServer({
       store: this.deps.store,
       preacher: () => this.preacher,
+      team: this.deps.team,
       brand: () => ({ name: CHURCH_PROFILE.churchName, logo: CHURCH_PROFILE.logo ?? '' }),
       church: this.deps.church,
       asset: this.deps.asset,

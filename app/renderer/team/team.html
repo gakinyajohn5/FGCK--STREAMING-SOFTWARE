@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team helper</title>
+<link rel="stylesheet" href="/team.css">
+</head>
+<body>
+<section id="join">
+  <h1>Team helper</h1>
+  <input id="name" maxlength="30" placeholder="Your name" aria-label="Your name">
+  <input id="pin" inputmode="numeric" maxlength="6" placeholder="6-digit role PIN" aria-label="Role PIN">
+  <button id="go" type="button">Join</button>
+</section>
+<section id="desk" hidden>
+  <h1 id="who"></h1>
+  <div id="live"></div>
+  <div id="words" hidden>
+    <div class="row"><button type="button" data-nav="-1">Previous</button><button type="button" data-nav="1">Next</button></div>
+    <input id="q" placeholder="Search songs" aria-label="Search songs"><button id="find" type="button">Search</button>
+    <div id="songs"></div>
+    <div class="row"><select id="book" aria-label="Book"></select><input id="ch" type="number" min="1" placeholder="Chapter" aria-label="Chapter"><input id="v1" type="number" min="1" placeholder="From" aria-label="From verse"><input id="v2" type="number" min="1" placeholder="To" aria-label="To verse"></div>
+    <button id="verse" type="button">Send verses</button>
+  </div>
+  <div id="graphics" hidden>
+    <select id="preset" aria-label="Saved lower third"></select>
+    <input id="title" maxlength="80" placeholder="Name" aria-label="Name"><input id="sub" maxlength="120" placeholder="Title or second line" aria-label="Second line">
+    <div class="row"><button id="lower" type="button">Send lower third</button><button id="lowerHide" type="button">Hide it</button></div>
+    <input id="ticker" maxlength="200" placeholder="Scrolling message" aria-label="Scrolling message">
+    <div class="row"><button id="tick" type="button">Send message</button><button id="tickOff" type="button">Hide message</button></div>
+    <input id="mins" type="number" min="1" max="180" placeholder="Minutes" aria-label="Countdown minutes">
+    <div class="row"><button id="count" type="button">Start countdown</button><button id="countOff" type="button">Stop</button></div>
+    <div class="row"><button id="logoOn" type="button">Show logo</button><button id="logoOff" type="button">Hide logo</button></div>
+  </div>
+  <h2>My items</h2>
+  <div id="items"></div>
+</section>
+<p id="msg" role="status"></p>
+<script src="/team.js"></script>
+</body>
+</html>
