@@ -5,6 +5,8 @@ import { t } from './core/i18n';
 import { buildMenuBar, sep, showContextMenu, type MenuItem } from './core/menu';
 import { DOCK_IDS, prefs, resetLayout, savePrefs } from './core/prefs';
 import { dockAll } from './core/float';
+import { askText } from './core/dialogs';
+import { BUILT_IN, type DockPreset } from './core/dockPresetsModel';
 import { toggleDock } from './core/layout';
 import { lists, refreshLists, servicesApi } from './core/services';
 import { exitApp, toggleStudioMode } from './docks/controls';
@@ -26,11 +28,56 @@ async function toggleFullscreen(): Promise<void> {
 }
 export const fullscreen = (): void => void toggleFullscreen();
 
+function usePreset(preset: DockPreset): void {
+  dockAll();
+  for (const id of DOCK_IDS) prefs.docks[id] = preset.docks[id] === true;
+  prefs.sizes = { ...preset.sizes };
+  prefs.widths = { ...preset.widths };
+  prefs.activePreset = preset.name;
+  savePrefs();
+}
+
+const panelsNow = (name: string): DockPreset => ({ name, docks: { ...prefs.docks }, sizes: { ...prefs.sizes }, widths: { ...prefs.widths } });
+const taken = (name: string): boolean => [...BUILT_IN, ...prefs.presets].some((p) => p.name.toLowerCase() === name.toLowerCase());
+
+async function savePreset(): Promise<void> {
+  const name = (await askText('Save panels as a preset', 'Name', 'My panels'))?.trim().slice(0, 40);
+  if (!name) return;
+  if (BUILT_IN.some((p) => p.name.toLowerCase() === name.toLowerCase())) return note('Choose another name; that one is built in.', 4000);
+  prefs.presets = [...prefs.presets.filter((p) => p.name.toLowerCase() !== name.toLowerCase()), panelsNow(name)];
+  prefs.activePreset = name;
+  savePrefs();
+}
+
+async function renamePreset(): Promise<void> {
+  const old = prefs.activePreset;
+  const name = (await askText('Rename preset', 'Name', old))?.trim().slice(0, 40);
+  if (!name || name === old) return;
+  if (taken(name) && name.toLowerCase() !== old.toLowerCase()) return note('That name is already used.', 4000);
+  prefs.presets = prefs.presets.map((p) => (p.name === old ? { ...p, name } : p));
+  prefs.activePreset = name;
+  savePrefs();
+}
+
+function presetItems(): MenuItem[] {
+  const own = prefs.presets.some((p) => p.name === prefs.activePreset);
+  const item = (p: DockPreset): MenuItem => ({ label: `Panels: ${p.name}`, radio: true, checked: prefs.activePreset === p.name, disabled: prefs.locked, run: () => usePreset(p) });
+  return [
+    ...BUILT_IN.map(item),
+    ...prefs.presets.map(item),
+    { label: 'Save these panels as a preset…', run: () => void savePreset() },
+    { label: 'Rename this preset…', disabled: !own, run: () => void renamePreset() },
+    { label: 'Delete this preset', disabled: !own, run: () => { prefs.presets = prefs.presets.filter((p) => p.name !== prefs.activePreset); prefs.activePreset = ''; savePrefs(); } },
+  ];
+}
+
 function docksItems(): MenuItem[] {
   return [
     { label: 'Preview (Studio Mode)', checked: prefs.studioMode, run: toggleStudioMode },
     sep(),
     ...DOCK_IDS.map((id): MenuItem => ({ label: t(`op.dock.${id}`), checked: prefs.docks[id], disabled: prefs.locked, run: () => toggleDock(id) })),
+    sep(),
+    ...presetItems(),
     sep(),
     { label: t('op.docks.reset'), run: () => { dockAll(); resetLayout(); } },
     { label: 'Put floating panels back', run: dockAll },
