@@ -9,7 +9,7 @@ export interface TeamDeps {
   store: { getState(): StudioState; dispatch(e: AnyEvent): unknown; subscribe(listener: () => void): unknown };
   /** Songs and verses live in the studio window. */
   lookup(q: TeamLookup): Promise<unknown>;
-  tv: { presets(): Promise<{ id: string; name: string }[]>; show(id: string, title: string, sub: string): Promise<void>; hide(): Promise<void> };
+  tv: { presets(): Promise<{ id: string; name: string; picture?: string }[]>; create(from: string, name: string, title: string, sub: string): Promise<boolean>; show(id: string, title: string, sub: string): Promise<void>; hide(): Promise<void> };
   church(): string;
   address(): string | null;
 }
@@ -70,12 +70,13 @@ export class TeamService {
           },
         };
       }
+      case 'goto':
       case 'nav': {
-        const s = state(), list = signature(s), from = s.liveIndex, to = from + a.step;
+        const s = state(), list = signature(s), from = s.liveIndex, to = a.type === 'goto' ? a.index : from + a.step;
         if (!list || list !== this.approved) return 'Next and Previous work only inside a song or passage you sent and the Director allowed.';
-        if (to < 0 || to >= s.slides.length) return a.step > 0 ? 'This is the last slide.' : 'This is the first slide.';
+        if (to < 0 || to >= s.slides.length) return a.type === 'nav' && a.step > 0 ? 'This is the last slide.' : 'There is no such slide.';
         return {
-          summary: `${a.step > 0 ? 'Next' : 'Previous'}: slide ${to + 1} of ${s.slides.length}`,
+          summary: `${a.type === 'goto' ? 'Go to' : a.step > 0 ? 'Next' : 'Previous'}: slide ${to + 1} of ${s.slides.length}`,
           lines: s.slides[to].lines,
           run: async () => {
             if (signature(state()) !== list || state().liveIndex !== from) return null;
@@ -88,6 +89,24 @@ export class TeamService {
           },
         };
       }
+      case 'addSong':
+        return {
+          summary: `Add song: ${a.title}${a.artist ? ` — ${a.artist}` : ''}`,
+          lines: a.text.split('\n'),
+          run: async () => ((await this.deps.lookup({ kind: 'addSong', title: a.title, artist: a.artist, text: a.text })) ? async () => false : null),
+        };
+      case 'split':
+        return {
+          summary: a.on ? 'Split screen for the camera (goes to Preview in Studio Mode)' : 'Camera full screen (goes to Preview in Studio Mode)',
+          lines: [],
+          run: async () => ((await this.deps.lookup({ kind: 'split', on: a.on })) ? async () => false : null),
+        };
+      case 'newLower':
+        return {
+          summary: `New lower third to save (not shown): ${a.name}`,
+          lines: [a.title, a.sub].filter(Boolean),
+          run: async () => ((await this.deps.tv.create(a.from, a.name, a.title, a.sub)) ? async () => false : null),
+        };
       case 'ticker':
         return {
           summary: a.text ? 'Scrolling message' : 'Hide scrolling message',
@@ -223,6 +242,9 @@ export class TeamService {
       live: s.slides[s.liveIndex]?.lines ?? [],
       next: s.slides[s.liveIndex + 1]?.lines ?? [],
       canNav: !!s.slides.length && signature(s) === this.approved,
+      // Only a song or passage the helper was allowed to put up can be jumped around in.
+      slides: h.role === 'words' && signature(s) === this.approved ? s.slides.map((x) => x.lines.join(' / ')) : [],
+      liveIndex: s.liveIndex,
       ticker: s.overlays.tickerText,
       countdownOn: s.overlays.countdownEndMs > Date.now(),
       logo: s.overlays.logoCorner,
@@ -234,7 +256,7 @@ export class TeamService {
   /** Only what this role needs. */
   private async choices(role: Helper['role']): Promise<Record<string, unknown>> {
     if (role === 'words') return { books: BIBLE_BOOKS.map((b) => ({ id: b.id, name: b.name })) };
-    if (role === 'graphics') return { presets: (await this.deps.tv.presets()).map((p) => ({ id: p.id, name: p.name })) };
+    if (role === 'graphics') return { presets: (await this.deps.tv.presets()).map((p) => ({ id: p.id, name: p.name, picture: p.picture ?? '' })) };
     if (role === 'backgrounds') return { backgrounds: (await this.deps.lookup({ kind: 'backgrounds' })) ?? [] };
     return { cameras: (await this.deps.lookup({ kind: 'cameras' })) ?? [] };
   }
@@ -247,7 +269,7 @@ export class TeamService {
       pins: { ...this.hub.pins },
       paused: this.hub.paused,
       helpers: [...this.hub.helpers.values()].map((h) => ({ id: h.id, name: h.name, role: h.role, locked: h.locked, direct: h.direct, navDirect: h.navDirect, online: now - h.seen < 5000 })),
-      items: this.hub.items.slice(-20).map((i) => ({ id: i.id, name: i.name, summary: i.summary, lines: i.lines, status: i.status, canUndo: !!i.undo && i.kind !== 'lowerHide' })),
+      items: this.hub.items.slice(-20).map((i) => ({ id: i.id, name: i.name, summary: i.summary, lines: i.lines, status: i.status, canUndo: !!i.undo && !['lowerHide', 'addSong', 'split', 'newLower'].includes(i.kind) })),
     };
   }
 

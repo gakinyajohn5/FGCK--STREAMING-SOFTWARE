@@ -9,6 +9,7 @@ export type TeamLookup =
   | { kind: 'cameras' }
   | { kind: 'camera'; slot: number; frame: Frame }
   | { kind: 'cameraUndo'; slot: number; frame: Frame; before: CameraBefore }
+  | { kind: 'addSong'; title: string; artist: string; text: string } | { kind: 'split'; on: boolean }
   | { kind: 'search'; text: string } | { kind: 'slides'; action: { type: 'song'; id: string } | { type: 'verse'; book: string; chapter: number; from: number; to: number } };
 
 export type TeamControl =

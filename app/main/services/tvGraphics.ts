@@ -73,7 +73,19 @@ export function installTvGraphics() {
     timer ??= setInterval(() => { if (tv.visible()) tell(url); }, 3000);
   };
   return {
-    presets: async () => (await tv.start(), (tv.get().presets ?? []).map(({ id, name }) => ({ id, name }))),
+    presets: async () => {
+      void draw(await tv.start());
+      return (tv.get().presets ?? []).map(({ id, name }) => ({ id, name, picture: pictures.get(id)?.image ?? '' }));
+    },
+    /** Saves a copy of a design with new words. What is on screen does not change. */
+    create: async (from: string, name: string, title: string, sub: string) => {
+      await tv.start();
+      const list = tv.get().presets ?? [];
+      const base = list.find((p) => p.id === from);
+      if (!base || list.length >= 40 || list.some((p) => p.name === name)) return false;
+      tv.update({ savePreset: { name, design: { ...base.design, ltTitle: title, ltSub: sub } } });
+      return true;
+    },
     show: async (id: string, title: string, sub: string) => {
       await apply({ applyPreset: id });
       if (title || sub) await apply({ quick: { ...(title && { ltTitle: title }), ...(sub && { ltSub: sub }) } });

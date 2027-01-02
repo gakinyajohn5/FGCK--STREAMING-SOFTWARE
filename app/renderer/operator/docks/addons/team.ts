@@ -2,6 +2,7 @@
 import { BibleStore, songToSlides } from '../../../../../services/bibleStore';
 import { makeRef } from '../../../../../state/verseParser';
 import type { TeamBridge, TeamControl, TeamLookup, TeamView } from '../../../../shared/team';
+import { activeScene, setSourceProps } from '../scenes';
 import { listBackgrounds } from '../../../../../render/backgrounds';
 import { listMotionBackgrounds } from '../../../shared/motion';
 import { helperCamera, helperCameraUndo, helperCameras } from '../cameraSwitcher';
@@ -34,6 +35,17 @@ export function startTeam(): void {
     if (q.kind === 'search') {
       const songs = q.text ? (await bible.searchSongs(q.text, 15)).map((h) => h.song) : (await bible.listSongs()).slice(0, 15);
       return songs.map((s) => ({ id: s.id, title: s.title }));
+    }
+    if (q.kind === 'addSong') {
+      // Never replaces a song that is already saved.
+      const taken = (await bible.listSongs()).some((s) => s.title.trim().toLowerCase() === q.title.toLowerCase());
+      await bible.saveSong({ title: taken ? `${q.title} (from helper)` : q.title, text: q.text, author: q.artist });
+      return true;
+    }
+    if (q.kind === 'split') {
+      const cameras = activeScene().sources.filter((s) => s.type === 'camera' && !s.locked && s.props.layout !== 'pip');
+      cameras.forEach((s) => setSourceProps(s.id, { layout: q.on ? 'split' : 'full' }));
+      return cameras.length > 0;
     }
     const a = q.action;
     if (a.type === 'song') {

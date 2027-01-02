@@ -41,6 +41,14 @@ const act = (body: unknown): void => void call('/api/team/act', body).then((r) =
 
 const option = (v: string, label: string): HTMLOptionElement => new Option(label, v);
 
+let shownSlides = '';
+let designs: { id: string; name: string; picture: string }[] = [];
+function showChosen(): void {
+  const picture = designs.find((p) => p.id === value('preset'))?.picture ?? '';
+  $<HTMLImageElement>('chosen').src = picture;
+  $('chosen').hidden = !picture;
+}
+
 async function poll(): Promise<void> {
   if (!token) return;
   const s = await call('/api/team/state');
@@ -53,6 +61,20 @@ async function poll(): Promise<void> {
   $('words').hidden = s.role !== 'words';
   $('graphics').hidden = s.role !== 'graphics';
   document.querySelectorAll<HTMLButtonElement>('#desk button').forEach((b) => (b.disabled = s.paused || s.locked || (b.dataset.nav !== undefined && !s.canNav)));
+  const slides: string[] = s.slides ?? [];
+  const slideKey = JSON.stringify([slides, s.liveIndex, s.paused, s.locked]);
+  if (slideKey !== shownSlides) { // rebuilt only on change, so a tap is never lost
+    shownSlides = slideKey;
+    $('slides').replaceChildren(...slides.map((line, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `${i + 1}. ${line}`;
+      b.disabled = s.paused || s.locked;
+      if (i === s.liveIndex) b.setAttribute('aria-current', 'true');
+      b.onclick = () => act({ type: 'goto', index: i });
+      return b;
+    }));
+  }
   $('backgrounds').hidden = s.role !== 'backgrounds';
   $('camera').hidden = s.role !== 'camera';
   cameras = s.cameras ?? [];
@@ -60,7 +82,23 @@ async function poll(): Promise<void> {
   if (next !== lists) {
     lists = next;
     if (s.books) $('book').replaceChildren(...s.books.map((b: { id: string; name: string }) => option(b.id, b.name)));
-    if (s.presets) $('preset').replaceChildren(...s.presets.map((p: { id: string; name: string }) => option(p.id, p.name)));
+    if (s.presets) {
+      const select = $<HTMLSelectElement>('preset'), kept = select.value;
+      designs = s.presets;
+      select.replaceChildren(...designs.map((p) => option(p.id, p.name)));
+      if (designs.some((p) => p.id === kept)) select.value = kept;
+      $('pictures').replaceChildren(...designs.filter((p) => p.picture).map((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const img = document.createElement('img');
+        img.src = p.picture;
+        img.alt = p.name;
+        b.append(img, p.name);
+        b.onclick = () => { select.value = p.id; showChosen(); };
+        return b;
+      }));
+      showChosen();
+    }
     if (s.backgrounds) $('bg').replaceChildren(...s.backgrounds.map((b: { id: string; name: string }) => option(b.id, b.name)));
     if (s.cameras) {
       const chosen = value('cam');
@@ -106,6 +144,12 @@ $('count').onclick = () => act({ type: 'countdown', minutes: Number(value('mins'
 $('countOff').onclick = () => act({ type: 'countdown', minutes: 0 });
 $('logoOn').onclick = () => act({ type: 'logo', on: true });
 $('logoOff').onclick = () => act({ type: 'logo', on: false });
+$('preset').onchange = showChosen;
+$('splitOn').onclick = () => act({ type: 'split', on: true });
+$('splitOff').onclick = () => act({ type: 'split', on: false });
+$('web').onclick = () => void window.open(`https://duckduckgo.com/?q=${encodeURIComponent(`${value('sTitle')} ${value('sArtist')} lyrics`)}`, '_blank', 'noopener');
+$('addSong').onclick = () => act({ type: 'addSong', title: value('sTitle'), artist: value('sArtist'), text: value('sText') });
+$('build').onclick = () => act({ type: 'newLower', from: value('preset'), name: value('nName'), title: value('nTitle'), sub: value('nSub') });
 $('bgSend').onclick = () => act({ type: 'background', id: value('bg') });
 $('cam').onchange = loadFrame;
 $('camSend').onclick = () => act({ type: 'camera', slot: Number(value('cam')), zoom: Number(value('zoom')), x: Number(value('panX')), y: Number(value('panY')) });

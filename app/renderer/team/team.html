@@ -20,13 +20,33 @@
     <div class="row"><button type="button" data-nav="-1">Previous</button><button type="button" data-nav="1">Next</button></div>
     <input id="q" placeholder="Search songs" aria-label="Search songs"><button id="find" type="button">Search</button>
     <div id="songs"></div>
+    <h2>Slides (tap to show)</h2>
+    <div id="slides"></div>
+    <div class="row"><button id="splitOn" type="button">Camera split screen</button><button id="splitOff" type="button">Camera full</button></div>
+    <details>
+      <summary>Add a song</summary>
+      <input id="sTitle" maxlength="100" placeholder="Song title" aria-label="Song title"><input id="sArtist" maxlength="60" placeholder="Artist (optional)" aria-label="Artist">
+      <button id="web" type="button">Search online</button>
+      <textarea id="sText" rows="8" maxlength="6000" placeholder="Paste the words here" aria-label="Song words"></textarea>
+      <button id="addSong" type="button">Ask to add song</button>
+      <p>Only add words your church may use. A song licence may be needed.</p>
+    </details>
+    <h2>Bible</h2>
     <div class="row"><select id="book" aria-label="Book"></select><input id="ch" type="number" min="1" placeholder="Chapter" aria-label="Chapter"><input id="v1" type="number" min="1" placeholder="From" aria-label="From verse"><input id="v2" type="number" min="1" placeholder="To" aria-label="To verse"></div>
     <button id="verse" type="button">Send verses</button>
   </div>
   <div id="graphics" hidden>
+    <div id="pictures"></div>
     <select id="preset" aria-label="Saved lower third"></select>
+    <img id="chosen" alt="Preview of the chosen lower third" hidden>
     <input id="title" maxlength="80" placeholder="Name" aria-label="Name"><input id="sub" maxlength="120" placeholder="Title or second line" aria-label="Second line">
     <div class="row"><button id="lower" type="button">Send lower third</button><button id="lowerHide" type="button">Hide it</button></div>
+    <details>
+      <summary>Build a new lower third</summary>
+      <p>It copies the look of the design chosen above, with your words. It is saved, not shown.</p>
+      <input id="nName" maxlength="40" placeholder="Name for this design" aria-label="Design name"><input id="nTitle" maxlength="80" placeholder="Big line" aria-label="Big line"><input id="nSub" maxlength="120" placeholder="Second line" aria-label="Second line of the new design">
+      <button id="build" type="button">Ask to save design</button>
+    </details>
     <input id="ticker" maxlength="200" placeholder="Scrolling message" aria-label="Scrolling message">
     <div class="row"><button id="tick" type="button">Send message</button><button id="tickOff" type="button">Hide message</button></div>
     <input id="mins" type="number" min="1" max="180" placeholder="Minutes" aria-label="Countdown minutes">
