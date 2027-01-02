@@ -69,6 +69,8 @@ export const DEFAULT_LIMITS: RemoteLimits = {
 export interface RemoteServerOptions {
   store: RemoteStore;
   church: string;
+  /** Church name and logo for the phone page, read on each request so setup changes show. */
+  brand?: () => { name: string; logo: string };
   /** Returns a built page file by name (for example "remote/remote.html"), or null. */
   asset: (name: string) => Buffer | null;
   /** Port to try first; if it is busy any free port is used. 0 = any free port. */
@@ -422,6 +424,11 @@ export class RemoteServer {
 
     if (path === '/api/state' && method === 'GET') return this.apiState(req, res, ip, url);
     if (path === '/api/cmd' && method === 'POST') return this.apiCommand(req, res, ip);
+    // Open before the PIN on purpose: only the church's name and logo.
+    if (path === '/api/brand' && method === 'GET') {
+      if (!this.bucket(this.pollBuckets, ip, this.limits.pollBurst, this.limits.pollsPerSecond).take(this.now())) return this.json(res, 429, { error: 'slow' });
+      return this.json(res, 200, this.opts.brand?.() ?? { name: this.opts.church, logo: '' });
+    }
     if (path === '/api/preacher' && method === 'GET') {
       if (!this.bucket(this.pollBuckets, ip, this.limits.pollBurst, this.limits.pollsPerSecond).take(this.now())) return this.json(res, 429, { error: 'slow' });
       const who = this.authenticate(req, res, ip);

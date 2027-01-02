@@ -31,10 +31,23 @@ function setStatus(text: string, bad = false): void {
   status.classList.toggle('bad', bad);
 }
 
+/** The church's name and logo, shown before and after the PIN. */
+async function showBrand(): Promise<void> {
+  try {
+    const res = await fetch('/api/brand', { cache: 'no-store' });
+    if (!res.ok) return;
+    const { name, logo } = (await res.json()) as { name: string; logo: string };
+    document.title = `${name} Remote`;
+    document.querySelectorAll('[data-brand="name"]').forEach((e) => (e.textContent = name));
+    document.querySelectorAll<HTMLImageElement>('[data-brand="logo"]').forEach((img) => {
+      img.hidden = !logo;
+      if (logo) img.src = logo;
+    });
+  } catch { /* the page still works without it */ }
+}
+void showBrand();
+
 function draw(view: RemoteView): void {
-  $('church').textContent = view.church;
-  document.title = `${view.church} Remote`;
-  $('gateTitle').textContent = `${view.church} Remote`;
   setStatus(view.title ? `${view.title} · ${view.count} slides` : `${view.count} slides`);
   const cur = view.current;
   $('liveNo').textContent = cur ? `#${cur.n} of ${view.count}` : '';
