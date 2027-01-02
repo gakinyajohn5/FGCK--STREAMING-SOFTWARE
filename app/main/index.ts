@@ -17,7 +17,8 @@ import { detectEncoder, ENCODER_NAMES, ffmpegProbe, type VideoEncoder } from '..
 import { PLATFORM_IDS, PLATFORMS, validServer, type Destination, type PlatformId } from '../../host/destinations';
 import { FfmpegRunner, StreamRunner, type RunnerStatus } from '../../host/streamRunner';
 import { IpcBridge, type HostMediaConfig, type IpcEvent } from '../../host/ipcBridge';
-import { APP_PAGES, CH, type AppInfo, type MonitorInfo, type NoticeSettings } from '../shared/ipc';
+import { installApp } from './services/appInstall';
+import { CH, type AppInfo, type MonitorInfo, type NoticeSettings } from '../shared/ipc';
 import { listAudioDevices } from './audioDevices';
 import { resolveFfmpegPath } from './ffmpegPath';
 import { checkForUpdates } from './updater';
@@ -418,7 +419,8 @@ async function boot(): Promise<void> {
     }
   });
   handle(CH.openAppPage, async (id: unknown) => {
-    if (id === 'concat' || id === 'artcraft') await shell.openExternal(APP_PAGES[id]);
+    // Not awaited: a long download must not block the window.
+    if (id === 'concat' || id === 'artcraft') void installApp(id, operatorWin);
   });
   handle(CH.openRecordings, async () => {
     mkdirSync(recordingsDir, { recursive: true });
