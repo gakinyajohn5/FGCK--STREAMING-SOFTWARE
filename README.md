@@ -1,10 +1,10 @@
 # NodeFinity Church Studio
 
 
-**Setting up or something not working? Read [SETUP-AND-FIXES.md](SETUP-AND-FIXES.md).**
+**Something not working? Read [TROUBLESHOOTING.md](TROUBLESHOOTING.md).**
 A Windows desktop app (Electron) for showing songs and Scripture on the church projector and live stream, and for recording the service.
 
-- **Church operator:** read `READ-ME-FIRST.txt`.
+- **Church operator:** read the [Sunday guide](READ-ME-FIRST.txt) and [what is new](SUNDAY-GUIDE.txt).
 - **Developer:** read `DEVELOPER-NOTES.md`. Quick start: `npm install`, then `npm start` (or double-click `start.bat`).
 
 ## What you get

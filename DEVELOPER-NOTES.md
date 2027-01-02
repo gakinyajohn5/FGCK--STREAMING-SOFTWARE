@@ -55,3 +55,11 @@ The stream key goes window -> main once (write-only), is stored with `safeStorag
 ## Not tested (no Windows machine, no real stream target available)
 Real RTMPS publishing, DirectShow audio capture and device listing, fullscreen on a real second monitor / projector, GPU offscreen painting and high-DPI scaling, DPAPI key storage, the NSIS installer (needs Windows or wine), the installed app on Windows.
 Tested on Linux under a virtual display with the real app: windows, UI, Take Live, song/Bible, ticker/countdown, camera prompt (fake camera), power-cut restore, real recording to disk from the stream window, stream failure with real ffmpeg (backoff, projector unaffected, key not in DOM/log/files), plus the mock-encoder test.
+
+## Rules kept from older notes
+
+- Module contracts: changes to shared types need a note in the pull request.
+- Put the speech engine and models in app/resources/speech before building (GET-VOICE.ps1 does this).
+- Never put tokens, stream keys or the private licence key in the repository.
+- Before release, test on a computer that has never had your files: projector, sound, camera, recording, streaming, speech.
+- Older design notes and reports remain in Git history.
