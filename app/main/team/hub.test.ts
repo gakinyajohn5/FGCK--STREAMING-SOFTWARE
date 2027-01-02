@@ -49,3 +49,18 @@ void main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
+
+// Job 6: saved data and camera layout are always asked for, even from a helper who sends direct.
+void (async () => {
+  const hub = new TeamHub();
+  const w = hub.join('2.2.2.2', 'Bo', hub.pins.words) as Helper;
+  w.direct = true;
+  let ran = 0;
+  const prepared = async () => ({ summary: 's', lines: [], run: async () => (ran++, null) });
+  for (const action of [{ type: 'addSong', title: 't', artist: '', text: 'a\nb' }, { type: 'split', on: true }]) {
+    const item = (await hub.submit(w, parseAction(action)!, prepared)) as Item;
+    strictEqual(item.status, 'waiting');
+  }
+  strictEqual(ran, 0);
+  strictEqual(parseAction({ type: 'addSong', title: 't', artist: '', text: '' }), null);
+})();

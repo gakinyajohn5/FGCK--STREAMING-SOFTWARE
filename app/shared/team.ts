@@ -1,5 +1,5 @@
 /** Messages between the studio window and the main process for team roles. */
-export type TeamLookup = { kind: 'search'; text: string } | { kind: 'slides'; action: { type: 'song'; id: string } | { type: 'verse'; book: string; chapter: number; from: number; to: number } };
+export type TeamLookup = { kind: 'search'; text: string } | { kind: 'addSong'; title: string; artist: string; text: string } | { kind: 'split'; on: boolean } | { kind: 'slides'; action: { type: 'song'; id: string } | { type: 'verse'; book: string; chapter: number; from: number; to: number } };
 
 export type TeamControl =
   | { action: 'view' | 'askAll' }

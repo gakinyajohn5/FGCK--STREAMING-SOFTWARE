@@ -19,11 +19,19 @@ export type Action =
   | { type: 'lowerHide' }
   | { type: 'ticker'; text: string }
   | { type: 'countdown'; minutes: number }
-  | { type: 'logo'; on: boolean };
+  | { type: 'logo'; on: boolean }
+  | { type: 'goto'; index: number }
+  | { type: 'addSong'; title: string; artist: string; text: string }
+  | { type: 'split'; on: boolean }
+  | { type: 'newLower'; from: string; name: string; title: string; sub: string };
+/** These change what is saved or how cameras look, so the Director is always asked. */
+const ALWAYS_ASK: Action['type'][] = ['addSong', 'split', 'newLower'];
 
-const ALLOWED: Record<Role, Action['type'][]> = { words: ['song', 'verse', 'nav'], graphics: ['lower', 'lowerHide', 'ticker', 'countdown', 'logo'] };
+const ALLOWED: Record<Role, Action['type'][]> = { words: ['song', 'verse', 'nav', 'goto', 'addSong', 'split'], graphics: ['newLower', 'lower', 'lowerHide', 'ticker', 'countdown', 'logo'] };
 
 const text = (v: unknown, max: number): string | null => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : null);
+// A very long line would stop the song from showing, so each line is wrapped. Blank lines are kept.
+const wrap = (words: string): string => words.split('\n').map((line) => line.replace(/(.{1,120})(?:\s+|$)/g, '$1\n').replace(/\n$/, '')).join('\n');
 const int = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 
 /** A clean action, or null. Anything not listed (cameras, streaming, settings) does not exist here. */
@@ -31,6 +39,19 @@ export function parseAction(raw: unknown): Action | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const r = raw as Record<string, unknown>;
   switch (r.type) {
+    case 'goto':
+      return int(r.index, 0, 500) ? { type: 'goto', index: r.index } : null;
+    case 'addSong': {
+      const title = text(r.title, 100), artist = text(r.artist, 60);
+      const words = typeof r.text === 'string' ? r.text.replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim(): '';
+      return title && artist !== null && words && words.length <= 6000 ? { type: 'addSong', title, artist, text: wrap(words) } : null;
+    }
+    case 'split':
+      return typeof r.on === 'boolean' ? { type: 'split', on: r.on } : null;
+    case 'newLower': {
+      const from = text(r.from, 64), name = text(r.name, 40), title = text(r.title, 80), sub = text(r.sub, 120);
+      return from && name && title && sub !== null ? { type: 'newLower', from, name, title, sub } : null;
+    }
     case 'song': {
       const id = text(r.id, 100);
       return id ? { type: 'song', id } : null;
@@ -170,7 +191,7 @@ export class TeamHub {
     if (late) return late;
     const item: Item = { id: randomBytes(6).toString('hex'), helper: h.id, name: h.name, kind: action.type, summary: prepared.summary, lines: prepared.lines.slice(0, 12), status: 'waiting', at: this.now(), prepared };
     this.items = [...this.items, item].slice(-60);
-    const direct = action.type === 'nav' ? h.navDirect : h.direct;
+    const direct = !ALWAYS_ASK.includes(action.type) && (action.type === 'nav' || action.type === 'goto' ? h.navDirect : h.direct);
     if (direct && this.now() - this.lastDirector >= PRIORITY_MS) await this.send(item);
     return item;
   }

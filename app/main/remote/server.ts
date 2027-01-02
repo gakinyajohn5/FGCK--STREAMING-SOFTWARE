@@ -497,7 +497,8 @@ export class RemoteServer {
     let size = 0;
     req.on('data', (chunk: Buffer) => {
       size += chunk.length;
-      if (size > MAX_BODY) return void req.destroy();
+      // Song words from a helper need more room than a command.
+      if (size > (path === '/api/team/act' ? 16_000 : MAX_BODY)) return void req.destroy();
       chunks.push(chunk);
     });
     req.on('end', () => {

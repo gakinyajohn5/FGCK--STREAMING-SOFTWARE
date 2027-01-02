@@ -6,3 +6,12 @@ h1 { font-size: 20px; } h2 { font-size: 15px; }
 [hidden] { display: none !important; }
 #live { background: #171b32; border-radius: 8px; padding: 10px; min-height: 3em; white-space: pre-line; }
 #msg { position: sticky; bottom: 0; background: #0d1022; color: #f5b83d; }
+textarea { font: inherit; box-sizing: border-box; width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #343a63; background: #2a2f52; color: inherit; }
+button { min-height: 48px; }
+body { max-width: 560px; margin: 0 auto; }
+summary { padding: 12px 0; }
+#slides button { text-align: left; }
+#slides button[aria-current="true"] { border: 3px solid #f5b83d; }
+img { display: block; width: 100%; border-radius: 8px; }
+#pictures { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#pictures button { padding: 4px; }
