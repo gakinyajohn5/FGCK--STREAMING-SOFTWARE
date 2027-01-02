@@ -166,7 +166,7 @@ export const tvGraphicsDock: AddonDock = {
       designSig = '';
       paintDesigns(latest, shown);
     };
-    const paintDesigns = (items: { id: string; name: string }[], active: string) => {
+    const paintDesigns = (items: { id: string; name: string; picture?: string }[], active: string) => {
       latest = items; shown = active;
       if (selected && !items.some((x) => x.id === selected)) { selected = ''; onAir.disabled = true; preview.hidden = true; }
       const sig = JSON.stringify([items, active, selected]);
@@ -180,6 +180,13 @@ export const tvGraphicsDock: AddonDock = {
         del.title = `Delete ${d.name}`;
         del.setAttribute('aria-label', del.title);
         tile.append(pick, del);
+        if (d.picture) {
+          const picture = make('img', { src: d.picture, alt: `Picture of ${d.name}` });
+          tile.style.flexWrap = 'wrap';
+          picture.style.cssText = 'flex-basis:100%;width:100%;cursor:pointer';
+          picture.onclick = () => select(d.id);
+          tile.append(picture);
+        }
         return tile;
       }));
       if (!items.length) designs.append(make('p', { className: 'hint', textContent: 'No saved designs yet. Open the designer and press “Save Preset”.' }));
@@ -192,7 +199,7 @@ export const tvGraphicsDock: AddonDock = {
     const refresh = () => void api?.tvState?.().then((d) => {
       if (closed) return;
       problem.hidden = true;
-      paintDesigns(Array.isArray(d.savedDesigns) ? d.savedDesigns as { id: string; name: string }[] : [], String(d.activeDesign ?? ''));
+      paintDesigns(Array.isArray(d.savedDesigns) ? d.savedDesigns as { id: string; name: string; picture?: string }[] : [], String(d.activeDesign ?? ''));
       switches.forEach((x) => x.paint(d[x.key] === true));
       if (typeof d.qrData === 'string' && d.qrData !== seen && document.activeElement !== link) link.value = seen = d.qrData;
       // Hidden somewhere else (switch or designer): drop the ON mark here too.

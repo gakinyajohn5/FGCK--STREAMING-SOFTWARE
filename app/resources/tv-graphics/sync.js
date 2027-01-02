@@ -74,10 +74,12 @@
     : '#tvBar{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;gap:6px;padding:8px;background:#111;border:1px solid #555;border-radius:8px}#tvBar *{padding:6px 10px}' + look + '#tvBar input{width:170px!important;flex:none}#tvSaved{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:0!important}#tvNote{color:#3ccf7a}.toast,#toast{bottom:124px!important}';
   document.head.append(style);
 
-  let ready = false, applying = false, target = 'both', loaded = 0;
+  let ready = false, applying = false, target = 'both', loaded = 0, latestMain = [];
   // The designer's "Save Preset" list is copied to the main screen: saves, copies, imports and deletes.
   const snapshot = () => new Map(presets.map((p) => [String(p.name).trim().slice(0, 40), JSON.stringify(p.data)]));
   const sendPreset = (name, data) => post({ savePreset: { name, design: JSON.parse(data) } });
+  // The other direction: designs saved or deleted on the main screen also change the designer's list.
+  let mainSeen = new Map(), fromMain = null;
   const linkPresets = async (onMain) => {
     let known = snapshot();
     // Once only: bring over presets saved before this fix (not the untouched samples).
@@ -95,6 +97,25 @@
       for (const [name, data] of now) if (before.get(name) !== data) queue = queue.then(() => sendPreset(name, data));
       for (const name of before.keys()) if (!now.has(name)) queue = queue.then(() => post({ removePresetName: name }));
     };
+    fromMain = (list) => {
+      const now = new Map(list.map((p) => [p.name, JSON.stringify(p.design)]));
+      let changed = false;
+      for (const [name, json] of now) {
+        const at = presets.findIndex((p) => String(p.name).trim().slice(0, 40) === name);
+        if (at < 0) presets.push({ name, data: JSON.parse(json) });
+        else if (mainSeen.has(name) && mainSeen.get(name) !== json) presets[at] = { name: presets[at].name, data: JSON.parse(json) };
+        else continue;
+        changed = true;
+      }
+      // At 40 the app drops the oldest by itself, so nothing is removed here then.
+      if (list.length < 40) for (const name of mainSeen.keys()) {
+        const at = presets.findIndex((p) => String(p.name).trim().slice(0, 40) === name);
+        if (!now.has(name) && at >= 0) { presets.splice(at, 1); changed = true; }
+      }
+      mainSeen = now;
+      if (changed) { keep(); known = snapshot(); renderPresets(); }
+    };
+    fromMain(latestMain);
   };
 
   const apply = (msg) => {
@@ -213,6 +234,8 @@
         }));
       }
       apply(msg);
+      latestMain = msg.presets || [];
+      if (!isScreen) fromMain?.(latestMain);
       if (!isScreen && !ready) { ready = true; window.tvPublish(); void linkPresets(new Set((msg.presets || []).map((p) => p.name))); }
     };
   });
