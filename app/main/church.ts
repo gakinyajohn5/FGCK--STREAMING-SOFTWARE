@@ -2,6 +2,7 @@
 import { app, ipcMain } from 'electron';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { applyChurchShortcut } from './churchShortcut';
 import { USED_MARKS } from './dataFolder';
 import { log } from './log';
 import { applyChurch, cleanChurch, type ChurchSettings } from '../../config/churchProfile';
@@ -38,6 +39,7 @@ export function installChurch(freshInstall: boolean): void {
     try { write({ needsSetup: true }); } catch { /* asked again only if this can be saved */ }
   }
   applyChurch(load());
+  void app.whenReady().then(() => applyChurchShortcut(load()));
   ipcMain.on('church:get', (e) => { e.returnValue = load(); });
   ipcMain.handle('church:save', (_e, raw: unknown) => {
     const next = cleanChurch(raw);
@@ -46,6 +48,8 @@ export function installChurch(freshInstall: boolean): void {
     const old = load();
     // Existing installs keep their recordings folder; a new church gets its own.
     next.folder = old.folder ?? next.shortName;
-    try { write(next); return true; } catch { return false; }
+    try { write(next); } catch { return false; }
+    applyChurchShortcut(next);
+    return true;
   });
 }
