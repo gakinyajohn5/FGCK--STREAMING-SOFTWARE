@@ -61,6 +61,10 @@ export function parseTask(raw: unknown): AiTask | null {
       return text.trim() && text.length <= 600 ? { task: 'help', text } : null;
     case 'sermon':
       return text.trim() && text.length <= LIMITS.sermon ? { task: 'sermon', text } : null;
+    case 'songtitles': {
+      const text = typeof raw.text === 'string' ? raw.text.trim() : '';
+      return text && text.length <= 200 ? { task: 'songtitles', text } : null;
+    }
     case 'translate':
       return text.trim() && text.length <= LIMITS.translate && lang(raw.from) && lang(raw.to) && raw.from !== raw.to && (raw.content === 'song' || raw.content === 'verse')
         ? { task: 'translate', text, from: raw.from, to: raw.to, content: raw.content }

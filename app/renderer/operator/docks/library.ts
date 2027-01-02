@@ -1,4 +1,5 @@
 /** Library dock: songs and Bible search, song editor. Works offline from the local library. */
+import { createSongFinder, type Found } from './songFinder';
 import { CHURCH_PROFILE } from '../../../../config/churchProfile';
 import { BibleStore, songToSlides, type SongRecord, type VerseHit } from '../../../../services/bibleStore';
 import { parseCitation } from '../../../../state/verseParser';
@@ -120,11 +121,16 @@ async function bibleSearch(): Promise<void> {
     : `<li class="empty">${esc(t('op.bible.nothing'))}</li>`;
 }
 
-function openSong(song: SongRecord | null): void {
+let draftSource: Found['source'] | undefined;
+let openFinder: () => void = () => undefined;
+function openSong(song: SongRecord | null, draft?: Found): void {
   editingSong = song;
+  draftSource = draft?.source ?? song?.source;
+  $<HTMLInputElement>('songArtist').value = draft?.artist ?? song?.author ?? '';
+  $('songSource').textContent = draftSource ? `Source: ${draftSource.name} ${draftSource.url}` : '';
   $('songDialogTitle').textContent = song ? t('songDialog.editTitle') : t('songDialog.newTitle');
-  $<HTMLInputElement>('songTitle').value = song?.title ?? '';
-  $<HTMLTextAreaElement>('songText').value = song ? song.sections.map((s) => `${s.name}\n${s.lines.join('\n')}`).join('\n\n') : '';
+  $<HTMLInputElement>('songTitle').value = draft?.title ?? song?.title ?? '';
+  $<HTMLTextAreaElement>('songText').value = draft?.text ?? (song ? song.sections.map((s) => `${s.name}\n${s.lines.join('\n')}`).join('\n\n') : '');
   $('songDelete').hidden = !song;
   $<HTMLDialogElement>('songDialog').showModal();
 }
@@ -145,6 +151,11 @@ async function importBible(input: HTMLInputElement): Promise<void> {
 }
 
 export function initLibrary(): void {
+  openFinder = createSongFinder({
+    list: () => bible.listSongs(),
+    openSaved: (id) => void bible.getSong(id).then((s) => openSong(s ?? null)),
+    openEditor: (draft) => openSong(null, draft),
+  });
   registerActs({
     tab: (el) => {
       const which = el.dataset.tab ?? 'songs';
@@ -155,15 +166,13 @@ export function initLibrary(): void {
       }
       if (which === 'media') void refreshMedia();
     },
-    'song-new': () => openSong(null),
+    'song-new': () => openFinder(),
     'song-web': async () => {
       const q = $<HTMLInputElement>('songSearch').value.trim();
       if (!q) { note('Type the song title in the search box first.'); return; }
       const found = await window.studioApi?.lyricsFind($<HTMLSelectElement>('lyricSite').value, q);
       if (!found) return;
-      openSong(null);
-      $<HTMLInputElement>('songTitle').value = found.title || q;
-      $<HTMLTextAreaElement>('songText').value = found.text;
+      openSong(null, { title: found.title || q, artist: '', text: found.text, source: { name: found.site, url: found.url } });
     },
     'song-edit': async (el) => openSong((await bible.getSong(el.dataset.id ?? '')) ?? null),
     'song-add': async (el) => {
@@ -202,7 +211,12 @@ export function initLibrary(): void {
     void (async () => {
       const title = $<HTMLInputElement>('songTitle').value.trim();
       if (!title) return;
-      await bible.saveSong({ ...(editingSong ? { id: editingSong.id } : {}), title, text: $<HTMLTextAreaElement>('songText').value });
+      // One copy of the library is kept from before this feature first saves anything.
+      if (!(await window.dockApi?.load('songbackup'))) {
+        const ok = await window.dockApi?.save('songbackup', { songs: await bible.listSongs(), at: new Date().toISOString() });
+        if (!ok) note('The song backup could not be made. Your song is still being saved.');
+      }
+      await bible.saveSong({ ...(editingSong ? { id: editingSong.id } : {}), title, text: $<HTMLTextAreaElement>('songText').value, author: $<HTMLInputElement>('songArtist').value.trim(), source: draftSource });
       $<HTMLDialogElement>('songDialog').close();
       await renderSongs();
     })();

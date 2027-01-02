@@ -9,12 +9,8 @@
  * then `initSongSearch()` in operator.ts.
  */
 import { formatSections, htmlToText, previewSlides, tidySong } from '../../../ai/songText';
-import { aiReady, onAiStatus, refreshAiStatus } from '../../../ai/status';
-import type { Lang } from '../../../ai/types';
 import { L, bridge, el, esc, mountPoint, note } from '../../../ai/ui';
 import { bible } from './library';
-
-const stripFences = (s: string): string => s.replace(/^```[a-z]*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
 
 export function initSongSearch(opts: { root?: HTMLElement | null } = {}): void {
   const root = mountPoint('dock-song-search', L('ai.song.title'), opts.root);
@@ -39,27 +35,12 @@ export function initSongSearch(opts: { root?: HTMLElement | null } = {}): void {
     <textarea data-f="text" aria-label="${esc(L('ai.song.editor'))}" maxlength="60000"></textarea>
     <div class="ai-row">
       <button class="plain small" type="button" data-a="tidy">${esc(L('ai.song.tidy'))}</button>
-      <button class="plain small" type="button" data-a="aiClean" data-ai>${esc(L('ai.song.aiClean'))}</button>
       <button class="plain small" type="button" data-a="undo">${esc(L('ai.song.undo'))}</button>
       <button type="button" data-a="save">${esc(L('ai.song.save'))}</button>
     </div>
     <p class="ai-msg" role="status" data-f="msg"></p>
     <p class="ai-hint" data-f="slides"></p>
-    <ol class="ai-list" data-f="slideList"></ol>
-    <h3>${esc(L('ai.song.translateTo'))}</h3>
-    <div class="ai-row">
-      <label><select data-f="dir"><option value="en-sw">${esc(L('ai.song.en2sw'))}</option><option value="sw-en">${esc(L('ai.song.sw2en'))}</option></select></label>
-      <label><select data-f="kind"><option value="song">${esc(L('ai.song.kindSong'))}</option><option value="verse">${esc(L('ai.song.kindVerse'))}</option></select></label>
-      <button class="plain small" type="button" data-a="translate" data-ai>${esc(L('ai.song.translate'))}</button>
-    </div>
-    <div class="ai-cols" data-f="cols" hidden>
-      <label>${esc(L('ai.song.name'))}<input data-f="title2" type="text" maxlength="200" autocomplete="off"></label>
-      <span></span>
-      <textarea data-f="text2" aria-label="${esc(L('ai.song.translation'))}" maxlength="60000"></textarea>
-      <textarea data-f="mirror" aria-label="${esc(L('ai.song.editor'))}" readonly></textarea>
-    </div>
-    <div class="ai-row" data-f="saveTr" hidden><button class="plain small" type="button" data-a="saveTr">${esc(L('ai.song.saveTranslation'))}</button></div>
-    <p class="ai-hint" data-f="needAi" hidden>${esc(L('ai.song.needAi'))}</p>`,
+    <ol class="ai-list" data-f="slideList"></ol>`,
   );
   const q = el<HTMLInputElement>(root, '[data-f=q]');
   const results = el<HTMLElement>(root, '[data-f=results]');
@@ -71,11 +52,6 @@ export function initSongSearch(opts: { root?: HTMLElement | null } = {}): void {
   const msg = el<HTMLElement>(root, '[data-f=msg]');
   const slidesInfo = el<HTMLElement>(root, '[data-f=slides]');
   const slideList = el<HTMLElement>(root, '[data-f=slideList]');
-  const cols = el<HTMLElement>(root, '[data-f=cols]');
-  const title2 = el<HTMLInputElement>(root, '[data-f=title2]');
-  const text2 = el<HTMLTextAreaElement>(root, '[data-f=text2]');
-  const mirror = el<HTMLTextAreaElement>(root, '[data-f=mirror]');
-  const saveTr = el<HTMLElement>(root, '[data-f=saveTr]');
   const say = (s: string): void => {
     msg.textContent = s;
   };
@@ -85,18 +61,7 @@ export function initSongSearch(opts: { root?: HTMLElement | null } = {}): void {
     const sl = previewSlides(text.value);
     slidesInfo.textContent = sl.length ? L('ai.song.slides', { n: sl.length }) : '';
     slideList.innerHTML = sl.map((s) => `<li class="ai-card"><span class="v">${esc(s.section)}</span><span>${esc(s.lines.join(' / '))}</span></li>`).join('');
-    mirror.value = text.value;
   }
-  function paintAi(): void {
-    const ready = aiReady();
-    root.querySelectorAll<HTMLButtonElement>('[data-ai]').forEach((x) => {
-      x.disabled = !ready;
-    });
-    el<HTMLElement>(root, '[data-f=needAi]').hidden = ready;
-  }
-  onAiStatus(paintAi);
-  void refreshAiStatus(b);
-  paintAi();
   text.addEventListener('input', paintSlides);
 
   function setText(next: string): void {
@@ -139,27 +104,6 @@ export function initSongSearch(opts: { root?: HTMLElement | null } = {}): void {
     say(L('ai.song.saved'));
     note(L('ai.song.saved'));
     return saved ?? {};
-  }
-
-  async function ai(kind: 'lyrics' | 'translate'): Promise<string | null> {
-    if (!b.aiAsk) {
-      say(L('ai.song.needAi'));
-      return null;
-    }
-    if (!text.value.trim()) {
-      say(L('ai.song.needText'));
-      return null;
-    }
-    say(L('ai.song.working'));
-    const [from, to] = (el<HTMLSelectElement>(root, '[data-f=dir]').value.split('-') as Lang[]);
-    const content = el<HTMLSelectElement>(root, '[data-f=kind]').value === 'verse' ? 'verse' : 'song';
-    const r = await b.aiAsk(kind === 'lyrics' ? { task: 'lyrics', text: text.value } : { task: 'translate', text: text.value, from, to, content });
-    if (!r.ok) {
-      say(r.error);
-      return null;
-    }
-    say(r.provider ? L('ai.song.doneBy', { provider: r.provider }) : '');
-    return stripFences(r.text);
   }
 
   root.addEventListener('keydown', (e) => {
@@ -205,11 +149,6 @@ export function initSongSearch(opts: { root?: HTMLElement | null } = {}): void {
         }
         case 'tidy':
           return setText(tidySong(text.value));
-        case 'aiClean': {
-          const out = await ai('lyrics');
-          if (out) setText(out);
-          return;
-        }
         case 'undo':
           if (undoText !== null) {
             text.value = undoText;
@@ -224,20 +163,6 @@ export function initSongSearch(opts: { root?: HTMLElement | null } = {}): void {
           }
           return;
         }
-        case 'translate': {
-          const out = await ai('translate');
-          if (!out) return;
-          cols.hidden = false;
-          saveTr.hidden = false;
-          text2.value = out;
-          const suffix = el<HTMLSelectElement>(root, '[data-f=dir]').value === 'en-sw' ? ' (Kiswahili)' : ' (English)';
-          title2.value = title.value ? `${title.value}${suffix}` : '';
-          paintSlides();
-          return;
-        }
-        case 'saveTr':
-          await save(title2.value, text2.value);
-          return;
       }
     })();
   });

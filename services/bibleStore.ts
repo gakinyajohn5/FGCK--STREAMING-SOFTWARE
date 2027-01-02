@@ -217,6 +217,8 @@ export interface SongRecord {
   language: BibleLanguage | 'mixed';
   sections: SongSection[];
   author?: string;
+  /** Where the words came from. */
+  source?: { name: string; url: string };
   tags: string[];
   /** Id of the same song in the other language, for bilingual display. */
   pairedSongId?: string;
@@ -225,6 +227,7 @@ export interface SongRecord {
 }
 
 export interface SongInput {
+  source?: { name: string; url: string };
   id?: string;
   title: string;
   /** Raw lyrics text; parsed into sections. Ignored if `sections` is given. */
@@ -791,6 +794,7 @@ export class BibleStore {
       language: input.language ?? detectLanguage(cleanSections.flatMap((s) => s.lines).join(' ')),
       sections: cleanSections,
       author: input.author ?? existing?.author,
+      source: input.source ?? existing?.source,
       tags: input.tags ?? existing?.tags ?? [],
       pairedSongId: input.pairedSongId ?? existing?.pairedSongId,
       updatedAt: this.clock(),

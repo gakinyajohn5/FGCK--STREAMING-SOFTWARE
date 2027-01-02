@@ -71,6 +71,7 @@ const api: OperatorApi = {
   remoteControl: (control) => ipcRenderer.invoke(CH.remoteControl, control),
   onRemoteInfo: (listener) => subscribe<RemoteInfo>(CH.remoteInfo, listener),
   speechControl: (control) => ipcRenderer.invoke(CH.speechControl, control),
+  lyricsBrowse: (query) => ipcRenderer.invoke(CH.lyricsBrowse, query),
   lyricsFind: (site, query) => ipcRenderer.invoke(CH.lyricsFind, site, query),
   lowerThirdsInfo: () => ipcRenderer.invoke(CH.lowerThirdsInfo),
   lowerThirdsPanel: () => ipcRenderer.invoke(CH.lowerThirdsPanel),

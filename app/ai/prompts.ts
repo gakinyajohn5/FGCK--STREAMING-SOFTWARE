@@ -34,6 +34,12 @@ export function buildPrompt(task: AiTask): Prompt {
         user: task.text,
         maxTokens: 700,
       };
+    case 'songtitles':
+      return {
+        system: 'Suggest up to 5 real Christian or gospel songs matching the title, words or artist given, fixing spelling. Reply only with lines "Title | Artist". Leave the artist empty if unsure. Never write lyrics.',
+        user: task.text,
+        maxTokens: 200,
+      };
     case 'translate': {
       const what = task.content === 'song' ? 'song lyrics' : 'a Bible verse or short text';
       return {
