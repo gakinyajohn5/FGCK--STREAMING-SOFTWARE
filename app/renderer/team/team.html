@@ -33,6 +33,17 @@
     <div class="row"><button id="count" type="button">Start countdown</button><button id="countOff" type="button">Stop</button></div>
     <div class="row"><button id="logoOn" type="button">Show logo</button><button id="logoOff" type="button">Hide logo</button></div>
   </div>
+  <div id="backgrounds" hidden>
+    <select id="bg" aria-label="Background"></select>
+    <button id="bgSend" type="button">Send background</button>
+  </div>
+  <div id="camera" hidden>
+    <select id="cam" aria-label="Camera"></select>
+    <label>Zoom <input id="zoom" type="range" min="1" max="3" step="0.1" value="1"></label>
+    <label>Left / right <input id="panX" type="range" min="-1" max="1" step="0.1" value="0"></label>
+    <label>Up / down <input id="panY" type="range" min="-1" max="1" step="0.1" value="0"></label>
+    <button id="camSend" type="button">Send camera</button>
+  </div>
   <h2>My items</h2>
   <div id="items"></div>
 </section>

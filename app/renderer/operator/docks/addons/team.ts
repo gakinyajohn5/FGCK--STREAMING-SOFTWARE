@@ -2,6 +2,9 @@
 import { BibleStore, songToSlides } from '../../../../../services/bibleStore';
 import { makeRef } from '../../../../../state/verseParser';
 import type { TeamBridge, TeamControl, TeamLookup, TeamView } from '../../../../shared/team';
+import { listBackgrounds } from '../../../../../render/backgrounds';
+import { listMotionBackgrounds } from '../../../shared/motion';
+import { helperCamera, helperCameraUndo, helperCameras } from '../cameraSwitcher';
 import type { AddonDock } from './shell';
 
 const bridge = (): TeamBridge | undefined => (window as unknown as { teamApi?: TeamBridge }).teamApi;
@@ -21,6 +24,13 @@ export function startTeam(): void {
   started = true;
   const bible = new BibleStore();
   api.onLookup(async (q: TeamLookup) => {
+    if (q.kind === 'backgrounds') {
+      const still = (['sacred', 'worship', 'tunnels', 'verse'] as const).flatMap((c) => listBackgrounds(c as 'sacred')).map((b) => ({ id: b.id, name: b.name }));
+      return [...still, ...listMotionBackgrounds().map((m) => ({ id: m.bgId, name: m.name }))];
+    }
+    if (q.kind === 'cameras') return helperCameras();
+    if (q.kind === 'camera') return helperCamera(q.slot, q.frame);
+    if (q.kind === 'cameraUndo') return helperCameraUndo(q.slot, q.frame, q.before);
     if (q.kind === 'search') {
       const songs = q.text ? (await bible.searchSongs(q.text, 15)).map((h) => h.song) : (await bible.listSongs()).slice(0, 15);
       return songs.map((s) => ({ id: s.id, title: s.title }));
@@ -75,8 +85,8 @@ export const teamDock: AddonDock = {
       button(body, v.paused ? 'Resume all helpers' : 'Pause all helpers', { action: 'pause', on: !v.paused });
       button(body, 'Require approval for everyone', { action: 'askAll' });
       el(body, 'p', v.address ? `Helpers open: ${v.address}` : 'Turn on the phone remote in Settings > Stream first.');
-      for (const role of ['words', 'graphics'] as const) {
-        const p = el(body, 'p', `${role === 'words' ? 'Words' : 'Graphics'} PIN: ${v.pins[role]} `);
+      for (const [role, label] of [['words', 'Words'], ['graphics', 'Graphics'], ['backgrounds', 'Backgrounds'], ['camera', 'Camera']] as const) {
+        const p = el(body, 'p', `${label} PIN: ${v.pins[role]} `);
         button(p, 'New PIN', { action: 'newPin', role });
       }
       el(body, 'h4', 'Waiting');

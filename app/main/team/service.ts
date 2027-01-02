@@ -1,7 +1,7 @@
 /** Connects the team rules to the studio: runs approved actions, answers helpers and the Director's panel. */
 import type { StudioState } from '../../../types';
 import type { AnyEvent } from '../../shared/appEvents';
-import type { TeamControl, TeamLookup, TeamView } from '../../shared/team';
+import type { TeamControl, TeamLookup, TeamView, CameraBefore, TeamCamera } from '../../shared/team';
 import { BIBLE_BOOKS } from '../../../state/verseParser';
 import { parseAction, ROLES, TeamHub, type Action, type Helper, type Prepared } from './hub';
 
@@ -18,7 +18,7 @@ export type Reply = { status: number; body: unknown };
 
 const signature = (s: StudioState): string => s.slides.map((x) => x.id).join('|');
 /** What the audience can see. A change here that a helper did not make is the Director's. */
-const onScreen = (s: StudioState): string => JSON.stringify([signature(s), s.liveIndex, s.overlays, s.screen.blackout, s.stream.blackout, s.screen.blankText, s.stream.blankText]);
+const onScreen = (s: StudioState): string => JSON.stringify([signature(s), s.liveIndex, s.overlays, s.screen.bgId, s.stream.bgId, s.screen.blackout, s.stream.blackout, s.screen.blankText, s.stream.blankText]);
 
 export class TeamService {
   readonly hub = new TeamHub();
@@ -144,6 +144,40 @@ export class TeamService {
           },
         };
       }
+      case 'background': {
+        const list = (await this.deps.lookup({ kind: 'backgrounds' })) as { id: string; name: string }[] | null;
+        const found = list?.find((b) => b.id === a.id);
+        if (!found) return 'That background is not available.';
+        return {
+          summary: `Background: ${found.name}`,
+          lines: [],
+          run: async () => {
+            const before = { screen: state().screen.bgId, stream: state().stream.bgId };
+            this.dispatch({ type: 'SET_CHANNEL_BG', target: 'both', bgId: a.id });
+            return async () => {
+              if (state().screen.bgId !== a.id || state().stream.bgId !== a.id) return false;
+              this.dispatch({ type: 'SET_CHANNEL_BG', target: 'screen', bgId: before.screen });
+              this.dispatch({ type: 'SET_CHANNEL_BG', target: 'stream', bgId: before.stream });
+              return true;
+            };
+          },
+        };
+      }
+      case 'camera': {
+        const cams = (await this.deps.lookup({ kind: 'cameras' })) as TeamCamera[] | null;
+        const cam = cams?.find((c) => c.slot === a.slot);
+        if (!cam?.ready) return 'That camera is not connected.';
+        const frame = { zoom: a.zoom, x: a.x, y: a.y };
+        return {
+          summary: `Camera: ${cam.name}, zoom ${a.zoom.toFixed(1)}, ${a.x < 0 ? 'left' : a.x > 0 ? 'right' : 'centre'}${a.y < 0 ? ' up' : a.y > 0 ? ' down' : ''}`,
+          lines: [],
+          run: async () => {
+            const before = (await this.deps.lookup({ kind: 'camera', slot: a.slot, frame })) as CameraBefore | null;
+            if (!before) return null;
+            return async () => (await this.deps.lookup({ kind: 'cameraUndo', slot: a.slot, frame, before })) === true;
+          },
+        };
+      }
       case 'lowerHide':
         return { summary: 'Hide lower third', lines: [], run: async () => (await this.deps.tv.hide(), async () => false) };
     }
@@ -193,8 +227,16 @@ export class TeamService {
       countdownOn: s.overlays.countdownEndMs > Date.now(),
       logo: s.overlays.logoCorner,
       items: this.hub.items.filter((i) => i.helper === h.id).slice(-5).reverse().map((i) => ({ summary: i.summary, status: i.status })),
-      ...(h.role === 'words' ? { books: BIBLE_BOOKS.map((b) => ({ id: b.id, name: b.name })) } : { presets: (await this.deps.tv.presets()).map((p) => ({ id: p.id, name: p.name })) }),
+      ...(await this.choices(h.role)),
     };
+  }
+
+  /** Only what this role needs. */
+  private async choices(role: Helper['role']): Promise<Record<string, unknown>> {
+    if (role === 'words') return { books: BIBLE_BOOKS.map((b) => ({ id: b.id, name: b.name })) };
+    if (role === 'graphics') return { presets: (await this.deps.tv.presets()).map((p) => ({ id: p.id, name: p.name })) };
+    if (role === 'backgrounds') return { backgrounds: (await this.deps.lookup({ kind: 'backgrounds' })) ?? [] };
+    return { cameras: (await this.deps.lookup({ kind: 'cameras' })) ?? [] };
   }
 
   view(): TeamView {
