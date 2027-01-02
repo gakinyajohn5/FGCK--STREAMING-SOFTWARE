@@ -99,6 +99,7 @@ export interface KeyReply {
 export type AiTask =
   | { task: 'test' }
   | { task: 'lyrics'; text: string }
+  | { task: 'songtitles'; text: string }
   | { task: 'translate'; text: string; from: Lang; to: Lang; content: 'song' | 'verse' }
   | { task: 'sermon'; text: string }
   | { task: 'help'; text: string };

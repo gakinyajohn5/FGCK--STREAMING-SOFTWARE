@@ -24,13 +24,13 @@ export const EXTRACT = `(() => {
     const best = Math.max(0, ...found.map((f) => f.score));
     text = found.filter((f) => f.score >= best * 0.75).sort((a, b) => a.t.length - b.t.length)[0]?.t || '';
   }
-  return { title, text: text.replace(/\\r/g, '').replace(/\\n{3,}/g, '\\n\\n').trim().slice(0, 20000) };
+  return { title, url: location.href, site: location.hostname.replace(/^www\\./, ''), text: text.replace(/\\r/g, '').replace(/\\n{3,}/g, '\\n\\n').trim().slice(0, 20000) };
 })()`;
 
 let open: BrowserWindow | null = null;
 
 /** Shows the website. Resolves with the words when the operator chooses "Copy", or null if the window is closed. */
-export function findLyrics(site: unknown, query: unknown, parent: BrowserWindow | null): Promise<{ title: string; text: string } | null> {
+export function findLyrics(site: unknown, query: unknown, parent: BrowserWindow | null): Promise<{ title: string; text: string; site: string; url: string } | null> {
   const q = String(query ?? '').trim().slice(0, 120);
   if (!q) return Promise.resolve(null);
   // 'all' asks for the four sites at once; one key asks for that site only.
@@ -49,7 +49,11 @@ export function findLyrics(site: unknown, query: unknown, parent: BrowserWindow 
   win.webContents.session.setPermissionRequestHandler((_wc, _p, done) => done(false));
   return new Promise((resolve) => {
     const copy = async (): Promise<void> => {
-      const r = (await win.webContents.executeJavaScript(EXTRACT).catch(() => null)) as { title: string; text: string } | null;
+      if (/(^|\.)genius\.com$/.test(new URL(win.webContents.getURL()).hostname)) {
+        await dialog.showMessageBox(win, { message: 'Genius does not allow its words to be copied by apps. Choose another website, or read it in your own browser.' });
+        return;
+      }
+      const r = (await win.webContents.executeJavaScript(EXTRACT).catch(() => null)) as { title: string; text: string; site: string; url: string } | null;
       if (!r?.text) {
         await dialog.showMessageBox(win, { message: 'No words found. Highlight the words with your mouse, then press Copy again.' });
         return;
@@ -64,6 +68,9 @@ export function findLyrics(site: unknown, query: unknown, parent: BrowserWindow 
       { label: 'MORE WEBSITES ▶', click: () => void win.loadURL(search('web')).catch(() => undefined) },
       ...Object.entries(SITES).map(([key, host]) => ({ label: host.replace('.scaptedesigns', ''), click: () => void win.loadURL(search(key)).catch(() => undefined) })),
     ]));
+    win.webContents.on('did-fail-load', (_e, code, _d, _u, isMainFrame) => {
+      if (isMainFrame && code !== -3) void dialog.showMessageBox(win, { message: 'The website did not open. Check the internet, then try again.' });
+    });
     win.on('closed', () => { if (open === win) open = null; resolve(null); });
     void win.loadURL(search(String(site))).catch(() => undefined);
   });

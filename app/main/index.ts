@@ -437,6 +437,10 @@ async function boot(): Promise<void> {
   // Scenes and sources: validated here, saved, then sent to every window. Whole-collection replace.
   let scenes: SceneCollection = sanitizeScenes(readJson('scenes.json'));
   ipcMain.on('fgck:refocus', (e) => { const w = BrowserWindow.fromWebContents(e.sender); w?.blur(); w?.focus(); });
+  handle(CH.lyricsBrowse, async (query: unknown) => {
+    const q = String(query ?? '').trim().slice(0, 160);
+    if (q) await shell.openExternal(`https://duckduckgo.com/?q=${encodeURIComponent(`${q} lyrics`)}`);
+  });
   handle(CH.lyricsFind, (site: unknown, query: unknown) => findLyrics(site, query, BrowserWindow.getFocusedWindow()));
   handle(CH.setScenes, (collection: unknown) => {
     scenes = sanitizeScenes(collection);
