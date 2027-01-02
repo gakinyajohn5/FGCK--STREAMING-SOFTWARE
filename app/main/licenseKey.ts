@@ -1,2 +1,2 @@
 // Filled in by: node tools/license/make-keys.mjs  (the PUBLIC key only; safe to ship)
-export const LICENSE_PUBLIC_KEY = '';
+export const LICENSE_PUBLIC_KEY = "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtbQKq4XBNZSdw+LS4q18\nJSXooYmPvOKBnRYhetgq2lPSBjlmdX1GoN6GtrTHXqsX3BbKdjluYZkKJ8g/1fjT\nWAvbXV9aH96Nzazj+UskrVQIJJhkIidFJmgOal7xL0vyLWpDRDpDDxt67DGx4TEA\n//XUCTtPcEs5bxO6MZWYgZlTeL0fqjrnLSgc8eFlpZA9pJ0ZBEWAfe20APn1LO61\nGIV2s7UUh1b6Plbj9dcC7P2cOAFssrwSbmuBlQ7T6AqQj7WlgWHZKgcc0Gudrzvs\nMrOswM8xxv13MPPvYiM6fPvxbL+ClHNxAmJXvcopUor12Agu4q68H3AbMyAF1N44\nTwIDAQAB\n-----END PUBLIC KEY-----\n";
