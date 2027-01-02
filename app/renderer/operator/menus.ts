@@ -30,7 +30,7 @@ export const fullscreen = (): void => void toggleFullscreen();
 
 function usePreset(preset: DockPreset): void {
   dockAll();
-  for (const id of DOCK_IDS) prefs.docks[id] = preset.docks[id] === true;
+  for (const id of DOCK_IDS) prefs.docks[id] = preset.docks[id] ?? id === 'assist';
   prefs.sizes = { ...preset.sizes };
   prefs.widths = { ...preset.widths };
   prefs.activePreset = preset.name;

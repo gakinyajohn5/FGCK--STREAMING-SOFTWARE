@@ -552,6 +552,7 @@
   "op.bg.take": "Take",
   "op.bg.pending": "In Preview: {name}",
   "op.bg.takeTo": "Take to {where}",
+  "op.dock.assist": "Verses, Voice, Songs and Notes",
   "op.dock.voice": "Voice (listens for Bible verses)",
   "op.voice.title": "Voice",
   "op.det.title": "Verse detections",

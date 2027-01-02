@@ -19,8 +19,8 @@ export const PROVIDER_SITES: Record<ProviderId, string> = {
 };
 /** Suggestions only: model names change. "Detect models" asks the provider what the key can really use. */
 export const DEFAULT_MODELS: Record<ProviderId, string> = {
-  gemini: 'gemini-2.5-flash',
-  groq: 'llama-3.3-70b-versatile',
+  gemini: 'gemini-3.5-flash-lite',
+  groq: 'openai/gpt-oss-120b',
   openrouter: 'meta-llama/llama-3.3-70b-instruct:free',
   custom: '',
 };

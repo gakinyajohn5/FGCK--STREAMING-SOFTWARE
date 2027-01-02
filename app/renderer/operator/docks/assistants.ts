@@ -6,6 +6,9 @@ const TABS: [id: string, label: string][] = [
   ['dock-sermon-notes', 'Notes'],
 ];
 
+import { applyLayout, toggleDock } from '../core/layout';
+import { prefs } from '../core/prefs';
+
 export function initAssistants(): void {
   // Run after every dock has built itself.
   setTimeout(build, 0);
@@ -40,7 +43,16 @@ function build(): void {
     items.push({ tab, pane: el });
   }
   if (items.length === 0) return;
+  const close = document.createElement('button');
+  close.className = 'dock-x';
+  close.textContent = '×';
+  close.title = 'Hide this dock';
+  close.setAttribute('aria-label', 'Hide this dock');
+  close.style.marginLeft = 'auto';
+  close.onclick = () => { if (!prefs.locked) toggleDock('assist'); };
+  tabs.append(close);
   panel.append(tabs, body);
   row.append(panel);
   select(0);
+  applyLayout();
 }

@@ -8,13 +8,13 @@ export interface DockPreset {
 
 const SIZES = { left: 300, right: 300, bottom: 230 };
 const show = (...ids: string[]): DockPreset['docks'] =>
-  Object.fromEntries(['library', 'slides', 'types', 'sources', 'camera', 'layers', 'mixer', 'transitions', 'log', 'controls', 'voice'].map((id) => [id, ids.includes(id)]));
+  Object.fromEntries(['library', 'slides', 'types', 'sources', 'camera', 'layers', 'mixer', 'transitions', 'log', 'controls', 'voice', 'assist'].map((id) => [id, ids.includes(id)]));
 
 export const BUILT_IN: DockPreset[] = [
-  { name: 'Service', docks: show('library', 'slides', 'sources', 'camera', 'mixer', 'controls'), sizes: SIZES, widths: {} },
-  { name: 'Sermon', docks: show('library', 'slides', 'camera', 'mixer', 'voice'), sizes: SIZES, widths: {} },
-  { name: 'Media team', docks: show('library', 'sources', 'camera', 'mixer', 'transitions', 'controls', 'log'), sizes: SIZES, widths: {} },
-  { name: 'Everything', docks: show('library', 'slides', 'types', 'sources', 'camera', 'layers', 'mixer', 'transitions', 'log', 'controls', 'voice'), sizes: SIZES, widths: {} },
+  { name: 'Service', docks: show('library', 'slides', 'sources', 'camera', 'mixer', 'controls', 'assist'), sizes: SIZES, widths: {} },
+  { name: 'Sermon', docks: show('library', 'slides', 'camera', 'mixer', 'voice', 'assist'), sizes: SIZES, widths: {} },
+  { name: 'Media team', docks: show('library', 'sources', 'camera', 'mixer', 'transitions', 'controls', 'log', 'assist'), sizes: SIZES, widths: {} },
+  { name: 'Everything', docks: show('library', 'slides', 'types', 'sources', 'camera', 'layers', 'mixer', 'transitions', 'log', 'controls', 'voice', 'assist'), sizes: SIZES, widths: {} },
 ];
 
 const num = (v: unknown, fallback: number): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(120, Math.min(800, v)) : fallback);

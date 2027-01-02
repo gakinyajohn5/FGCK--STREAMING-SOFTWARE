@@ -3,8 +3,8 @@ import { STORE_ID } from '../../../../config/churchProfile';
 import { emit } from './ctx';
 import { cleanPresets, type DockPreset } from './dockPresetsModel';
 
-export type DockId = 'library' | 'slides' | 'types' | 'sources' | 'camera' | 'layers' | 'mixer' | 'transitions' | 'log' | 'controls' | 'voice';
-export const DOCK_IDS: DockId[] = ['library', 'slides', 'types', 'sources', 'camera', 'layers', 'mixer', 'transitions', 'log', 'controls', 'voice'];
+export type DockId = 'library' | 'slides' | 'types' | 'sources' | 'camera' | 'layers' | 'mixer' | 'transitions' | 'log' | 'controls' | 'voice' | 'assist';
+export const DOCK_IDS: DockId[] = ['library', 'slides', 'types', 'sources', 'camera', 'layers', 'mixer', 'transitions', 'log', 'controls', 'voice', 'assist'];
 export const DOCK_NAMES: Record<DockId, string> = {
   camera: 'Camera',
   library: 'Library (songs and Bible)',
@@ -17,6 +17,7 @@ export const DOCK_NAMES: Record<DockId, string> = {
   log: 'Service log',
   controls: 'Controls',
   voice: 'Voice (listens for Bible verses)',
+  assist: 'Verses, Voice, Songs and Notes',
 };
 
 export type ActionId =
@@ -84,7 +85,7 @@ function defaults(): Prefs {
   return {
     studioMode: true,
     statusBar: true,
-    docks: { library: true, slides: true, types: true, sources: true, camera: true, layers: false, mixer: true, transitions: true, log: true, controls: true, voice: false },
+    docks: { library: true, slides: true, types: true, sources: true, camera: true, layers: false, mixer: true, transitions: true, log: true, controls: true, voice: false, assist: true },
     locked: false,
     sizes: { ...DEFAULT_SIZES },
     liveView: 'screen',
