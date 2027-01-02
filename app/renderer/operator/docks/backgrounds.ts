@@ -28,6 +28,9 @@ export function renderBackgrounds(): void {
   const isSel = (id: string) => (target === 'both' ? s.screen.bgId === id && s.stream.bgId === id : s[target].bgId === id);
   document.querySelectorAll<HTMLElement>('[data-act="bg-target"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === target)));
   $('bgNote').textContent = ctx.extras.motion.enabled ? '' : t('op.bg.motionOff');
+  const speed = $('bgSpeed') as HTMLSelectElement;
+  speed.value = String(ctx.extras.motion.speed);
+  speed.onchange = () => void window.studioApi?.setExtras({ motion: { speed: Number(speed.value) } });
   const bar = $('bgBar');
   bar.hidden = !pending;
   if (pending) {

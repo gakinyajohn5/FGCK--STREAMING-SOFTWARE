@@ -4,7 +4,7 @@ import { FLAT, readTone, type Tone } from './tone';
 
 export interface AppExtras {
   transition: { kind: 'cut' | 'fade'; durationMs: number };
-  motion: { enabled: boolean; fps: 15 | 25 | 30 };
+  motion: { enabled: boolean; fps: 15 | 25 | 30; speed: number };
   mixer: { volume: number; muted: boolean } & Partial<Tone>; // volume 0-100; pan and EQ are Going out only
   bilingual: 'both' | 'first' | 'second';
   /** Per output: 'green' = plain green screen, 'transparent' = see-through page (needs a transparent window). */
@@ -19,7 +19,7 @@ export type PartialExtras = {
 
 export const DEFAULT_EXTRAS: AppExtras = {
   transition: { kind: 'fade', durationMs: 300 },
-  motion: { enabled: true, fps: 15 },
+  motion: { enabled: true, fps: 15, speed: 1 },
   mixer: { volume: 100, muted: false, ...FLAT },
   bilingual: 'both',
   output: { screen: 'normal', stream: 'normal' },
@@ -36,12 +36,13 @@ export function sanitizeExtras(raw: unknown, base: AppExtras = DEFAULT_EXTRAS): 
   const o = isRec(raw.output) ? raw.output : {};
   const mode = (v: unknown, b: OutputMode): OutputMode => (v === 'normal' || v === 'green' || v === 'transparent' ? v : b);
   const fps = m.fps === 15 || m.fps === 25 || m.fps === 30 ? m.fps : base.motion.fps;
+  const speed = typeof m.speed === 'number' && m.speed >= 0.25 && m.speed <= 3 ? m.speed : base.motion.speed;
   return {
     transition: {
       kind: t.kind === 'cut' || t.kind === 'fade' ? t.kind : base.transition.kind,
       durationMs: typeof t.durationMs === 'number' && Number.isFinite(t.durationMs) ? Math.max(0, Math.min(2000, Math.round(t.durationMs))) : base.transition.durationMs,
     },
-    motion: { enabled: typeof m.enabled === 'boolean' ? m.enabled : base.motion.enabled, fps },
+    motion: { enabled: typeof m.enabled === 'boolean' ? m.enabled : base.motion.enabled, fps, speed },
     mixer: {
       volume: typeof x.volume === 'number' && Number.isFinite(x.volume) ? Math.max(0, Math.min(100, Math.round(x.volume))) : base.mixer.volume,
       muted: typeof x.muted === 'boolean' ? x.muted : base.mixer.muted,
