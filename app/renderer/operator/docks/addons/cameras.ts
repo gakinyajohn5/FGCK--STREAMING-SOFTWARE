@@ -72,7 +72,8 @@ export const camerasDock: AddonDock = {
         name.onchange = () => { slot.name = name.value.trim() || `Camera ${i + 1}`; save(); build(); };
         const options: [string, string][] = [['', 'No device'], ...devices.map((d): [string, string] => [d.id, d.label])];
         if (slot.deviceId && !present.includes(slot.deviceId)) options.push([slot.deviceId, 'Saved device (unplugged)']);
-        box.append(title, video, name, select(options, slot.deviceId, (v) => { slot.deviceId = v; save(); build(); }));
+        box.append(title, video, name, select(options, slot.deviceId, (v) => { slot.deviceId = v; delete slot.frame; save(); build(); }));
+        if (slot.frame) box.append(make('button', { type: 'button', textContent: 'Reset framing', onclick: () => { delete slot.frame; save(); build(); message.textContent = 'Framing resets when you next Take this camera.'; } }));
         return box;
       });
       tiles.replaceChildren(...boxes);

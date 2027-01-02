@@ -545,6 +545,14 @@ function liveVideo(): LiveVideo {
   };
 }
 
+/** Moves a zoomed picture left/right and up/down (panX, panY from -1 to 1). Nothing moves without zoom. */
+export function framed(css: { filter: string; transform: string }, zoom: number, props: Record<string, unknown> | undefined): { filter: string; transform: string } {
+  const pan = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
+  const x = -pan(props?.panX) * (zoom - 1) * 50, y = -pan(props?.panY) * (zoom - 1) * 50;
+  if (!x && !y) return css;
+  return { filter: css.filter, transform: `translate(${x}%, ${y}%) ${css.transform === 'none' ? '' : css.transform}`.trim() };
+}
+
 function cameraLayer(env: LayerEnv): SourceLayer {
   const el = div();
   fill(el);
@@ -611,7 +619,7 @@ function cameraLayer(env: LayerEnv): SourceLayer {
       const place = cameraPlacement({ x: 0, y: 0, w: box.w, h: box.h }, cam.layout, cam.corner).camera;
       live.frame(place);
       // A half or a corner box is filled; a full box follows the source's own fit.
-      live.style(cam.layout === 'full' ? fitToCss(src.fit) : 'cover', cameraCss(cam));
+      live.style(cam.layout === 'full' ? fitToCss(src.fit) : 'cover', framed(cameraCss(cam), cam.zoom, src.props));
     },
     dispose() {
       navigator.mediaDevices?.removeEventListener('devicechange', replug);

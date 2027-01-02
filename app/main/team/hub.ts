@@ -4,8 +4,8 @@
  */
 import { randomBytes, randomInt } from 'node:crypto';
 
-export type Role = 'words' | 'graphics';
-export const ROLES: readonly Role[] = ['words', 'graphics'];
+export type Role = 'words' | 'graphics' | 'backgrounds' | 'camera';
+export const ROLES: readonly Role[] = ['words', 'graphics', 'backgrounds', 'camera'];
 export const EXPIRE_MS = 120_000;
 export const PRIORITY_MS = 5_000;
 const MAX_HELPERS = 12;
@@ -23,18 +23,22 @@ export type Action =
   | { type: 'goto'; index: number }
   | { type: 'addSong'; title: string; artist: string; text: string }
   | { type: 'split'; on: boolean }
-  | { type: 'newLower'; from: string; name: string; title: string; sub: string };
-/** These change what is saved or how cameras look, so the Director is always asked. */
+  | { type: 'newLower'; from: string; name: string; title: string; sub: string }
+  | { type: 'background'; id: string }
+  | { type: 'camera'; slot: number; zoom: number; x: number; y: number };
+/** These change what is saved or the screen layout, so the Director is always asked. */
 const ALWAYS_ASK: Action['type'][] = ['addSong', 'split', 'newLower'];
 
-const ALLOWED: Record<Role, Action['type'][]> = { words: ['song', 'verse', 'nav', 'goto', 'addSong', 'split'], graphics: ['newLower', 'lower', 'lowerHide', 'ticker', 'countdown', 'logo'] };
+const ALLOWED: Record<Role, Action['type'][]> = { words: ['song', 'verse', 'nav', 'goto', 'addSong', 'split'], graphics: ['newLower', 'lower', 'lowerHide', 'ticker', 'countdown', 'logo'], backgrounds: ['background'], camera: ['camera'] };
 
 const text = (v: unknown, max: number): string | null => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : null);
 // A very long line would stop the song from showing, so each line is wrapped. Blank lines are kept.
 const wrap = (words: string): string => words.split('\n').map((line) => line.replace(/(.{1,120})(?:\s+|$)/g, '$1\n').replace(/\n$/, '')).join('\n');
 const int = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 
-/** A clean action, or null. Anything not listed (cameras, streaming, settings) does not exist here. */
+const within = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && v >= min && v <= max;
+
+/** A clean action, or null. Anything not listed (streaming, settings) does not exist here. For cameras: only choosing one, zoom and framing. */
 export function parseAction(raw: unknown): Action | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const r = raw as Record<string, unknown>;
@@ -76,6 +80,12 @@ export function parseAction(raw: unknown): Action | null {
       return int(r.minutes, 0, 180) ? { type: 'countdown', minutes: r.minutes } : null;
     case 'logo':
       return typeof r.on === 'boolean' ? { type: 'logo', on: r.on } : null;
+    case 'background': {
+      const id = text(r.id, 100);
+      return id ? { type: 'background', id } : null;
+    }
+    case 'camera':
+      return int(r.slot, 0, 4) && within(r.zoom, 1, 3) && within(r.x, -1, 1) && within(r.y, -1, 1) ? { type: 'camera', slot: r.slot, zoom: r.zoom, x: r.x, y: r.y } : null;
     default:
       return null;
   }
@@ -118,7 +128,7 @@ export interface Item {
 const newPin = (): string => String(randomInt(0, 1_000_000)).padStart(6, '0');
 
 export class TeamHub {
-  pins: Record<Role, string> = { words: newPin(), graphics: newPin() };
+  pins: Record<Role, string> = { words: newPin(), graphics: newPin(), backgrounds: newPin(), camera: newPin() };
   paused = false;
   readonly helpers = new Map<string, Helper>();
   items: Item[] = [];

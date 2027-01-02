@@ -1,4 +1,5 @@
 /** Add a song: library first, then the website finder. Nothing is saved until Save is pressed in the editor. */
+import { parseSongFile } from '../../../ai/songText';
 import { matchSongs } from '../../../shared/songMatch';
 
 export interface Found { title: string; artist: string; text: string; source: { name: string; url: string } }
@@ -59,6 +60,43 @@ export function createSongFinder(deps: Deps): () => void {
     use({ title: found.title || title.input.value.trim(), artist: artist.input.value.trim(), text: found.text, source: { name: found.site, url: found.url } });
   }
 
+  /** Public-domain songs, listed and opened inside the app. The editor opens so the words can be checked. */
+  async function freeSongs(): Promise<void> {
+    if (needTitle() || offline()) return;
+    message.textContent = 'Searching public-domain songs (Wikisource)…';
+    let pages: string[];
+    try { pages = (await window.studioApi?.lyricsSearch(title.input.value.trim())) ?? []; }
+    catch { message.textContent = 'Could not reach Wikisource. Check the internet, then try again.'; return; }
+    results.replaceChildren(...pages.map((page) => {
+      const box = button(`${page}  ·  Wikisource`, () => void openPage(page));
+      box.style.cssText = 'display:block;width:100%;text-align:left;margin:4px 0';
+      return box;
+    }));
+    message.textContent = pages.length
+      ? 'Choose a page. Check the words before saving; your country or song licence rules still apply.'
+      : 'No public-domain song found. Import a file, search websites, or type the words.';
+  }
+
+  async function openPage(page: string): Promise<void> {
+    message.textContent = 'Getting the words…';
+    const found = await window.studioApi?.lyricsPage(page).catch(() => null);
+    if (!found) { message.textContent = 'No words found on that page. Choose another.'; return; }
+    use({ title: found.title, artist: artist.input.value.trim(), text: found.text, source: { name: found.site, url: found.url } });
+  }
+
+  const picker = make('input');
+  picker.type = 'file';
+  picker.accept = '.txt,.cho,.chopro,.chordpro,.pro';
+  picker.hidden = true;
+  picker.onchange = async () => {
+    const file = picker.files?.[0];
+    picker.value = '';
+    if (!file) return;
+    if (file.size > 200_000) { message.textContent = 'That file is too large for one song.'; return; }
+    const song = parseSongFile(file.name, await file.text());
+    use({ title: song.title, artist: artist.input.value.trim(), text: song.text, source: { name: song.licence || `File: ${file.name}`, url: '' } });
+  };
+
   async function search(): Promise<void> {
     if (needTitle()) return;
     const hits = matchSongs(await deps.list(), title.input.value, artist.input.value);
@@ -67,9 +105,8 @@ export function createSongFinder(deps: Deps): () => void {
       box.style.cssText = 'display:block;width:100%;text-align:left;margin:4px 0';
       return box;
     }));
-    if (hits.length) { message.textContent = 'Choose a song, or search the websites if it is not here.'; return; }
-    message.textContent = 'Not in your library.';
-    await websites();
+    if (hits.length) { message.textContent = 'Choose a song, or search public-domain songs if it is not here.'; return; }
+    await freeSongs();
   }
 
   async function suggest(): Promise<void> {
@@ -92,6 +129,8 @@ export function createSongFinder(deps: Deps): () => void {
   const row = make('div', '', 'row');
   row.append(
     button('Search', () => void search(), 'accent'),
+    button('Public-domain songs', () => void freeSongs()),
+    button('Import song file', () => picker.click()),
     button('Search websites', () => void websites()),
     button('Open in browser', () => { if (!needTitle() && !offline()) void window.studioApi?.lyricsBrowse(query()); }),
     button('Suggest titles (AI)', () => void suggest()),
@@ -101,7 +140,7 @@ export function createSongFinder(deps: Deps): () => void {
     button('Type or paste words myself', () => use({ title: title.input.value.trim(), artist: artist.input.value.trim(), text: '', source: { name: 'Typed or pasted by you', url: '' } })),
     button('Close', () => dialog.close()),
   );
-  dialog.append(make('h2', 'Add a song'), title.wrap, artist.wrap, row, message, results, end);
+  dialog.append(make('h2', 'Add a song'), title.wrap, artist.wrap, row, picker, message, results, end);
   dialog.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target instanceof HTMLInputElement) { e.preventDefault(); void search(); }
   });

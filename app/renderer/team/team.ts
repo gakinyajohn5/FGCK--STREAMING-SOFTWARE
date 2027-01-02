@@ -4,6 +4,15 @@ const value = (id: string): string => $<HTMLInputElement>(id).value;
 const say = (t: string): void => void ($('msg').textContent = t);
 let token = sessionStorage.getItem('team') ?? '';
 let lists = '';
+let cameras: { slot: number; name: string; ready: boolean; frame: { zoom: number; x: number; y: number } }[] = [];
+/** Shows the chosen camera's saved framing. */
+function loadFrame(): void {
+  const f = cameras.find((c) => String(c.slot) === value('cam'))?.frame;
+  if (!f) return;
+  $<HTMLInputElement>('zoom').value = String(f.zoom);
+  $<HTMLInputElement>('panX').value = String(f.x);
+  $<HTMLInputElement>('panY').value = String(f.y);
+}
 
 async function call(path: string, body?: unknown): Promise<Record<string, any> | null> {
   try {
@@ -66,7 +75,10 @@ async function poll(): Promise<void> {
       return b;
     }));
   }
-  const next = JSON.stringify([s.books, s.presets]);
+  $('backgrounds').hidden = s.role !== 'backgrounds';
+  $('camera').hidden = s.role !== 'camera';
+  cameras = s.cameras ?? [];
+  const next = JSON.stringify([s.books, s.presets, s.backgrounds, s.cameras?.map((c: { name: string; ready: boolean }) => [c.name, c.ready])]);
   if (next !== lists) {
     lists = next;
     if (s.books) $('book').replaceChildren(...s.books.map((b: { id: string; name: string }) => option(b.id, b.name)));
@@ -86,6 +98,13 @@ async function poll(): Promise<void> {
         return b;
       }));
       showChosen();
+    }
+    if (s.backgrounds) $('bg').replaceChildren(...s.backgrounds.map((b: { id: string; name: string }) => option(b.id, b.name)));
+    if (s.cameras) {
+      const chosen = value('cam');
+      $('cam').replaceChildren(...cameras.map((c) => option(String(c.slot), c.ready ? c.name : `${c.name} (not connected)`)));
+      if (chosen) $<HTMLSelectElement>('cam').value = chosen;
+      else loadFrame();
     }
   }
   $('items').replaceChildren(...s.items.map((i: { summary: string; status: string }) => {
@@ -131,5 +150,8 @@ $('splitOff').onclick = () => act({ type: 'split', on: false });
 $('web').onclick = () => void window.open(`https://duckduckgo.com/?q=${encodeURIComponent(`${value('sTitle')} ${value('sArtist')} lyrics`)}`, '_blank', 'noopener');
 $('addSong').onclick = () => act({ type: 'addSong', title: value('sTitle'), artist: value('sArtist'), text: value('sText') });
 $('build').onclick = () => act({ type: 'newLower', from: value('preset'), name: value('nName'), title: value('nTitle'), sub: value('nSub') });
+$('bgSend').onclick = () => act({ type: 'background', id: value('bg') });
+$('cam').onchange = loadFrame;
+$('camSend').onclick = () => act({ type: 'camera', slot: Number(value('cam')), zoom: Number(value('zoom')), x: Number(value('panX')), y: Number(value('panY')) });
 setInterval(() => void poll(), 1000);
 void poll();

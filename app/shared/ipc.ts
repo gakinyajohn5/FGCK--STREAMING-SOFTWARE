@@ -50,6 +50,8 @@ export const CH = {
   ndiUnwatch: 'app:ndiUnwatch', // operator or output -> main: stop
   speechStatus: 'speech:status', // main -> operator (SpeechStatus)
   speechSuggestion: 'speech:suggestion', // main -> operator (SpeechSuggestionMessage): suggestion buttons
+  lyricsSearch: 'lyrics:search', // operator -> main: names of matching public-domain songs (Wikisource)
+  lyricsPage: 'lyrics:page', // operator -> main: the words of one of those pages
   lyricsBrowse: 'lyrics:browse', // operator -> main: search for a song in the normal web browser
   lyricsFind: 'lyrics:find', // operator -> main: open a lyrics website, return the words the operator copies
   lowerThirdsInfo: 'lt:info', // operator -> main: where the lower-thirds page and control panel are (starts the local server)
@@ -286,6 +288,8 @@ export interface OperatorApi extends Partial<AiBridge> {
   /** Animated lower thirds (built-in tool). */
   lyricsFind(site: string, query: string): Promise<{ title: string; text: string; site: string; url: string } | null>;
   lyricsBrowse(query: string): Promise<void>;
+  lyricsSearch(query: string): Promise<string[]>;
+  lyricsPage(page: string): Promise<{ title: string; text: string; site: string; url: string } | null>;
   lowerThirdsInfo(): Promise<Reply<{ sourceUrl: string; panelUrl: string }>>;
   lowerThirdsPanel(): Promise<Reply<{ sourceUrl: string; panelUrl: string }>>;
   onSpeechStatus(listener: (status: SpeechStatus) => void): () => void;

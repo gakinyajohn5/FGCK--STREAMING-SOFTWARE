@@ -18,6 +18,8 @@ export class MotionPlayer {
   private scene: MotionBackground | null = null;
   private fps: MotionFps = 25;
   private running = false;
+  /** 1 = normal. Applied to the wall clock, so every output stays on the same moment. */
+  private speed = 1;
   private timer: ReturnType<typeof setTimeout> | null = null;
   /** Frames drawn since creation (tests and the CPU check read it). */
   frames = 0;
@@ -38,7 +40,8 @@ export class MotionPlayer {
   }
 
   /** scene null or running false stops the loop (no CPU used). */
-  set(scene: MotionBackground | null, fps: MotionFps, running: boolean): void {
+  set(scene: MotionBackground | null, fps: MotionFps, running: boolean, speed = 1): void {
+    this.speed = speed;
     const changed = scene !== this.scene;
     this.scene = scene;
     this.fps = fps === 15 || fps === 30 ? fps : 25;
@@ -61,7 +64,7 @@ export class MotionPlayer {
       c.save();
       c.globalAlpha = 1;
       c.globalCompositeOperation = 'source-over';
-      this.scene.draw(sceneTime(nowMs), c, this.canvas.width, this.canvas.height);
+      this.scene.draw(sceneTime(nowMs * this.speed), c, this.canvas.width, this.canvas.height);
       c.restore();
       this.frames++;
       this.lastError = null;
