@@ -120,7 +120,7 @@ export const tvGraphicsDock: AddonDock = {
       if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
       if (event.key.toLowerCase() !== settings.shortcut) return;
       const combo = `Ctrl+Alt+${settings.shortcut.toUpperCase()}`;
-      if (Object.values(prefs.hotkeys).some((keys) => keys.includes(combo))) return;
+      if (combo === 'Ctrl+Alt+S' || Object.values(prefs.hotkeys).some((keys) => keys.includes(combo))) return;
       event.preventDefault();
       const current = settings.entries.find((e) => e.id === activeId);
       if (current) hide(); else if (settings.entries[0]) void show(settings.entries[0]);

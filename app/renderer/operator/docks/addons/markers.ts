@@ -2,7 +2,7 @@
 import { newId } from '../../../../shared/scenes';
 import { ctx, dialogOpen, note, streamBusy, recordingBusy, typing } from '../../core/ctx';
 import { askText } from '../../core/dialogs';
-import { captureCombo, comboOf, prettyCombo } from '../../core/hotkeys';
+import { captureCombo, comboOf, prettyCombo, reserved } from '../../core/hotkeys';
 import { ACTIONS, prefs } from '../../core/prefs';
 import { btn, el, guard, line, makeStore } from './c4ui';
 import { chapters, cleanMarkers, stamp, type Marker, type MarkerData } from './markersModel';
@@ -29,7 +29,7 @@ function addMarker(): void {
   note(`Marker saved at ${stamp(ms)}.`, 3000);
 }
 
-const clashes = (combo: string): boolean => /^Alt\+[1-9]$/.test(combo) || combo === 'Escape' || ACTIONS.some((a) => prefs.hotkeys[a.id].includes(combo));
+const clashes = (combo: string): boolean => reserved(combo) || ACTIONS.some((a) => prefs.hotkeys[a.id].includes(combo));
 
 let choosing = false;
 if (typeof window !== 'undefined') {

@@ -195,7 +195,7 @@ export const isOurPage = (url: string): boolean => typeof url === 'string' && ur
 
 /** Permissions our local pages get: camera/microphone ('media') and screen capture ('display-capture'). */
 export const allowPermission = (url: string, permission: string): boolean =>
-  isOurPage(url) && (permission === 'media' || permission === 'display-capture');
+  isOurPage(url) && (permission === 'media' || permission === 'display-capture' || permission === 'fullscreen');
 
 export interface DisplayMediaRequestLike {
   frame?: { url?: string } | null;

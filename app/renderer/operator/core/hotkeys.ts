@@ -3,6 +3,9 @@ import { loadPresets, applyPreset } from '../../../../shell/presets';
 import { ACTIONS, prefs, type ActionId } from './prefs';
 import { dialogOpen, sendStudio, typing } from './ctx';
 
+/** Keys with a fixed job. They cannot be given to another action. */
+export const reserved = (c: string): boolean => /^(Alt\+[1-9]|[1-5])$/.test(c) || ['Ctrl+Z', 'Ctrl+Y', 'Ctrl+Shift+Z', 'Ctrl+Alt+S', 'Escape', 'Tab'].includes(c);
+
 export type ActionRunner = Record<ActionId, () => void>;
 
 /** Turns a key event into a combo string such as "Shift+C" or "F9". Returns null for a lone modifier. */

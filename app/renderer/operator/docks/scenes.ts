@@ -665,7 +665,7 @@ function row(name: string, selected: boolean, click: () => void, ren: () => void
   li.append(label);
   li.onclick = click;
   li.ondblclick = (e) => { e.stopPropagation(); (dbl ?? ren)(); };
-  li.onkeydown = (e) => { if (e.key === 'F2') ren(); else if (e.key === 'Enter') click(); };
+  li.onkeydown = (e) => { if (e.key === 'F2') ren(); else if (e.key === 'Enter') { e.preventDefault(); click(); } };
   li.oncontextmenu = (e) => { e.preventDefault(); menu(e); };
   return li;
 }
