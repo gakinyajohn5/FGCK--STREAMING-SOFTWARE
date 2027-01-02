@@ -1,4 +1,5 @@
 import { BrowserWindow, Menu, dialog } from 'electron';
+import { pageToWords } from '../ai/songText';
 
 const SITES: Record<string, string> = {
   sifa: 'sifalyrics.com',
@@ -74,4 +75,34 @@ export function findLyrics(site: unknown, query: unknown, parent: BrowserWindow 
     win.on('closed', () => { if (open === win) open = null; resolve(null); });
     void win.loadURL(search(String(site))).catch(() => undefined);
   });
+}
+
+// Wikisource: a library of public-domain and openly licensed texts that allows apps to read it (older hymns, mostly).
+const WIKI = 'https://en.wikisource.org';
+
+async function wiki(params: Record<string, string>): Promise<any> {
+  const res = await fetch(`${WIKI}/w/api.php?${new URLSearchParams({ ...params, format: 'json', formatversion: '2' })}`, {
+    headers: { 'User-Agent': 'ChurchStudio (https://github.com/gakinyajohn5/FGCK--STREAMING-SOFTWARE)' },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`Wikisource answered ${res.status}`);
+  return res.json();
+}
+
+/** Page names that match. An empty list means nothing was found; a network problem throws. */
+export async function searchFreeSongs(query: unknown): Promise<string[]> {
+  const q = String(query ?? '').trim().slice(0, 120);
+  if (!q) return [];
+  const data = await wiki({ action: 'query', list: 'search', srsearch: q, srnamespace: '0', srlimit: '8' });
+  return (data?.query?.search ?? []).map((r: { title: string }) => r.title);
+}
+
+export async function getFreeSong(page: unknown): Promise<{ title: string; text: string; site: string; url: string } | null> {
+  const name = String(page ?? '').trim().slice(0, 250);
+  if (!name) return null;
+  const data = await wiki({ action: 'parse', page: name, prop: 'text', redirects: '1' });
+  const text = pageToWords(String(data?.parse?.text ?? ''));
+  if (!text) return null;
+  const title = String(data.parse.title);
+  return { title: title.split('/').pop()!.replace(/\s*\(.*\)$/, ''), text, site: 'Wikisource', url: `${WIKI}/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}` };
 }

@@ -194,6 +194,29 @@ const BADGE_KEY = {
   reading: ['op.det.badgeReading', 'Reading'],
 } as const;
 
+/** The version shown on a card; a list when more than one Bible is installed. */
+function versionPicker(d: Detection): string {
+  if (bibleVersions.length < 2) return `<span class="det-tr">${esc(d.translation)}</span>`;
+  const options = bibleVersions.map((b) => `<option value="${esc(b.id)}"${b.id === d.translation ? ' selected' : ''}>${esc(b.id)}</option>`).join('');
+  return `<select class="det-tr" data-det-version="${esc(d.id)}" aria-label="${esc(L('op.det.version', 'Bible version'))}">${options}</select>`;
+}
+
+/** Re-reads one card's verse in another version. Preview and Live change only when the operator sends it. */
+async function changeVersion(e: Event): Promise<void> {
+  const el = e.target as HTMLSelectElement;
+  const card = cards.find((c) => c.id === el.dataset?.detVersion);
+  if (!card) return;
+  const r = card.ref;
+  const passage = await bible.getPassage(makeRef(r.book as BookId, r.chapter, r.verse, r.verseEnd ?? null), el.value);
+  if (!passage || passage.missing || passage.verses.length === 0) {
+    el.value = card.translation;
+    note(L('op.det.sendFailed', 'That verse is not in the installed Bible.'), 4000);
+    return;
+  }
+  cards = cards.map((c) => (c.id === card.id ? { ...c, translation: passage.translationId, text: passage.verses.map((v) => v.text).join(' ') } : c));
+  drawCards();
+}
+
 function drawCards(): void {
   const el = q('[data-det-cards]');
   if (cards.length === 0) {
@@ -205,7 +228,7 @@ function drawCards(): void {
       const pct = Math.round(d.confidence * 100);
       const [bk, be] = BADGE_KEY[d.strategy];
       return `<article class="det-card" data-id="${esc(d.id)}">
-  <header><span class="det-ref">${esc(refLabel(d))}</span><span class="det-badge det-badge-${d.strategy}">${esc(L(bk, be))}</span><span class="det-tr">${esc(d.translation)}</span></header>
+  <header><span class="det-ref">${esc(refLabel(d))}</span><span class="det-badge det-badge-${d.strategy}">${esc(L(bk, be))}</span>${versionPicker(d)}</header>
   <p class="det-text">${esc(d.text)}</p>
   <div class="det-conf"><div class="det-bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(L('op.det.confidence', 'Confidence'))}"><i style="width:${pct}%"></i></div><span class="det-pct">${pct}%</span></div>
   <p class="det-heard">${esc(L('op.det.heard', 'Heard:'))} \u201c${esc(d.heard)}\u201d</p>
@@ -429,12 +452,14 @@ export function initDetections(opts: DetectionsOptions = {}): Detector | null {
   const follow = (): void => detector?.setTranslation(versionSelect()?.value ?? '');
   versionSelect()?.addEventListener('change', follow);
   on('bibles', () => {
+    drawCards();
     detector?.reload();
     follow();
   });
 
   root.addEventListener('click', onClick);
   root.addEventListener('input', onInput);
+  root.addEventListener('change', (e) => void changeVersion(e));
   for (const type of ['dragstart', 'dragover', 'drop', 'dragend'] as const) root.addEventListener(type, onDrag as EventListener);
   on('lang', () => {
     detector?.setLanguage(getLang());

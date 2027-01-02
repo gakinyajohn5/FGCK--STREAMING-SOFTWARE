@@ -1,6 +1,6 @@
 import { initDockIpc } from './dockStore';
 import { installTvGraphics } from './services/tvGraphics';
-import { findLyrics } from './lyricsFinder';
+import { findLyrics, getFreeSong, searchFreeSongs } from './lyricsFinder';
 import { TeamService } from './team/service';
 import type { TeamControl } from '../shared/team';
 import { chooseDataFolder } from './dataFolder';
@@ -467,6 +467,8 @@ async function boot(): Promise<void> {
     const q = String(query ?? '').trim().slice(0, 160);
     if (q) await shell.openExternal(`https://duckduckgo.com/?q=${encodeURIComponent(`${q} lyrics`)}`);
   });
+  handle(CH.lyricsSearch, (query: unknown) => searchFreeSongs(query));
+  handle(CH.lyricsPage, (page: unknown) => getFreeSong(page));
   handle(CH.lyricsFind, (site: unknown, query: unknown) => findLyrics(site, query, BrowserWindow.getFocusedWindow()));
   handle(CH.setScenes, (collection: unknown) => {
     scenes = sanitizeScenes(collection);

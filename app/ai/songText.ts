@@ -103,3 +103,34 @@ export function htmlToText(html: string): string {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
+
+/** The words of a Wikisource page: its poem blocks when it has them, otherwise the page without headers, tables and notes. */
+export function pageToWords(html: string): string {
+  // One <br> is one line: the newline written after it in the page source must not make a new section.
+  const tidy = html.replace(/<br\s*\/?>\s*/gi, '<br>').replace(/<(table|sup|style)\b[\s\S]*?<\/\1>/gi, ' ');
+  const poems = [...tidy.matchAll(/<div[^>]*class="[^"]*\b(?:poem|ws-poem)\b[^"]*"[^>]*>([\s\S]*?)<\/div>/gi)].map((m) => m[1]);
+  return htmlToText(poems.length ? poems.join('</p>') : tidy).slice(0, 12_000);
+}
+
+/** A song file the church downloaded (plain text or ChordPro, including SongSelect text files). */
+export function parseSongFile(fileName: string, raw: string): { title: string; text: string; licence: string } {
+  let lines = raw.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
+  let title = '';
+  lines = lines.flatMap((line) => {
+    const d = /^\s*\{\s*([a-z_]+)\s*(?::\s*(.*?))?\s*\}\s*$/i.exec(line); // ChordPro directive
+    if (!d) return [line.replace(/\[[A-G][^\]\s]{0,8}\]/g, '')];
+    const key = d[1].toLowerCase();
+    if (key === 'title' || key === 't') title = d[2] ?? '';
+    if (key === 'comment' || key === 'c') return [d[2] ?? ''];
+    return [''];
+  });
+  const end = lines.findIndex((l) => /^\s*CCLI Song\s*#/i.test(l));
+  const licence = end >= 0 ? lines[end].trim() : '';
+  if (end >= 0) {
+    lines = lines.slice(0, end);
+    // SongSelect files start with the title on its own line.
+    const first = lines.findIndex((l) => l.trim());
+    if (!title && first >= 0 && !lines[first + 1]?.trim()) title = lines.splice(first, 1)[0].trim();
+  }
+  return { title: title || fileName.replace(/\.[^.]+$/, ''), text: lines.join('\n').replace(/\n{3,}/g, '\n\n').trim(), licence };
+}
