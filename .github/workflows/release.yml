@@ -19,6 +19,9 @@ jobs:
         shell: bash
         run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
       - run: npm run typecheck
+      - name: Include the offline voice engine and model
+        shell: pwsh
+        run: ./GET-VOICE.ps1
       - run: npm run build
       - run: npx electron-builder --config app/scripts/builder.config.cjs --win nsis --publish always
         env:
