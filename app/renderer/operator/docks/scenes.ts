@@ -1,7 +1,7 @@
 /** OBS-style Scenes and Sources docks. */
 import { withStinger } from '../core/stinger';
 import { applyPreset, loadPresets } from '../../../../shell/presets';
-import { defaultScenes, makeSource, newId, type Scene, type SceneCollection, type Source, BLEND_MODES, type SourceFilters, FX_KINDS, type SourceFx } from '../../../shared/scenes';
+import { defaultScenes, makeSource, newId, sanitizeScenes, type Scene, type SceneCollection, type Source, BLEND_MODES, type SourceFilters, FX_KINDS, type SourceFx } from '../../../shared/scenes';
 import { WORDS_LAYOUTS, addOnTop, chooseScene, duplicateWords, isWords, readWordsProps, setWordsLayout, wordsLayoutFor } from '../../shared/sceneLayout';
 import type { Channel, WordsLayout } from '../../shared/sceneLayout';
 import { openFilters } from './filters';
@@ -29,9 +29,43 @@ export const draftScenes = {
   get: async (): Promise<SceneCollection> => structuredClone(col),
   on: (cb: (c: SceneCollection) => void): (() => void) => { draftListeners.add(cb); return () => draftListeners.delete(cb); },
 };
-const showDraft = (): void => draftListeners.forEach((cb) => cb(structuredClone(col)));
+const showDraft = (): void => {
+  if (pending) storeDraft();
+  draftListeners.forEach((cb) => cb(structuredClone(col)));
+};
+/** Off unless switched on: scene changes wait in Preview for "Send changes live". */
+const STRAIGHT_KEY = 'studio:sendStraight';
+/** Changes not sent yet, so closing the app does not lose them. */
+const DRAFT_KEY = 'studio:sceneDraft';
+let sendStraight = false;
+try { sendStraight = localStorage.getItem(STRAIGHT_KEY) === 'on'; } catch { /* stays off */ }
+const immediate = (): boolean => sendStraight || !prefs.studioMode;
+function storeDraft(): void {
+  try {
+    if (pending) localStorage.setItem(DRAFT_KEY, JSON.stringify(col));
+    else localStorage.removeItem(DRAFT_KEY);
+  } catch { /* this session only */ }
+}
+function straightSwitch(): HTMLElement {
+  const label = document.createElement('label');
+  label.className = 'se-line';
+  label.title = 'Off: scene changes wait in Preview until you press "Send changes live".';
+  const text = document.createElement('span');
+  text.textContent = 'Send straight to live';
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.checked = sendStraight;
+  box.onchange = () => {
+    sendStraight = box.checked;
+    try { localStorage.setItem(STRAIGHT_KEY, sendStraight ? 'on' : 'off'); } catch { /* this session only */ }
+    if (sendStraight) publishScenes();
+  };
+  label.append(text, box);
+  return label;
+}
 function markPending(on: boolean): void {
   pending = on;
+  storeDraft();
   const bar = document.getElementById('pendingBar');
   if (bar) bar.hidden = !on;
 }
@@ -47,6 +81,7 @@ function sendWithStinger(): void {
   if (pending) withStinger('scenes', publishScenes);
 }
 function discardChanges(): void {
+  staged.clear();
   col = structuredClone(liveCol);
   markPending(false);
   showDraft();
@@ -78,9 +113,10 @@ function cameraChanged(s: Source): void {
   }
   const live = liveCol.scenes.flatMap((x) => x.sources).find((x) => x.id === s.id);
   // Showing, hiding and "Show on" still follow the Preview rule.
-  if (!cameraLive || !live || live.visible !== cur.visible || live.outputs !== cur.outputs) save();
+  if (sendStraight) save();
+  else if (!cameraLive || !live || live.visible !== cur.visible || live.outputs !== cur.outputs) save();
   if (cameraLive) sendCameraLook(s.id);
-  else if (live) markPending(true);
+  else if (live && !sendStraight) markPending(true);
   showDraft();
 }
 /** While a slider moves: follow it on the outputs, a few times a second. */
@@ -222,6 +258,8 @@ async function rename(item: Scene | Source): Promise<void> {
 }
 const removable = (s: Source): boolean => !s.locked;
 function restore(type: 'background' | 'words'): void {
+  const hidden = scene().sources.filter((s) => s.type === type);
+  if (hidden.length) { hidden.forEach((s) => { s.visible = true; }); save(); return; }
   const x = makeSource(type, type === 'background' ? 'Background' : 'Words (songs and verses)');
   if (type === 'background') scene().sources.unshift(x); else scene().sources.push(x);
   save();
@@ -260,42 +298,20 @@ function addSplitScene(): void {
 }
 /** A verse sent to Preview needs a words source; a new one carries the verse's name and waits like any new source. */
 export function ensureWords(name: string, live = false): void {
-  if (scene().sources.some((x) => x.type === 'words' && x.props.only !== 'song')) return;
-  const x = makeSource('words', name);
-  if (!live) staged.add(x.id);
-  scene().sources.push(x);
-  save();
-}
-/** Swaps the one words source for two, so songs and Bible verses can be styled, moved and hidden apart. */
-function splitWords(): void {
-  const list = scene().sources;
-  if (list.some((x) => x.type === 'words' && x.props.only)) { note('This scene already has separate song and Bible words.'); return; }
-  const old = list.find((x) => x.type === 'words');
-  const at = old ? list.indexOf(old) : list.length;
-  const make = (name: string, only: string) => {
+  const carries = (x: Source) => x.type === 'words' && x.props.only !== 'song';
+  if (!scene().sources.some(carries)) {
     const x = makeSource('words', name);
-    if (old) Object.assign(x, structuredClone(old), { id: x.id, name });
-    x.props = { ...x.props, only };
-    return x;
-  };
-  list.splice(at, old ? 1 : 0, make('Song words', 'song'), make('Bible words', 'bible'));
-  save();
-}
-/** Picks the Background, Bible words or Song words in this scene (adding it if missing), ready to drag and resize. */
-function addBuiltIn(kind: 'background' | 'bible' | 'song'): void {
-  const find = () => scene().sources.find((x) => (kind === 'background' ? x.type === 'background' : x.type === 'words' && x.props.only === kind));
-  if (!find() && kind !== 'background' && scene().sources.some((x) => x.type === 'words' && !x.props.only)) splitWords();
-  let s = find();
-  if (!s) {
-    s = kind === 'background' ? makeSource('background', 'Background') : makeSource('words', kind === 'bible' ? 'Bible words' : 'Song words', { only: kind });
-    if (kind === 'background') scene().sources.unshift(s);
-    else scene().sources.push(s);
+    if (!live) staged.add(x.id);
+    scene().sources.push(x);
+    save();
   }
-  if (!s.locked) s.visible = true;
-  picked = s.id;
-  save();
+  // A verse sent directly to Live needs its words on air now, even while other changes wait.
+  const onAir = liveCol.scenes.find((s) => s.id === liveCol.activeSceneId);
+  if (live && !immediate() && onAir && !onAir.sources.some(carries)) {
+    onAir.sources.push(makeSource('words', name));
+    void window.studioApi?.setScenes(liveCol);
+  }
 }
-
 export function moveSource(from: string, to: string): void {
   const list = scene().sources, a = list.find((x) => x.id === from), b = list.find((x) => x.id === to);
   if (!a || !b || a === b || a.locked || b.locked) return;
@@ -347,7 +363,7 @@ async function openLowerThirds(): Promise<void> {
   for (const c of [col, liveCol]) c.scenes.flatMap((x) => x.sources).filter(isLt).forEach((s) => { s.props.url = url; });
   const home = col.scenes.find((x) => x.sources.some((s) => s.id === src.id));
   const liveHome = liveCol.scenes.find((x) => x.id === home?.id);
-  if (liveHome && !liveHome.sources.some(isLt)) liveHome.sources.push(structuredClone(src));
+  if (immediate() && liveHome && !liveHome.sources.some(isLt)) liveHome.sources.push(structuredClone(src));
   void api.setScenes(liveCol);
   showDraft();
   render();
@@ -408,13 +424,18 @@ function save(): void {
 }
 /** Live-first: everything goes out at once, except a camera's look when it is being previewed first. */
 function publishLive(): void {
+  if (!immediate()) {
+    markPending(JSON.stringify(col) !== JSON.stringify(liveCol));
+    return;
+  }
+  if (sendStraight) staged.clear();
   const next = structuredClone(col);
   // New videos and pictures wait in Preview until "Put on screen".
   for (const sc of next.scenes) sc.sources = sc.sources.filter((x) => !staged.has(x.id));
   let held = col.scenes.some((sc) => sc.sources.some((x) => staged.has(x.id)));
   for (const cam of next.scenes.flatMap((x) => x.sources)) {
     const was = liveCol.scenes.flatMap((x) => x.sources).find((x) => x.id === cam.id);
-    if (cam.type !== 'camera' || !was || cameraLive) continue;
+    if (cam.type !== 'camera' || !was || cameraLive || sendStraight) continue;
     for (const k of [...LOOK, 'transform'] as const) {
       const [from, to] = (k === 'transform' ? [was, cam] : [was.props, cam.props]) as unknown as Record<string, unknown>[];
       if (JSON.stringify(from![k]) === JSON.stringify(to![k])) continue;
@@ -715,7 +736,7 @@ function render(): void {
         { label: 'Remove', disabled: col.scenes.length < 2, run: () => removeScene(s) },
       ]))));
   // Stored bottom to top; shown top first, as in OBS.
-  $('sources').replaceChildren(...[...scene().sources].reverse().map((s) => {
+  $('sources').replaceChildren(...[...scene().sources].reverse().filter((s) => s.type !== 'background' && s.type !== 'words').map((s) => {
     const li = row(s.name, s.id === picked, () => { picked = s.id; render(); }, () => void rename(s), (e) => {
       picked = s.id;
       render();
@@ -835,16 +856,7 @@ export function initScenes(): void {
     b.onclick = run;
     return b;
   };
-  const builtIn = textButton('+ Bible / Background', () => {
-    const r = builtIn.getBoundingClientRect();
-    // after this click finishes, or the menu would close itself at once
-    setTimeout(() => showContextMenu(r.left, r.top, [
-      { label: 'Bible verses', icon: 'text', run: () => addBuiltIn('bible') },
-      { label: 'Song words', icon: 'text', run: () => addBuiltIn('song') },
-      { label: 'Background', icon: 'image', run: () => addBuiltIn('background') },
-    ]));
-  });
-  $('sourceTools').append(builtIn, Object.assign(textButton('Split screen', addSplitScene), { className: 'plain split-screen' }), Object.assign(textButton('Church scenes', addChurchScenes), { className: 'plain church-scenes' }));
+  $('sourceTools').append(Object.assign(textButton('Split screen', addSplitScene), { className: 'plain split-screen' }), Object.assign(textButton('Church scenes', addChurchScenes), { className: 'plain church-scenes' }), straightSwitch());
   document.getElementById('bibleOutput')?.addEventListener('change', (e) => setBibleOutput((e.target as HTMLSelectElement).value as Source['outputs']));
   const srcList = $('sources');
   $('sourceTools').append(button(icon('trash'), 'Delete the selected source', () => {
@@ -880,8 +892,9 @@ export function initScenes(): void {
       { label: 'Add lower third from a picture or video', icon: 'image', run: () => openAddSource(col, addSources, 'image') },
       { label: 'Add lower third from a web link', icon: 'cast', run: () => openAddSource(col, addSources, 'browser') },
       sep(),
-      ...(['background', 'words'] as const).map((type) => ({ label: type === 'background' ? 'Put the background back' : 'Put the song and verse words back', disabled: scene().sources.some((x) => x.type === type), run: () => restore(type) })),
-      { label: 'Separate song words and Bible words', run: splitWords },
+      // Only offered when one is missing or hidden, so a saved scene can always be repaired.
+      ...(['background', 'words'] as const).filter((type) => !scene().sources.some((x) => x.type === type && x.visible))
+        .map((type) => ({ label: type === 'background' ? 'Show the background again' : 'Show the song and verse words again', run: () => restore(type) })),
       { label: 'Turn NDI output on or off', icon: 'cast', run: () => void toggleNdi() },
     ]);
   };
@@ -898,8 +911,17 @@ export function initScenes(): void {
   const load = (c: SceneCollection) => { if (untouched(c)) { col = defaultScenes(); void window.studioApi?.setScenes(col); } else if (!pending) col = c; remember(); liveCol = structuredClone(c.scenes.length && !untouched(c) ? c : col); if (!pending) markPending(false); showDraft(); render(); };
   window.addEventListener('resize', drawBox);
   on('prefs', renderWordsPicker); // the Preview switched between Projector and Stream
+  let draft: string | null = null;
+  try { draft = localStorage.getItem(DRAFT_KEY); } catch { /* none */ }
   window.studioApi?.onScenes(load);
-  void window.studioApi?.getScenes().then(load);
+  void window.studioApi?.getScenes().then((c) => {
+    load(c);
+    if (!draft) return;
+    try { col = sanitizeScenes(JSON.parse(draft)); } catch { return; }
+    if (immediate()) { markPending(true); publishScenes(); } else markPending(JSON.stringify(col) !== JSON.stringify(liveCol));
+    showDraft();
+    render();
+  });
   render();
 }
 
