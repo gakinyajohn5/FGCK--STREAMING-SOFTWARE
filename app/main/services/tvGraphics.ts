@@ -7,6 +7,30 @@ export function installTvGraphics() {
   const root = app.isPackaged ? join(process.resourcesPath, 'tv-graphics') : join(__dirname, '..', '..', 'app', 'resources', 'tv-graphics');
   const tv = createTvServer(root, join(app.getPath('userData'), 'docks', 'tvGraphics.json'));
   let panel: BrowserWindow | null = null;
+
+  // A small picture of each saved design, drawn out of sight, one at a time. Redrawn only when the design changes.
+  const pictures = new Map<string, { design: string; image: string }>();
+  let drawing = false;
+  const draw = async (url: string): Promise<void> => {
+    if (drawing) return;
+    const next = (tv.get().presets ?? []).find((p) => pictures.get(p.id)?.design !== JSON.stringify(p.design));
+    if (!next) return;
+    drawing = true;
+    const design = JSON.stringify(next.design);
+    const win = new BrowserWindow({ show: false, width: 320, height: 180, useContentSize: true, frame: false, backgroundColor: '#3a3f4b', webPreferences: { offscreen: true, contextIsolation: true, nodeIntegration: false, sandbox: true } });
+    let image = '';
+    try {
+      await win.loadURL(`${url}?view=screen&preview=${encodeURIComponent(next.id)}`);
+      await new Promise((done) => setTimeout(done, 1500)); // the entrance animation
+      image = `data:image/jpeg;base64,${(await win.webContents.capturePage()).resize({ width: 240 }).toJPEG(70).toString('base64')}`;
+    } catch (err) {
+      console.error('tv graphics picture:', err);
+    } finally {
+      win.destroy();
+      pictures.set(next.id, { design, image });
+      drawing = false;
+    }
+  };
   let timer: ReturnType<typeof setInterval> | null = null;
 
   // Output windows opened later get nothing replayed, so repeat the address while something is on.
@@ -29,7 +53,12 @@ export function installTvGraphics() {
     timer ??= setInterval(() => { if (tv.visible()) tell(url); }, 3000);
   };
   ipcMain.handle('dock:tvUrl', async () => (tv.visible() ? await tv.start() : null));
-  ipcMain.handle('dock:tvState', async () => { await tv.start(); return tv.summary(); }); // the preview needs the server running
+  ipcMain.handle('dock:tvState', async () => {
+    const url = await tv.start(); // the preview needs the server running
+    void draw(url);
+    const summary = tv.summary();
+    return { ...summary, savedDesigns: summary.savedDesigns.map((d) => ({ ...d, picture: pictures.get(d.id)?.image ?? '' })) };
+  });
   ipcMain.on(DOCK_CH.send, (_e, m) => {
     const data = m?.dock === 'tvGraphics' ? m.data : null;
     if (data?.cmd) void run(data.cmd, data.patch).catch((err) => console.error('tv graphics:', err));
