@@ -122,7 +122,11 @@ export function createAiService(deps: AiServiceDeps) {
     for (const p of PROVIDER_IDS) {
       const r = rp[p];
       if (!isRec(r)) continue; // never saved: keep the suggestions
-      const models = cleanModels(r.models) ?? out.providers[p].models;
+      // Models the providers have retired are swapped for their named replacements.
+      const retired: Record<string, string> = { 'llama-3.3-70b-versatile': 'openai/gpt-oss-120b' };
+      const saved = cleanModels(r.models) ?? out.providers[p].models;
+      const renamed = saved.map((m) => (p === 'groq' && retired[m.id] ? { ...m, id: retired[m.id] } : m));
+      const models = renamed.filter((m, i) => renamed.findIndex((x) => x.id === m.id) === i);
       const url = typeof r.baseUrl === 'string' && validateBaseUrl(r.baseUrl).ok ? r.baseUrl.slice(0, 300) : '';
       const limit = typeof r.dailyLimit === 'number' && Number.isInteger(r.dailyLimit) && r.dailyLimit >= 0 && r.dailyLimit <= 100_000 ? r.dailyLimit : DEFAULT_LIMITS[p];
       out.providers[p] = { enabled: r.enabled === true, baseUrl: p === 'custom' ? url : '', models, dailyLimit: limit, mayTrain: typeof r.mayTrain === 'boolean' ? r.mayTrain : DEFAULT_MAY_TRAIN[p] };

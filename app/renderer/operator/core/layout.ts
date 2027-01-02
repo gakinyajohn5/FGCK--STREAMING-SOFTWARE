@@ -4,14 +4,15 @@ import { DEFAULT_SIZES, DOCK_IDS, prefs, savePrefs, type DockId } from './prefs'
 
 const DOCK_EL: Record<DockId, string> = {
   library: 'dockLibrary', slides: 'dockSlides', types: 'dockTypes', sources: 'dockSources', camera: 'dockCamera', layers: 'dockLayers',
-  mixer: 'dockMixer', transitions: 'dockTransitions', log: 'dockLog', controls: 'dockControls', voice: 'dockVoice',
+  mixer: 'dockMixer', transitions: 'dockTransitions', log: 'dockLog', controls: 'dockControls', voice: 'dockVoice', assist: 'dockAssist',
 };
-const BOTTOM: DockId[] = ['types', 'sources', 'camera', 'layers', 'mixer', 'transitions', 'log', 'controls', 'voice'];
+const BOTTOM: DockId[] = ['types', 'sources', 'camera', 'layers', 'mixer', 'transitions', 'log', 'controls', 'voice', 'assist'];
 const SPLIT = 5;
 
 export function applyLayout(): void {
   for (const id of DOCK_IDS) {
-    const el = $(DOCK_EL[id]);
+    const el = document.getElementById(DOCK_EL[id]);
+    if (!el) continue; // the tabbed panel is built just after start-up
     if (!el.classList.contains('in-tab')) el.hidden = !prefs.docks[id]; // tabs are shown and hidden by docks/assistants.ts
   }
 
