@@ -74,6 +74,8 @@ export interface SpeechDeps {
   /** Online listening; null means use the offline engine. */
   online?: (wav: Buffer, language: SpeechLanguage) => Promise<string | null>;
   onlineInfo?: () => SpeechStatus['online'];
+  /** An online service is chosen and has a key, so listening can work without the offline engine. */
+  onlineReady?: () => boolean;
   tuning?: Partial<Tuning>;
 }
 
@@ -144,7 +146,7 @@ export class SpeechService {
   /** The feeder only gets the extra output when there is something to listen with. */
   private applyTapPort(): void {
     const { engine, model } = this.installed();
-    this.d.feed.setTapPort(this.tapBound && engine && model ? this.d.tap.port : null);
+    this.d.feed.setTapPort(this.tapBound && ((engine && model) || this.d.onlineReady?.()) ? this.d.tap.port : null);
   }
 
   // ---------------------------------------------------------------------------------------------- status
@@ -158,7 +160,7 @@ export class SpeechService {
       if (!engine && !model) missing = 'both';
       else if (!engine) missing = 'engine';
       else if (!model) missing = 'model';
-      if (missing) {
+      if (missing && !this.d.onlineReady?.()) {
         state = 'not-installed';
         message = missing === 'model' ? 'Spoken suggestions need a speech model. Use "Copy model from USB" or put it in the folder shown. Everything else works as usual.' : MESSAGES['not-installed'];
       }
@@ -282,7 +284,8 @@ export class SpeechService {
     if (!restart) this.fellBack = null;
     if (!restart && (this.state === 'listening' || this.state === 'loading')) return;
     const { engine: exe, model } = this.installed();
-    if (!exe || !model) {
+    const local = !!exe && !!model;
+    if (!local && !this.d.onlineReady?.()) {
       this.push(true);
       return;
     }
@@ -294,6 +297,18 @@ export class SpeechService {
     await this.teardown();
     this.setState('loading');
     this.resetRun();
+    if (!exe || !model) {
+      // Online only: no offline engine on this computer.
+      if (this.generation !== gen || this.disposed) return;
+      this.code = null;
+      this.note = null;
+      this.setState('listening');
+      this.d.tap.setListening(true);
+      this.startTimers(gen);
+      this.reconcileSource();
+      this.d.log(`speech: listening online (language ${this.language})`);
+      return;
+    }
     const eng = this.d.makeEngine(exe, model.path);
     this.engine = eng;
     eng.onExit((kind) => {
@@ -462,12 +477,21 @@ export class SpeechService {
 
   private async run(pcm: Buffer, ms: number, gen: number): Promise<void> {
     const eng = this.engine;
-    if (!eng) return;
+    if (!eng && !this.d.onlineReady?.()) return;
     this.busy = true;
     const t0 = this.now();
     try {
       const wav = pcmToWav(pcm);
-      const text = (await this.d.online?.(wav, this.language)) ?? (await eng.transcribe(wav, { language: this.language, prompt: buildPrompt(this.language) }));
+      const text = (await this.d.online?.(wav, this.language)) ?? (eng ? await eng.transcribe(wav, { language: this.language, prompt: buildPrompt(this.language) }) : null);
+      if (text === null) {
+        // Online only and it did not answer: say why and keep listening.
+        if (this.generation === gen) {
+          this.note = `Online listening is not answering: ${this.d.onlineInfo?.()?.problem || 'no connection'}. It will try again.`;
+          this.push(true);
+        }
+        return;
+      }
+      if (!eng) this.note = null;
       if (this.generation !== gen) return;
       const took = Math.max(1, this.now() - t0);
       this.counters.utterances++;
