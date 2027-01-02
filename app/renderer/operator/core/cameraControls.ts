@@ -31,7 +31,8 @@ export function cameraLook(s: Source): { layout: CameraLayout; pipCorner: PipCor
 /** Mirror, zoom, brightness and contrast on a live <video> (what the output will do to the picture). */
 export function applyCameraLook(el: HTMLElement, s: Source): void {
   const l = cameraLook(s);
-  el.style.transform = `scale(${l.mirror ? -l.zoom : l.zoom}, ${l.zoom})`;
+  const move = (k: string) => -Math.max(-1, Math.min(1, numberProp(s, k, 0))) * (l.zoom - 1) * 50;
+  el.style.transform = `translate(${move('panX')}%, ${move('panY')}%) scale(${l.mirror ? -l.zoom : l.zoom}, ${l.zoom})`;
   el.style.filter = `brightness(${l.brightness}) contrast(${l.contrast})`;
 }
 
