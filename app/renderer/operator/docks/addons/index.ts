@@ -9,6 +9,7 @@ import { layoutsDock } from './layouts';
 import { markersDock } from './markers';
 import { ndiCameraDock } from './ndiCamera';
 import { preacherDock } from './preacher';
+import { teamDock } from './team';
 import { initClara } from './clara';
 import { rulesDock } from './rules';
 import { initAddonShell } from './shell';
@@ -25,7 +26,7 @@ export function initAddonDocks(): void {
   });
   const host = document.querySelector<HTMLElement>('.menubar-row');
   if (host) {
-    initAddonShell([camerasDock, ndiCameraDock, preacherDock, tvGraphicsDock, bannerDock, layoutsDock, markersDock, rulesDock, healthDock], host);
+    initAddonShell([camerasDock, ndiCameraDock, teamDock, preacherDock, tvGraphicsDock, bannerDock, layoutsDock, markersDock, rulesDock, healthDock], host);
     initClara(host);
     watchCameras();
     initOverlays();

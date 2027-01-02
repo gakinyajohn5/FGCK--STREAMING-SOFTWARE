@@ -2,7 +2,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-const NAME = /^(remote|stage|preacher)\/[a-z0-9.-]+$/;
+const NAME = /^(remote|stage|preacher|team)\/[a-z0-9.-]+$/;
 
 export function makeAssetLoader(rendererDir: string): (name: string) => Buffer | null {
   const cache = new Map<string, Buffer>();

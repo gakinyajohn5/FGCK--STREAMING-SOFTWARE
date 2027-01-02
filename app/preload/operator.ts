@@ -111,6 +111,11 @@ contextBridge.exposeInMainWorld('stingerApi', {
 contextBridge.exposeInMainWorld('machineInfo', () => ({ ramGB: process.getSystemMemoryInfo().total / 1048576, cores: navigator.hardwareConcurrency }));
 contextBridge.exposeInMainWorld('fgckRefocus', () => ipcRenderer.send('fgck:refocus'));
 
+contextBridge.exposeInMainWorld('teamApi', {
+  control: (c: unknown) => ipcRenderer.invoke('team:control', c),
+  onLookup: (answer: (q: unknown) => Promise<unknown>) =>
+    ipcRenderer.on('team:lookup', (_e, id: number, q: unknown) => void answer(q).catch(() => null).then((a) => ipcRenderer.send('team:answer', id, a))),
+});
 contextBridge.exposeInMainWorld('dockApi', {
   load: (id: string) => ipcRenderer.invoke(DOCK_CH.load, id),
   save: (id: string, value: unknown) => ipcRenderer.invoke(DOCK_CH.save, id, value),

@@ -69,6 +69,8 @@ export const DEFAULT_LIMITS: RemoteLimits = {
 export interface RemoteServerOptions {
   store: RemoteStore;
   church: string;
+  /** Team helper requests (their own PINs and sessions; see app/main/team). */
+  team?: (method: string, path: string, token: string | null, body: Record<string, unknown>, ip: string) => Promise<{ status: number; body: unknown }>;
   /** Church name and logo for the phone page, read on each request so setup changes show. */
   brand?: () => { name: string; logo: string };
   /** Returns a built page file by name (for example "remote/remote.html"), or null. */
@@ -97,6 +99,9 @@ const ROUTES: Record<string, { asset: string; type: string; html?: boolean }> = 
   '/preacher': { asset: 'preacher/preacher.html', type: 'text/html; charset=utf-8', html: true },
   '/preacher.js': { asset: 'preacher/preacher.js', type: 'text/javascript; charset=utf-8' },
   '/preacher.css': { asset: 'preacher/preacher.css', type: 'text/css; charset=utf-8' },
+  '/team': { asset: 'team/team.html', type: 'text/html; charset=utf-8', html: true },
+  '/team.js': { asset: 'team/team.js', type: 'text/javascript; charset=utf-8' },
+  '/team.css': { asset: 'team/team.css', type: 'text/css; charset=utf-8' },
   '/stage.css': { asset: 'stage/stage.css', type: 'text/css; charset=utf-8' },
 };
 const PAGE_CSP =
@@ -424,6 +429,7 @@ export class RemoteServer {
 
     if (path === '/api/state' && method === 'GET') return this.apiState(req, res, ip, url);
     if (path === '/api/cmd' && method === 'POST') return this.apiCommand(req, res, ip);
+    if (path.startsWith('/api/team/')) return this.apiTeam(req, res, ip, method, path);
     // Open before the PIN on purpose: only the church's name and logo.
     if (path === '/api/brand' && method === 'GET') {
       if (!this.bucket(this.pollBuckets, ip, this.limits.pollBurst, this.limits.pollsPerSecond).take(this.now())) return this.json(res, 429, { error: 'slow' });
@@ -479,6 +485,33 @@ export class RemoteServer {
     res.on('close', () => {
       clearTimeout(waiter.timer);
       this.waiters.delete(waiter);
+    });
+  }
+
+  private apiTeam(req: IncomingMessage, res: ServerResponse, ip: string, method: string, path: string): void {
+    if (!this.opts.team) return this.json(res, 404, { error: 'not-found' });
+    if (!this.bucket(this.pollBuckets, ip, this.limits.pollBurst, this.limits.pollsPerSecond).take(this.now())) return this.json(res, 429, { error: 'Slow down.' });
+    // JSON only: another web page cannot send this without the browser asking first.
+    if (method === 'POST' && !(header(req, 'content-type') ?? '').toLowerCase().startsWith('application/json')) return this.json(res, 415, { error: 'json-only' });
+    const chunks: Buffer[] = [];
+    let size = 0;
+    req.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > MAX_BODY) return void req.destroy();
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      let body: unknown;
+      try {
+        body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {};
+      } catch {
+        return this.json(res, 400, { error: 'bad-request' });
+      }
+      const safe = typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
+      this.opts.team!(method, path, header(req, 'x-team'), safe, ip).then(
+        (r) => this.json(res, r.status, r.body),
+        () => this.json(res, 500, { error: 'The main computer could not do that.' }),
+      );
     });
   }
 
