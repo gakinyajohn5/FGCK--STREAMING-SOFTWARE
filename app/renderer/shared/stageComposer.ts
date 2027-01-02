@@ -663,7 +663,7 @@ export class StageComposer {
     // ---- motion canvas
     const pausedByHiding = (chan === 'screen' || preview) && document.hidden;
     const fps = this.opts.motionFps ?? ex.motion.fps;
-    this.player.set(motion, fps, !!motion && !pausedByHiding);
+    this.player.set(motion, fps, !!motion && !pausedByHiding, ex.motion.speed);
     this.motionCanvas.style.display = motion ? 'block' : 'none';
 
     // ---- words stage: see-through (the background layer is underneath) unless blackout or test pattern
