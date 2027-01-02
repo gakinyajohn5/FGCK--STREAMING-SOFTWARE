@@ -1,6 +1,7 @@
 /** Interface preferences kept on this computer. Never contains a stream key or any secret. */
 import { STORE_ID } from '../../../../config/churchProfile';
 import { emit } from './ctx';
+import { cleanPresets, type DockPreset } from './dockPresetsModel';
 
 export type DockId = 'library' | 'slides' | 'types' | 'sources' | 'camera' | 'layers' | 'mixer' | 'transitions' | 'log' | 'controls' | 'voice';
 export const DOCK_IDS: DockId[] = ['library', 'slides', 'types', 'sources', 'camera', 'layers', 'mixer', 'transitions', 'log', 'controls', 'voice'];
@@ -68,6 +69,9 @@ export interface Prefs {
   /** Widths of the bottom docks, set by dragging the bars between them. */
   widths: Record<string, number>;
   lastTicker: string;
+  /** The user's own panel presets, and the name of the one used last. */
+  presets: DockPreset[];
+  activePreset: string;
   /** Microphone level meter in the Audio mixer (opens the chosen sound device for listening). */
   meter: boolean;
   /** The profile applied last from the Profile menu (name only, for the menu check mark). Never a secret. */
@@ -90,6 +94,8 @@ function defaults(): Prefs {
     layersMoved: true,
     widths: {},
     lastTicker: '',
+    presets: [],
+    activePreset: '',
     meter: true,
     activeProfile: null,
   };
@@ -130,6 +136,8 @@ function load(): Prefs {
         if (Array.isArray(v) && v.every((x) => typeof x === 'string' && x.length < 40)) p.hotkeys[a.id] = v.slice(0, 6) as string[];
       }
     }
+    p.presets = cleanPresets(raw.presets);
+    if (typeof raw.activePreset === 'string') p.activePreset = raw.activePreset.slice(0, 40);
     if (isRec(raw.widths)) for (const [k, v] of Object.entries(raw.widths)) if (typeof v === 'number' && v >= 120) p.widths[k] = v;
     if (isRec(raw.layerLocks)) for (const [k, v] of Object.entries(raw.layerLocks)) if (typeof v === 'boolean') p.layerLocks[k] = v;
   } catch {
@@ -160,6 +168,7 @@ export function resetLayout(): void {
   prefs.docks = d.docks;
   prefs.sizes = d.sizes;
   prefs.widths = {};
+  prefs.activePreset = '';
   prefs.locked = false;
   prefs.studioMode = true;
   prefs.statusBar = true;
